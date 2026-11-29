@@ -55,6 +55,10 @@ const STRIPE_CODES: Record<string, CheckoutErrorCode> = {
   invalid_expiry_year: "incorrect_details",
   invalid_expiry_month_past: "incorrect_details",
   invalid_expiry_year_past: "incorrect_details",
+  incomplete_number: "incorrect_details",
+  incomplete_cvc: "incorrect_details",
+  incomplete_expiry: "incorrect_details",
+  incomplete_zip: "incorrect_details",
   authentication_required: "authentication_failed",
   payment_intent_authentication_failure: "authentication_failed",
   payment_intent_action_required: "authentication_failed",
@@ -129,13 +133,21 @@ const COMPLETED = /already (been )?completed|cart is completed|already being com
 const NO_CART = /no existing cart|missing cart id/
 const DECLINED = /card (was|has been) declined|insufficient funds/
 const CARD_EXPIRED = /card (has )?expired|expired card/
-const STOCK = /inventory|out of stock|not enough|insufficient|stock/
+// Inventory wording only: "stock location" configuration errors must not match.
+const STOCK =
+  /inventory|out of stock|not enough (stock|inventory|quantity|items?|units?)|insufficient (stock|inventory|quantity)|(stock|inventory) (is )?(insufficient|not enough)/
+// Medusa embeds the shopper's code in these messages ("The promotion code
+// TIMEOUT20 is invalid"), so they are matched first and as a whole sentence:
+// words inside the code must never trigger another rule.
+const PROMO_CODE_INVALID =
+  /promotion code .* (is invalid|not found|was not found|does not exist)\.?$/
+const PROMO_CODE_EXPIRED =
+  /promotion code .* (has expired|is expired|is not active|is inactive|has ended|is no longer active)\.?$/
 const DISCOUNT = /promotion|discount|promo ?code|coupon/
 const DISCOUNT_EXPIRED = /expired|not active|inactive|ended|no longer/
 const SHIPPING =
-  /shipping (option|method|profile)|no shipping|fulfillment option|cannot be shipped/
-const PAYMENT =
-  /payment (session|provider|collection)|provider|no payment method/
+  /shipping (option|method|profile)|no shipping|fulfillment|service location|cannot be shipped/
+const PAYMENT = /payment (session|provider|collection)|no payment method/
 const PAYMENT_AUTH = /payment authori[sz]ation|requires? (more|action)/
 
 const classify = (input: unknown): CheckoutErrorCode => {
@@ -158,6 +170,8 @@ const classify = (input: unknown): CheckoutErrorCode => {
   const facts = collectFacts(layers)
   const message = facts.message.toLowerCase()
 
+  if (PROMO_CODE_INVALID.test(message)) return "discount_invalid"
+  if (PROMO_CODE_EXPIRED.test(message)) return "discount_expired"
   if (
     facts.noResponse ||
     facts.name === "AbortError" ||

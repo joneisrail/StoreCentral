@@ -41,6 +41,27 @@ describe("mapCheckoutError: Stripe", () => {
     ).toBe(expected)
   })
 
+  it.each([
+    "invalid_expiry_month_past",
+    "invalid_expiry_year_past",
+    "invalid_expiry_anything",
+    "incomplete_number",
+    "incomplete_cvc",
+    "incomplete_expiry",
+    "incomplete_zip",
+  ])("maps card field code %s to incorrect_details", (stripeCode) => {
+    expect(codeOf({ error: { code: stripeCode, type: "validation_error" } })).toBe(
+      "incorrect_details"
+    )
+  })
+
+  it("leaves other invalid_* codes unknown", () => {
+    expect(codeOf({ error: { code: "invalid_charge_amount", type: "invalid_request_error" } })).toBe(
+      "unknown"
+    )
+    expect(codeOf({ code: "invalid_request" })).toBe("unknown")
+  })
+
   it("prefers decline_code over the generic card_declined code", () => {
     expect(
       codeOf({
@@ -109,6 +130,58 @@ describe("mapCheckoutError: Medusa", () => {
     expect(codeOf(new Error("Promotion campaign has ended."))).toBe(
       "discount_expired"
     )
+  })
+
+  it.each(["TIMEOUT20", "INSTOCK", "ABORT", "NOTENOUGH", "EXPIRED10", "DECLINED"])(
+    "is not shadowed by words inside the promo code %s",
+    (code) => {
+      expect(codeOf(new Error(`The promotion code ${code} is invalid`))).toBe(
+        "discount_invalid"
+      )
+      expect(
+        codeOf(viaMedusaError({ status: 400, message: `The promotion code ${code} is invalid` }))
+      ).toBe("discount_invalid")
+      expect(codeOf(new Error(`Promotion code ${code} not found`))).toBe(
+        "discount_invalid"
+      )
+    }
+  )
+
+  it("maps an expired promo code message before other keywords", () => {
+    expect(codeOf(new Error("The promotion code TIMEOUT20 has expired."))).toBe(
+      "discount_expired"
+    )
+    expect(codeOf(new Error("The promotion code INSTOCK is not active"))).toBe(
+      "discount_expired"
+    )
+  })
+
+  it("does not treat stock-location errors as insufficient stock", () => {
+    expect(
+      codeOf(new Error("Sales channel sc_1 is not associated with any stock location."))
+    ).not.toBe("insufficient_stock")
+    expect(codeOf(new Error("Stock location sloc_1 was not found"))).not.toBe(
+      "insufficient_stock"
+    )
+  })
+
+  it("maps fulfillment-provider errors to shipping, not payment", () => {
+    expect(
+      codeOf(new Error("Providers (manual_manual) are not enabled for the service location"))
+    ).toBe("shipping_unavailable")
+    expect(
+      codeOf(new Error("Fulfillment provider manual_manual is not available."))
+    ).toBe("shipping_unavailable")
+    expect(codeOf(new Error("Provider is not enabled."))).not.toBe(
+      "payment_unavailable"
+    )
+  })
+
+  it("maps insufficient inventory wording", () => {
+    expect(codeOf(new Error("Insufficient inventory for variant v_1."))).toBe(
+      "insufficient_stock"
+    )
+    expect(codeOf(new Error("Insufficient stock."))).toBe("insufficient_stock")
   })
 
   it("maps cart status codes", () => {

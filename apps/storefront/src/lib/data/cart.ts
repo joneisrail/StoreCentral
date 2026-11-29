@@ -456,13 +456,7 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
  * @returns The cart object if the order was successful, or null if not.
  */
 export async function placeOrder(cartId?: string) {
-  const id = cartId || (await getCartId())
-
-  if (!id) {
-    throw new Error("No existing cart found when placing an order")
-  }
-
-  const cartRes = await completeCart(id)
+  const cartRes = await completeCart(cartId)
 
   if (cartRes?.type === "order") {
     redirect(orderConfirmedPath(cartRes.order.id))
@@ -478,14 +472,29 @@ const orderConfirmedPath = (orderId: string) => `/order/${orderId}/confirmed`
  * cache is revalidated and the cart cookie is cleared; the caller redirects.
  * Medusa's completion is idempotent per cart: completing a cart that already
  * has an order resolves to that order. Failures go through `medusaError`.
+ *
+ * Only the cookie cart is completed: a supplied `cartId` that is not the
+ * cookie cart is ignored, so a caller can't complete (or clear the cookie
+ * through) someone else's cart. The payment-return route sets the cookie to
+ * the verified cart before calling `placeOrder`, and Next's cookie store
+ * reads back a value set earlier in the same request.
  */
-export async function completeCart(cartId: string) {
+export async function completeCart(cartId?: string) {
+  const cookieCartId = await getCartId()
+
+  if (!cookieCartId) {
+    throw new Error("No existing cart found when placing an order")
+  }
+
+  // `cartId` is honoured only when it is the cookie cart.
+  const id = cartId === cookieCartId ? cartId : cookieCartId
+
   const headers = {
     ...(await getAuthHeaders()),
   }
 
   const cartRes = await sdk.store.cart
-    .complete(cartId, {}, headers)
+    .complete(id, {}, headers)
     .then(async (cartRes) => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag)

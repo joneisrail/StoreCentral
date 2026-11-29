@@ -39,7 +39,7 @@ vi.mock("next/navigation", () => ({
 import { sdk } from "@lib/config"
 import { redirect } from "next/navigation"
 import { getCartId, removeCartId } from "./cookies"
-import { removeDiscount } from "./cart"
+import { completeCart, removeDiscount } from "./cart"
 import {
   applyPromotionAction,
   placeOrderAction,
@@ -100,10 +100,36 @@ describe("checkout actions", () => {
       expect(m(removeCartId)).toHaveBeenCalled()
     })
 
-    it("uses the cart id it is given", async () => {
+    it("uses the cart id it is given when it is the cookie cart", async () => {
+      m(getCartId).mockResolvedValue("cart_9")
       cartApi.complete.mockResolvedValue({ type: "order", order: { id: "order_2" } })
       await expect(placeOrderAction("cart_9")).rejects.toBeDefined()
       expect(cartApi.complete).toHaveBeenCalledWith("cart_9", {}, {})
+    })
+
+    it("ignores a foreign cart id and never completes it", async () => {
+      cartApi.complete.mockImplementation(async (id: string) =>
+        id === "cart_foreign"
+          ? { type: "order", order: { id: "order_foreign" } }
+          : {
+              type: "cart",
+              cart: { id },
+              error: { message: "x", name: "Error", type: "payment_authorization_error" },
+            }
+      )
+      const result = await placeOrderAction("cart_foreign")
+      expect(result).toMatchObject({ ok: false })
+      expect(cartApi.complete).not.toHaveBeenCalledWith("cart_foreign", {}, {})
+      expect(cartApi.complete).toHaveBeenCalledWith("cart_1", {}, {})
+      expect(m(removeCartId)).not.toHaveBeenCalled()
+      expect(redirectMock).not.toHaveBeenCalled()
+    })
+
+    it("completeCart ignores a foreign id too", async () => {
+      cartApi.complete.mockResolvedValue({ type: "order", order: { id: "order_1" } })
+      await completeCart("cart_foreign")
+      expect(cartApi.complete).toHaveBeenCalledWith("cart_1", {}, {})
+      expect(cartApi.complete).not.toHaveBeenCalledWith("cart_foreign", {}, {})
     })
 
     it("redirects to the existing order when the cart was already completed", async () => {
@@ -134,7 +160,11 @@ describe("checkout actions", () => {
         error: { message: SECRET, name: "Error", type: "payment_authorization_error" },
       })
       const result = await placeOrderAction()
-      expect(result).toMatchObject({ ok: false })
+      expect(result).toEqual({
+        ok: false,
+        code: "authentication_failed",
+        error: "We couldn't verify your payment. Please try again or use another card.",
+      })
       expectNoLeak(result)
       expect(redirectMock).not.toHaveBeenCalled()
     })
@@ -205,6 +235,35 @@ describe("checkout actions", () => {
       expectNoLeak(result)
     })
 
+    it.each(["TIMEOUT20", "INSTOCK", "ABORT", "NOTENOUGH", "EXPIRED10", "DECLINED"])(
+      "maps a rejected code %s to discount_invalid whatever its words",
+      async (code) => {
+        fetchMock.mockResolvedValue(cartWith([]))
+        cartApi.update.mockRejectedValue(
+          fetchError(400, `The promotion code ${code} is invalid`)
+        )
+        expect(await applyPromotionAction(code)).toEqual({
+          ok: false,
+          code: "discount_invalid",
+          error: "That discount code isn't valid.",
+        })
+      }
+    )
+
+    it("maps any non-network failure to discount_invalid", async () => {
+      fetchMock.mockResolvedValue(cartWith([]))
+      cartApi.update.mockRejectedValue(fetchError(500, "Request timed out upstream"))
+      expect(await applyPromotionAction("SAVE")).toMatchObject({
+        code: "discount_invalid",
+      })
+    })
+
+    it("keeps a genuine network failure as network", async () => {
+      fetchMock.mockResolvedValue(cartWith([]))
+      cartApi.update.mockRejectedValue(new TypeError("fetch failed"))
+      expect(await applyPromotionAction("SAVE")).toMatchObject({ code: "network" })
+    })
+
     it("rejects an empty code without calling the backend", async () => {
       expect(await applyPromotionAction("  ")).toMatchObject({
         ok: false,
@@ -255,6 +314,15 @@ describe("checkout actions", () => {
         {},
         {}
       )
+    })
+
+    it("maps a fulfillment-provider error to shipping, not payment", async () => {
+      cartApi.addShippingMethod.mockRejectedValue(
+        fetchError(400, "Providers (manual_manual) are not enabled for the service location")
+      )
+      expect(
+        await setShippingMethodAction({ cartId: "cart_1", shippingMethodId: "so_1" })
+      ).toMatchObject({ ok: false, code: "shipping_unavailable" })
     })
 
     it("maps an unavailable option", async () => {

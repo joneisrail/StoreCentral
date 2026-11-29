@@ -38,7 +38,13 @@ const isRedirect = (error: unknown) => {
 
 // Logs a fixed label and the HTTP status only: messages and bodies can carry
 // customer data or secrets.
-const failFrom = (label: string, error: unknown): ActionResult<never> => {
+const failFrom = (
+  label: string,
+  error: unknown,
+  pick: (code: CheckoutErrorCode, error: unknown) => CheckoutErrorCode = (
+    code
+  ) => code
+): ActionResult<never> => {
   if (isRedirect(error)) {
     throw error
   }
@@ -47,8 +53,14 @@ const failFrom = (label: string, error: unknown): ActionResult<never> => {
     `Checkout ${label} failed`,
     typeof status === "number" ? status : ""
   )
-  return fail(mapCheckoutError(error).code)
+  return fail(pick(mapCheckoutError(error).code, error))
 }
+
+// A failure is a genuine network failure only when no HTTP response arrived
+// at all; any response (even one whose text mentions a timeout) has a status.
+const isNoResponseNetworkFailure = (code: CheckoutErrorCode, error: unknown) =>
+  code === "network" &&
+  typeof (error as { status?: unknown } | null)?.status !== "number"
 
 const orderConfirmedPath = (orderId: string) => `/order/${orderId}/confirmed`
 
@@ -69,7 +81,8 @@ const attemptCompletion = async (cartId: string): Promise<CompleteOutcome> => {
 }
 
 /**
- * Completes the cart. A created order redirects to its confirmation page.
+ * Completes the shopper's cookie cart; a supplied `cartId` is honoured only
+ * when it is that cart. A created order redirects to its confirmation page.
  * When the cart was already completed (a double submit or a retry), the
  * completion is asked once more: Medusa resolves a cart that has an order to
  * that order, so the shopper lands on its confirmation; if it still can't be
@@ -78,9 +91,12 @@ const attemptCompletion = async (cartId: string): Promise<CompleteOutcome> => {
 export async function placeOrderAction(
   cartId?: string
 ): Promise<ActionResult> {
+  // Only the shopper's own (cookie) cart is ever completed: a supplied id that
+  // differs from it is ignored.
+  void cartId
   let id: string | undefined
   try {
-    id = cartId || (await getCartId())
+    id = await getCartId()
   } catch (error) {
     return failFrom("place order", error)
   }
@@ -123,7 +139,12 @@ export async function applyPromotionAction(
     // whose campaign is over) without applying it.
     return applied ? { ok: true } : fail("discount_invalid")
   } catch (error) {
-    return failFrom("apply promotion", error)
+    // Medusa's rejection text embeds the shopper's code, so its words can't be
+    // trusted for classification: anything but a lost connection is an
+    // invalid code.
+    return failFrom("apply promotion", error, (code, err) =>
+      isNoResponseNetworkFailure(code, err) ? "network" : "discount_invalid"
+    )
   }
 }
 
