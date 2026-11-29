@@ -1,0 +1,351 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+vi.mock("@lib/config", () => ({
+  sdk: {
+    client: { fetch: vi.fn() },
+    store: {
+      cart: {
+        update: vi.fn(),
+        complete: vi.fn(),
+        addShippingMethod: vi.fn(),
+        updateLineItem: vi.fn(),
+        deleteLineItem: vi.fn(),
+        createLineItem: vi.fn(),
+        create: vi.fn(),
+      },
+      payment: { initiatePaymentSession: vi.fn() },
+    },
+  },
+}))
+vi.mock("./cookies", () => ({
+  getAuthHeaders: vi.fn(),
+  getCacheOptions: vi.fn(),
+  getCacheTag: vi.fn(),
+  getCartId: vi.fn(),
+  removeCartId: vi.fn(),
+  setCartId: vi.fn(),
+}))
+vi.mock("./regions", () => ({ getRegion: vi.fn() }))
+vi.mock("./locale-actions", () => ({ getLocale: vi.fn() }))
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }))
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn((url: string) => {
+    throw Object.assign(new Error("NEXT_REDIRECT"), {
+      digest: `NEXT_REDIRECT;replace;${url};307;`,
+    })
+  }),
+}))
+
+import { sdk } from "@lib/config"
+import { redirect } from "next/navigation"
+import { getCartId, removeCartId } from "./cookies"
+import { removeDiscount } from "./cart"
+import {
+  applyPromotionAction,
+  placeOrderAction,
+  removeLineAction,
+  removePromotionAction,
+  setShippingMethodAction,
+  startPaymentAction,
+  updateLineAction,
+} from "./checkout-actions"
+
+type Mock = ReturnType<typeof vi.fn>
+const m = (fn: unknown) => fn as Mock
+const cartApi = sdk.store.cart as unknown as Record<string, Mock>
+const fetchMock = m(sdk.client.fetch)
+const initiateMock = m(sdk.store.payment.initiatePaymentSession)
+const redirectMock = m(redirect)
+
+const SECRET = "db password=hunter2 at pg://internal"
+
+// The js-sdk FetchError shape.
+const fetchError = (status: number, message = SECRET) =>
+  Object.assign(new Error(message), { status, statusText: "Err" })
+
+const expectNoLeak = (result: unknown) => {
+  const text = JSON.stringify(result)
+  expect(text).not.toContain("hunter2")
+  expect(text).not.toContain("internal")
+}
+
+const cartWith = (codes: string[]) => ({
+  cart: { id: "cart_1", promotions: codes.map((code) => ({ code })) },
+})
+
+describe("checkout actions", () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    m(getCartId).mockResolvedValue("cart_1")
+    redirectMock.mockImplementation((url: string) => {
+      throw Object.assign(new Error("NEXT_REDIRECT"), {
+        digest: `NEXT_REDIRECT;replace;${url};307;`,
+      })
+    })
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  describe("placeOrderAction", () => {
+    it("redirects once to the confirmation when the order is created", async () => {
+      cartApi.complete.mockResolvedValue({ type: "order", order: { id: "order_1" } })
+      await expect(placeOrderAction()).rejects.toMatchObject({
+        digest: expect.stringContaining("NEXT_REDIRECT"),
+      })
+      expect(redirectMock).toHaveBeenCalledTimes(1)
+      expect(redirectMock).toHaveBeenCalledWith("/order/order_1/confirmed")
+      expect(cartApi.complete).toHaveBeenCalledWith("cart_1", {}, {})
+      expect(m(removeCartId)).toHaveBeenCalled()
+    })
+
+    it("uses the cart id it is given", async () => {
+      cartApi.complete.mockResolvedValue({ type: "order", order: { id: "order_2" } })
+      await expect(placeOrderAction("cart_9")).rejects.toBeDefined()
+      expect(cartApi.complete).toHaveBeenCalledWith("cart_9", {}, {})
+    })
+
+    it("redirects to the existing order when the cart was already completed", async () => {
+      cartApi.complete
+        .mockRejectedValueOnce(fetchError(409, "Cart is already being completed by another request"))
+        .mockResolvedValueOnce({ type: "order", order: { id: "order_3" } })
+      await expect(placeOrderAction()).rejects.toMatchObject({
+        digest: expect.stringContaining("/order/order_3/confirmed"),
+      })
+      expect(redirectMock).toHaveBeenCalledTimes(1)
+    })
+
+    it("returns cart_completed when the order cannot be found", async () => {
+      cartApi.complete.mockRejectedValue(fetchError(400, "Cart cart_1 is already completed."))
+      expect(await placeOrderAction()).toEqual({
+        ok: false,
+        code: "cart_completed",
+        error: "This order has already been placed.",
+      })
+      expect(cartApi.complete).toHaveBeenCalledTimes(2)
+      expect(redirectMock).not.toHaveBeenCalled()
+    })
+
+    it("maps a cart result with a payment error", async () => {
+      cartApi.complete.mockResolvedValue({
+        type: "cart",
+        cart: { id: "cart_1" },
+        error: { message: SECRET, name: "Error", type: "payment_authorization_error" },
+      })
+      const result = await placeOrderAction()
+      expect(result).toMatchObject({ ok: false })
+      expectNoLeak(result)
+      expect(redirectMock).not.toHaveBeenCalled()
+    })
+
+    it("maps a stock failure", async () => {
+      cartApi.complete.mockRejectedValue(
+        fetchError(400, "Variant v_1 does not have the required inventory")
+      )
+      expect(await placeOrderAction()).toEqual({
+        ok: false,
+        code: "insufficient_stock",
+        error:
+          "Some items in your cart are no longer available in the quantity you chose. Please update your cart.",
+      })
+    })
+
+    it("returns cart_expired without a cart id", async () => {
+      m(getCartId).mockResolvedValue(undefined)
+      expect(await placeOrderAction()).toMatchObject({ ok: false, code: "cart_expired" })
+      expect(cartApi.complete).not.toHaveBeenCalled()
+    })
+
+    it("returns unknown for an unexpected failure without leaking it", async () => {
+      cartApi.complete.mockRejectedValue(fetchError(500))
+      const result = await placeOrderAction()
+      expect(result).toEqual({
+        ok: false,
+        code: "unknown",
+        error: "Something went wrong. Please try again.",
+      })
+      expectNoLeak(result)
+    })
+  })
+
+  describe("applyPromotionAction", () => {
+    it("adds the code to the existing ones", async () => {
+      fetchMock.mockResolvedValue(cartWith(["OLD"]))
+      cartApi.update.mockResolvedValue(cartWith(["OLD", "NEW"]))
+      expect(await applyPromotionAction("NEW")).toEqual({ ok: true })
+      expect(cartApi.update).toHaveBeenCalledWith(
+        "cart_1",
+        { promo_codes: ["OLD", "NEW"] },
+        {},
+        {}
+      )
+    })
+
+    it("reports a code the backend did not apply as invalid", async () => {
+      fetchMock.mockResolvedValue(cartWith([]))
+      cartApi.update.mockResolvedValue(cartWith([]))
+      expect(await applyPromotionAction("NOPE")).toMatchObject({
+        ok: false,
+        code: "discount_invalid",
+      })
+    })
+
+    it("maps an invalid code without echoing it", async () => {
+      fetchMock.mockResolvedValue(cartWith([]))
+      cartApi.update.mockRejectedValue(
+        fetchError(400, "The promotion code hunter2 is invalid")
+      )
+      const result = await applyPromotionAction("hunter2")
+      expect(result).toEqual({
+        ok: false,
+        code: "discount_invalid",
+        error: "That discount code isn't valid.",
+      })
+      expectNoLeak(result)
+    })
+
+    it("rejects an empty code without calling the backend", async () => {
+      expect(await applyPromotionAction("  ")).toMatchObject({
+        ok: false,
+        code: "discount_invalid",
+      })
+      expect(cartApi.update).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("removeDiscount / removePromotionAction", () => {
+    it("updates the cart with the remaining codes", async () => {
+      fetchMock.mockResolvedValue(cartWith(["A", "B", "C"]))
+      cartApi.update.mockResolvedValue(cartWith(["A", "C"]))
+      await removeDiscount("B")
+      expect(cartApi.update).toHaveBeenCalledWith(
+        "cart_1",
+        { promo_codes: ["A", "C"] },
+        {},
+        {}
+      )
+    })
+
+    it("returns ok from the action", async () => {
+      fetchMock.mockResolvedValue(cartWith(["A"]))
+      cartApi.update.mockResolvedValue(cartWith([]))
+      expect(await removePromotionAction("A")).toEqual({ ok: true })
+      expect(cartApi.update).toHaveBeenCalledWith("cart_1", { promo_codes: [] }, {}, {})
+    })
+
+    it("returns a result when the backend fails", async () => {
+      fetchMock.mockResolvedValue(cartWith(["A"]))
+      cartApi.update.mockRejectedValue(fetchError(500))
+      const result = await removePromotionAction("A")
+      expect(result).toMatchObject({ ok: false, code: "unknown" })
+      expectNoLeak(result)
+    })
+  })
+
+  describe("setShippingMethodAction", () => {
+    it("returns ok", async () => {
+      cartApi.addShippingMethod.mockResolvedValue({ cart: {} })
+      expect(
+        await setShippingMethodAction({ cartId: "cart_1", shippingMethodId: "so_1" })
+      ).toEqual({ ok: true })
+      expect(cartApi.addShippingMethod).toHaveBeenCalledWith(
+        "cart_1",
+        { option_id: "so_1" },
+        {},
+        {}
+      )
+    })
+
+    it("maps an unavailable option", async () => {
+      cartApi.addShippingMethod.mockRejectedValue(
+        fetchError(400, "Shipping option so_1 is not available hunter2 internal")
+      )
+      const result = await setShippingMethodAction({
+        cartId: "cart_1",
+        shippingMethodId: "so_1",
+      })
+      expect(result).toMatchObject({ ok: false, code: "shipping_unavailable" })
+      expectNoLeak(result)
+    })
+  })
+
+  describe("startPaymentAction", () => {
+    it("initiates a session on the current cart", async () => {
+      const cart = { id: "cart_1", payment_collection: { id: "paycol_1" } }
+      fetchMock.mockResolvedValue({ cart })
+      initiateMock.mockResolvedValue({ payment_collection: {} })
+      expect(await startPaymentAction("pp_stripe_stripe")).toEqual({ ok: true })
+      expect(initiateMock).toHaveBeenCalledWith(
+        cart,
+        { provider_id: "pp_stripe_stripe" },
+        {},
+        {}
+      )
+    })
+
+    it("returns cart_expired when there is no cart", async () => {
+      fetchMock.mockRejectedValue(fetchError(404))
+      expect(await startPaymentAction("pp_stripe_stripe")).toMatchObject({
+        ok: false,
+        code: "cart_expired",
+      })
+      expect(initiateMock).not.toHaveBeenCalled()
+    })
+
+    it("maps a provider failure", async () => {
+      fetchMock.mockResolvedValue({ cart: { id: "cart_1" } })
+      initiateMock.mockRejectedValue(
+        fetchError(400, "Payment provider failed: hunter2 internal")
+      )
+      const result = await startPaymentAction("pp_stripe_stripe")
+      expect(result).toMatchObject({ ok: false, code: "payment_unavailable" })
+      expectNoLeak(result)
+    })
+  })
+
+  describe("line actions", () => {
+    it("updateLineAction returns ok", async () => {
+      cartApi.updateLineItem.mockResolvedValue({ cart: {} })
+      expect(await updateLineAction({ lineId: "li_1", quantity: 2 })).toEqual({ ok: true })
+      expect(cartApi.updateLineItem).toHaveBeenCalledWith(
+        "cart_1",
+        "li_1",
+        { quantity: 2 },
+        {},
+        {}
+      )
+    })
+
+    it("updateLineAction maps a stock failure", async () => {
+      cartApi.updateLineItem.mockRejectedValue(
+        fetchError(400, "Variant does not have the required inventory hunter2")
+      )
+      const result = await updateLineAction({ lineId: "li_1", quantity: 99 })
+      expect(result).toMatchObject({ ok: false, code: "insufficient_stock" })
+      expectNoLeak(result)
+    })
+
+    it("removeLineAction returns ok", async () => {
+      cartApi.deleteLineItem.mockResolvedValue({})
+      expect(await removeLineAction("li_1")).toEqual({ ok: true })
+      expect(cartApi.deleteLineItem).toHaveBeenCalledWith("cart_1", "li_1", {}, {})
+    })
+
+    it("removeLineAction maps a network failure", async () => {
+      cartApi.deleteLineItem.mockRejectedValue(new TypeError("fetch failed"))
+      expect(await removeLineAction("li_1")).toEqual({
+        ok: false,
+        code: "network",
+        error: "We couldn't reach the store. Check your connection and try again.",
+      })
+    })
+
+    it("logs only a fixed prefix and the status", async () => {
+      cartApi.deleteLineItem.mockRejectedValue(fetchError(500))
+      await removeLineAction("li_1")
+      const logged = JSON.stringify(m(console.error).mock.calls)
+      expect(logged).not.toContain("hunter2")
+    })
+  })
+})

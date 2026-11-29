@@ -266,16 +266,69 @@ export async function applyPromotions(codes: string[]) {
     ...(await getAuthHeaders()),
   }
 
+  return updatePromoCodes(cartId, codes, headers)
+}
+
+// Replaces the cart's promotion codes and revalidates what they affect.
+// Resolves to the updated cart (whose `promotions` show what was applied).
+async function updatePromoCodes(
+  cartId: string,
+  codes: string[],
+  headers: Record<string, string>
+) {
   return sdk.store.cart
     .update(cartId, { promo_codes: codes }, {}, headers)
-    .then(async () => {
+    .then(async ({ cart }: { cart: HttpTypes.StoreCart }) => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag)
 
       const fulfillmentCacheTag = await getCacheTag("fulfillment")
       revalidateTag(fulfillmentCacheTag)
+
+      return cart
     })
     .catch(medusaError)
+}
+
+// The promotion codes currently on the cart, read fresh (not from the cache)
+// because the result is written straight back.
+async function currentPromoCodes(
+  cartId: string,
+  headers: Record<string, string>
+): Promise<string[]> {
+  const { cart } = await sdk.client
+    .fetch<HttpTypes.StoreCartResponse>(`/store/carts/${cartId}`, {
+      method: "GET",
+      query: { fields: "id,*promotions" },
+      headers,
+      cache: "no-store",
+    })
+    .catch(medusaError)
+
+  return (cart?.promotions ?? [])
+    .map((promotion) => promotion.code)
+    .filter((code): code is string => typeof code === "string" && code !== "")
+}
+
+/**
+ * Adds one promotion code to the codes already on the cart.
+ * @returns The updated cart; the code is applied only if it is in its `promotions`.
+ */
+export async function applyPromotionCode(code: string) {
+  const cartId = await getCartId()
+
+  if (!cartId) {
+    throw new Error("No existing cart found")
+  }
+
+  const headers = {
+    ...(await getAuthHeaders()),
+  }
+
+  const codes = await currentPromoCodes(cartId, headers)
+  const next = codes.includes(code) ? codes : [...codes, code]
+
+  return updatePromoCodes(cartId, next, headers)
 }
 
 export async function applyGiftCard(_code: string) {
@@ -290,15 +343,28 @@ export async function applyGiftCard(_code: string) {
   //   }
 }
 
-export async function removeDiscount(_code: string) {
-  // const cartId = getCartId()
-  // if (!cartId) return "No cartId cookie found"
-  // try {
-  //   await deleteDiscount(cartId, code)
-  //   revalidateTag("cart")
-  // } catch (error: any) {
-  //   throw error
-  // }
+/**
+ * Removes one promotion code from the cart, keeping the others.
+ * @returns The updated cart.
+ */
+export async function removeDiscount(code: string) {
+  const cartId = await getCartId()
+
+  if (!cartId) {
+    throw new Error("No existing cart found")
+  }
+
+  const headers = {
+    ...(await getAuthHeaders()),
+  }
+
+  const codes = await currentPromoCodes(cartId, headers)
+
+  return updatePromoCodes(
+    cartId,
+    codes.filter((existing) => existing !== code),
+    headers
+  )
 }
 
 export async function removeGiftCard(
@@ -396,12 +462,30 @@ export async function placeOrder(cartId?: string) {
     throw new Error("No existing cart found when placing an order")
   }
 
+  const cartRes = await completeCart(id)
+
+  if (cartRes?.type === "order") {
+    redirect(orderConfirmedPath(cartRes.order.id))
+  }
+
+  return cartRes.cart
+}
+
+const orderConfirmedPath = (orderId: string) => `/order/${orderId}/confirmed`
+
+/**
+ * Completes a cart without redirecting. When it turns into an order, the order
+ * cache is revalidated and the cart cookie is cleared; the caller redirects.
+ * Medusa's completion is idempotent per cart: completing a cart that already
+ * has an order resolves to that order. Failures go through `medusaError`.
+ */
+export async function completeCart(cartId: string) {
   const headers = {
     ...(await getAuthHeaders()),
   }
 
   const cartRes = await sdk.store.cart
-    .complete(id, {}, headers)
+    .complete(cartId, {}, headers)
     .then(async (cartRes) => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag)
@@ -413,11 +497,10 @@ export async function placeOrder(cartId?: string) {
     const orderCacheTag = await getCacheTag("orders")
     revalidateTag(orderCacheTag)
 
-    removeCartId()
-    redirect(`/order/${cartRes?.order.id}/confirmed`)
+    await removeCartId()
   }
 
-  return cartRes.cart
+  return cartRes
 }
 
 export async function listCartOptions() {
