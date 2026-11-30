@@ -61,6 +61,60 @@ moduleIntegrationTestRunner<WishlistModuleService>({
         expect(await service.addItems("cus_1", ["prod_1"])).toBe(1)
         expect(await service.listProductIds("cus_1")).toEqual(["prod_1"])
       })
+
+      it("concurrent addItems of the same product stores one row without throwing", async () => {
+        const results = await Promise.all([
+          service.addItems("cus_1", ["prod_1", "prod_2"]),
+          service.addItems("cus_1", ["prod_1", "prod_2"]),
+        ])
+        expect(results[0] + results[1]).toBe(2)
+        expect(await service.listWishlistItems({ customer_id: "cus_1" })).toHaveLength(2)
+      })
+
+      it("addItems retries once when another request wins the race after the read", async () => {
+        const svc = service as any
+        // `service` is a wrapper, so patch the class prototype the real instance uses.
+        const proto = WishlistModuleService.prototype as any
+        const realList = proto.listWishlistItems
+        const hadOwn = Object.prototype.hasOwnProperty.call(proto, "listWishlistItems")
+        let first = true
+        proto.listWishlistItems = async function (this: any, ...args: any[]) {
+          const out = await realList.apply(this, args)
+          if (first) {
+            first = false
+            await svc.createWishlistItems([
+              { customer_id: "cus_1", product_id: "prod_1" },
+            ])
+          }
+          return out
+        }
+        let added: number
+        try {
+          added = await service.addItems("cus_1", ["prod_1"])
+        } finally {
+          if (hadOwn) {
+            proto.listWishlistItems = realList
+          } else {
+            delete proto.listWishlistItems
+          }
+        }
+        expect(added).toBe(0)
+        expect(await service.listWishlistItems({ customer_id: "cus_1" })).toHaveLength(1)
+      })
+
+      it("rejects an empty or non-string customerId", async () => {
+        for (const bad of ["", "  ", undefined, null, 5] as any[]) {
+          await expect(service.listProductIds(bad)).rejects.toThrow(/customerId/)
+          await expect(service.addItems(bad, ["p"])).rejects.toThrow(/customerId/)
+          await expect(service.removeItem(bad, "p")).rejects.toThrow(/customerId/)
+        }
+      })
+
+      it("rejects an invalid limit instead of defaulting", async () => {
+        for (const bad of [0, -1, 1.5, NaN, "5", null] as any[]) {
+          await expect(service.listProductIds("cus_1", bad)).rejects.toThrow(/limit/)
+        }
+      })
     })
   },
 })
