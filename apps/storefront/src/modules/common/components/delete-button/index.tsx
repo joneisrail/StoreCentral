@@ -47,7 +47,7 @@ const DeleteButton = ({
     >
       <button
         type="button"
-        className="flex gap-x-1 items-center min-h-[44px] min-w-[44px] text-ui-fg-subtle hover:text-ui-fg-base cursor-pointer disabled:cursor-wait"
+        className="flex gap-x-1 items-center min-h-[44px] min-w-[44px] text-warm-grey hover:text-gold-deep cursor-pointer disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2"
         onClick={handleDelete}
         disabled={isDeleting}
         aria-label={children ? undefined : "Remove item"}
@@ -56,7 +56,7 @@ const DeleteButton = ({
         {children && <span>{children}</span>}
       </button>
       {error && (
-        <span role="alert" className="text-rose-500 text-small-regular">
+        <span role="alert" className="text-rose-700 text-small-regular">
           {error}
         </span>
       )}

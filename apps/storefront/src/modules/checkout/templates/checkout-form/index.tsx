@@ -29,7 +29,7 @@ export default async function CheckoutForm({
         <Shipping cart={cart} availableShippingMethods={shippingMethods} />
       ) : (
         <p
-          className="txt-medium text-rose-500"
+          className="txt-medium text-rose-700"
           data-testid="shipping-unavailable"
         >
           {CHECKOUT_ERROR_MESSAGES.shipping_unavailable}

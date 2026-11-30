@@ -33,10 +33,12 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
       value={paymentProviderId}
       disabled={disabled}
       className={clx(
-        "flex flex-col gap-y-2 text-small-regular cursor-pointer py-4 border rounded-rounded px-8 mb-2 hover:shadow-borders-interactive-with-active",
+        "flex flex-col gap-y-2 text-small-regular cursor-pointer py-4 border text-charcoal rounded-rounded px-8 mb-2 hover:border-charcoal",
         {
-          "border-ui-border-interactive":
+          "border-gold-deep":
             selectedPaymentOptionId === paymentProviderId,
+          "border-line-strong":
+            selectedPaymentOptionId !== paymentProviderId,
         }
       )}
     >
@@ -47,7 +49,7 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
             {paymentInfoMap[paymentProviderId]?.title || paymentProviderId}
           </Text>
         </div>
-        <span className="justify-self-end text-ui-fg-base">
+        <span className="justify-self-end text-charcoal">
           {paymentInfoMap[paymentProviderId]?.icon}
         </span>
       </div>
@@ -82,7 +84,7 @@ export const StripePaymentContainer = ({
       {selectedPaymentOptionId === paymentProviderId &&
         (stripeReady ? (
           <div className="my-4 transition-all duration-150 ease-in-out">
-            <Text className="txt-medium-plus text-ui-fg-base mb-1">
+            <Text className="txt-medium-plus text-charcoal mb-1">
               Enter your payment details:
             </Text>
             <PaymentElement
@@ -103,7 +105,7 @@ export const StripePaymentContainer = ({
           </div>
         ) : setupFailed ? (
           <Text
-            className="my-4 txt-medium text-rose-500"
+            className="my-4 txt-medium text-rose-700"
             data-testid="payment-element-unavailable"
           >
             {CHECKOUT_ERROR_MESSAGES.payment_unavailable}

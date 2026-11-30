@@ -83,7 +83,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
   }
 
   return (
-    <div className="w-full bg-white flex flex-col">
+    <div className="w-full flex flex-col">
       <div className="txt-medium">
         <form onSubmit={addPromotionCode} className="w-full mb-5">
           <div className="flex gap-x-1 my-2 items-center">
@@ -92,7 +92,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
               type="button"
               aria-expanded={isOpen}
               aria-controls="promotion-input"
-              className={`${TOUCH} txt-medium text-ui-fg-interactive hover:text-ui-fg-interactive-hover`}
+              className={`${TOUCH} txt-medium text-gold-deep hover:text-charcoal underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2`}
               data-testid="add-discount-button"
             >
               Add Promotion Code(s)
@@ -132,7 +132,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
         {promotions.length > 0 && (
           <div className="w-full flex items-center">
             <div className="flex flex-col w-full">
-              <Heading className="txt-medium mb-2">
+              <Heading className="txt-medium mb-2 text-charcoal">
                 Promotion(s) applied:
               </Heading>
 
