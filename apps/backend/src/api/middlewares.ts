@@ -17,6 +17,7 @@ import { channelStockSettingsMiddlewares } from './admin/channel-stock-settings/
 import { channelOfferMiddlewares } from './admin/channel-offers/[variant_id]/[channel_id]/middlewares'
 import { channelOffersGridMiddlewares } from './admin/channel-offers/middlewares'
 import { reviewMiddlewares } from './store/reviews/middlewares'
+import { wishlistMiddlewares } from './store/customers/me/wishlist/middlewares'
 import { guardManualPaymentSession } from './store/payment-collections/manual-payment-guard'
 
 // The product index declares filterable `status` and `sales_channel_ids`, so
@@ -39,6 +40,11 @@ export default defineMiddlewares({
       middlewares: [authenticate('customer', ['session', 'bearer'])],
     },
     ...reviewMiddlewares,
+    {
+      matcher: '/store/customers/me/wishlist*',
+      middlewares: [authenticate('customer', ['session', 'bearer'])],
+    },
+    ...wishlistMiddlewares,
     {
       // The manual provider (pp_system_default) is for the POS only; without
       // this guard anyone with the storefront's publishable key could place
