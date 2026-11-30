@@ -19,7 +19,12 @@ const shown = () => document.querySelector('[data-testid="ids"]')?.textContent
 
 const Probe = () => {
   const { ids, status } = useWishlistState()
-  return <p data-testid="ids">{`${status}:${ids.join(",")}`}</p>
+  return (
+    <>
+      <p data-testid="ids">{`${status}:${ids.join(",")}`}</p>
+      <p data-testid="only">{ids.join(",")}</p>
+    </>
+  )
 }
 
 const ui = (signedIn: boolean, customerId: string | null = "cus_1") => (
@@ -74,6 +79,30 @@ describe("WishlistProvider", () => {
     expect(list).not.toHaveBeenCalled()
     expect(window.localStorage.getItem(KEY)).toBeNull()
     expect(shown()).toBe("ready:p1,p2,server")
+  })
+
+  it("mounted signed in under StrictMode: one merge, and a stale list that lands after it cannot win", async () => {
+    window.localStorage.setItem(KEY, '["p1","p2"]')
+    const mergeCall = deferred<unknown>()
+    const listCall = deferred<unknown>()
+    merge.mockReturnValue(mergeCall.promise)
+    list.mockReturnValue(listCall.promise)
+    render(ui(true))
+    await flush()
+    await act(async () => {
+      mergeCall.resolve({
+        ok: true,
+        data: { product_ids: ["p1", "p2", "server"] },
+      })
+    })
+    // The pre-merge list answers last (only reachable if a list was asked for).
+    await act(async () => {
+      listCall.resolve({ ok: true, data: { product_ids: ["stale"] } })
+    })
+    expect(merge).toHaveBeenCalledTimes(1)
+    expect(
+      document.querySelector('[data-testid="only"]')?.textContent
+    ).toBe("p1,p2,server")
   })
 
   it("keeps guest items and falls back to the list when the merge fails", async () => {
