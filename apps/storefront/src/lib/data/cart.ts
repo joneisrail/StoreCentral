@@ -1,6 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import { DEFAULT_CART_FIELDS, withCompletedAt } from "@lib/util/cart-fields"
 import { mapCheckoutError } from "@lib/util/checkout-errors"
 import medusaError from "@lib/util/medusa-error"
 import { HttpTypes } from "@medusajs/types"
@@ -26,9 +27,8 @@ import { getLocale } from "./locale-actions"
  */
 export async function retrieveCart(cartId?: string, fields?: string) {
   const id = cartId || (await getCartId())
-  fields ??=
-    "*items, *region, *items.product, *items.variant, *items.thumbnail, *items.metadata, +items.total, *promotions, +shipping_methods.name"
-  fields = `${fields},completed_at`
+  // withCompletedAt keeps the default totals: see its comment.
+  fields = withCompletedAt(fields ?? DEFAULT_CART_FIELDS)
 
   if (!id) {
     return null

@@ -682,9 +682,39 @@ describe("checkout actions", () => {
       expect(fetchMock).toHaveBeenCalledWith(
         "/store/carts/cart_1",
         expect.objectContaining({
-          query: { fields: expect.stringMatching(/,completed_at$/) },
+          query: { fields: expect.stringMatching(/,\+completed_at$/) },
         })
       )
+    })
+
+    // Pins the exact default list: a plain entry appended to it would make
+    // Medusa drop the default totals (every price shows 0).
+    it("retrieveCart sends the additive default fields with +completed_at", async () => {
+      fetchMock.mockResolvedValue({ cart: { id: "cart_1" } })
+      await retrieveCart()
+      expect(fetchMock.mock.calls[0][1].query.fields).toBe(
+        "*items, *region, *items.product, *items.variant, *items.thumbnail, *items.metadata, +items.total, *promotions, +shipping_methods.name,+completed_at"
+      )
+    })
+
+    it.each([
+      ["id,region_id", "id,region_id,completed_at"],
+      ["id,*payment_collection", "id,*payment_collection,completed_at"],
+    ])("retrieveCart adds plain completed_at to the explicit list %j", async (given, sent) => {
+      fetchMock.mockResolvedValue({ cart: { id: "cart_1" } })
+      await retrieveCart(undefined, given)
+      expect(fetchMock.mock.calls[0][1].query.fields).toBe(sent)
+    })
+
+    it("retrieveCart keeps the totals of the response", async () => {
+      fetchMock.mockResolvedValue({
+        cart: { id: "cart_1", completed_at: null, total: 89, subtotal: 89, currency_code: "usd" },
+      })
+      expect(await retrieveCart()).toMatchObject({
+        total: 89,
+        subtotal: 89,
+        currency_code: "usd",
+      })
     })
 
     it("retrieveCart returns an active cart unchanged", async () => {
