@@ -1,5 +1,6 @@
 import { Metadata } from "next"
 
+import { getRecoveryAvailabilityAction } from "@lib/data/account-actions"
 import ForgotPassword from "@modules/account/components/forgot-password"
 
 export const metadata: Metadata = {
@@ -8,10 +9,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
+  const available = await getRecoveryAvailabilityAction()
+
   return (
     <div className="w-full flex justify-start px-8 py-8">
-      <ForgotPassword />
+      <ForgotPassword available={available} />
     </div>
   )
 }

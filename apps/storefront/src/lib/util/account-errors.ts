@@ -73,13 +73,25 @@ export const isNetworkFailure = (input: unknown): boolean => {
   )
 }
 
-const classify = (input: unknown): AccountErrorCode => {
+export type AccountErrorContext = "login" | "signup" | "reset"
+
+const classify = (
+  input: unknown,
+  context: AccountErrorContext
+): AccountErrorCode => {
   if (isNetworkFailure(input)) return "network"
   const message = accountErrorText(input)
   const status = accountErrorStatus(input)
-  if (TAKEN.test(message)) return "email_taken"
-  if (WEAK.test(message)) return "weak_password"
-  if (RESET_INVALID.test(message)) return "reset_invalid"
+  if (context === "signup") {
+    if (TAKEN.test(message)) return "email_taken"
+    if (WEAK.test(message)) return "weak_password"
+    return "unknown"
+  }
+  if (context === "reset") {
+    if (WEAK.test(message)) return "weak_password"
+    if (RESET_INVALID.test(message) || status === 401) return "reset_invalid"
+    return "unknown"
+  }
   if (CREDENTIALS.test(message) || status === 401) {
     return "invalid_credentials"
   }
@@ -88,16 +100,20 @@ const classify = (input: unknown): AccountErrorCode => {
 
 /**
  * Maps any sign-in, sign-up or password-recovery failure to a fixed code and
- * text. The returned message is always one of `ACCOUNT_ERROR_MESSAGES`, so no
+ * text. `context` decides what a failure means: only a login 401 is "wrong
+ * credentials", only a reset failure can be an invalid link. The returned message is always one of `ACCOUNT_ERROR_MESSAGES`, so no
  * raw backend or user-supplied text ever reaches the page.
  */
-export function mapAccountError(input: unknown): {
+export function mapAccountError(
+  input: unknown,
+  context: AccountErrorContext = "login"
+): {
   code: AccountErrorCode
   message: string
 } {
   let code: AccountErrorCode
   try {
-    code = classify(input)
+    code = classify(input, context)
   } catch {
     code = "unknown"
   }

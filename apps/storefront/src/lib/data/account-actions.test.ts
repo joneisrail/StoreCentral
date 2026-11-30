@@ -1,17 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("@lib/config", () => ({
-  sdk: { auth: { resetPassword: vi.fn(), updateProvider: vi.fn() } },
+  sdk: {
+    auth: { resetPassword: vi.fn(), updateProvider: vi.fn() },
+    client: { fetch: vi.fn() },
+  },
 }))
 
 import { sdk } from "@lib/config"
 import {
+  getRecoveryAvailabilityAction,
   requestPasswordResetAction,
   resetPasswordAction,
 } from "./account-actions"
 
 const resetPassword = vi.mocked(sdk.auth.resetPassword)
 const updateProvider = vi.mocked(sdk.auth.updateProvider)
+const fetchMock = vi.mocked(sdk.client.fetch)
 
 const SENT = {
   ok: true,
@@ -20,7 +25,23 @@ const SENT = {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  fetchMock.mockResolvedValue({ available: true } as never)
   vi.spyOn(console, "error").mockImplementation(() => {})
+})
+
+describe("getRecoveryAvailabilityAction", () => {
+  it("is true only when the route says available: true", async () => {
+    expect(await getRecoveryAvailabilityAction()).toBe(true)
+    expect(fetchMock).toHaveBeenCalledWith("/store/password-recovery/status", {
+      method: "GET",
+    })
+    fetchMock.mockResolvedValueOnce({ available: false } as never)
+    expect(await getRecoveryAvailabilityAction()).toBe(false)
+    fetchMock.mockResolvedValueOnce({} as never)
+    expect(await getRecoveryAvailabilityAction()).toBe(false)
+    fetchMock.mockRejectedValueOnce(new Error("x"))
+    expect(await getRecoveryAvailabilityAction()).toBe(false)
+  })
 })
 
 describe("requestPasswordResetAction", () => {
@@ -55,16 +76,25 @@ describe("requestPasswordResetAction", () => {
     })
   })
 
-  it("returns reset_unavailable when the backend reports a missing provider or fails", async () => {
+  it("a 4xx mentioning provider still looks like success", async () => {
     resetPassword.mockRejectedValueOnce(
-      Object.assign(new Error("Could not resolve notification provider"), {
-        status: 400,
-      })
+      Object.assign(new Error("no such provider for identity"), { status: 400 })
     )
+    expect(await requestPasswordResetAction("a@b.co")).toEqual(SENT)
+  })
+
+  it("returns reset_unavailable and sends nothing when recovery is unavailable", async () => {
+    fetchMock.mockResolvedValueOnce({ available: false } as never)
     expect(await requestPasswordResetAction("a@b.co")).toMatchObject({
       ok: false,
       code: "reset_unavailable",
     })
+    fetchMock.mockRejectedValueOnce(new Error("down"))
+    expect((await requestPasswordResetAction("a@b.co")).ok).toBe(false)
+    expect(resetPassword).not.toHaveBeenCalled()
+  })
+
+  it("returns reset_unavailable on a 5xx", async () => {
     resetPassword.mockRejectedValueOnce(
       Object.assign(new Error("boom"), { status: 503 })
     )

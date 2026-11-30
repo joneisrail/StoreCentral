@@ -7,8 +7,9 @@ import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { useActionState } from "react"
+import { ACCOUNT_ERROR_MESSAGES } from "@lib/util/account-errors"
 
-const ForgotPassword = () => {
+const ForgotPassword = ({ available = true }: { available?: boolean }) => {
   const [result, formAction] = useActionState(
     async (
       _previous: AccountActionResult | null,
@@ -30,7 +31,15 @@ const ForgotPassword = () => {
         Enter the email you signed up with and we will send you a link to choose
         a new password.
       </p>
-      {result?.ok ? (
+      {!available ? (
+        <p
+          role="alert"
+          className="w-full text-center text-base-regular text-charcoal bg-paper border border-line-strong rounded-base p-4"
+          data-testid="forgot-password-unavailable"
+        >
+          {ACCOUNT_ERROR_MESSAGES.reset_unavailable}
+        </p>
+      ) : result?.ok ? (
         <p
           role="status"
           className="w-full text-center text-base-regular text-charcoal bg-paper border border-line-strong rounded-base p-4"

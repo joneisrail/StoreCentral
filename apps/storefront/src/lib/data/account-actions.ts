@@ -7,7 +7,6 @@ import {
   ACCOUNT_ERROR_MESSAGES,
   RESET_REQUESTED_MESSAGE,
   accountErrorStatus,
-  accountErrorText,
   isNetworkFailure,
   mapAccountError,
 } from "@lib/util/account-errors"
@@ -18,7 +17,6 @@ import {
 
 const MIN_PASSWORD_LENGTH = 8
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const PROVIDER_MISSING = /notification|provider/
 
 const fail = (code: AccountErrorCode): AccountActionResult<never> => ({
   ok: false,
@@ -34,11 +32,29 @@ const logFailure = (label: string, error: unknown) => {
 }
 
 /**
- * Requests a password reset email. For any well-formed email the answer is the
- * same whether or not an account exists (the backend itself answers 201 for
- * both), so it cannot be used to find registered emails. Only failures that do
- * not depend on the email, a network error, a 5xx, or a missing notification
- * provider, report `reset_unavailable`.
+ * Whether the backend can send reset emails (it reports a notification
+ * provider). Any failure counts as unavailable.
+ */
+export async function getRecoveryAvailabilityAction(): Promise<boolean> {
+  try {
+    const { available } = await sdk.client.fetch<{ available?: unknown }>(
+      "/store/password-recovery/status",
+      { method: "GET" }
+    )
+    return available === true
+  } catch (error) {
+    logFailure("recovery status", error)
+    return false
+  }
+}
+
+/**
+ * Requests a password reset email. It first re-checks availability, so nothing
+ * is requested while the backend cannot send email. For any well-formed email
+ * the answer is then the same whether or not an account exists (the backend
+ * answers 201 for both), so it cannot be used to find registered emails. Only
+ * failures that do not depend on the email, a network error or a 5xx, report
+ * `reset_unavailable`.
  */
 export async function requestPasswordResetAction(
   email: string
@@ -48,14 +64,17 @@ export async function requestPasswordResetAction(
     return fail("unknown")
   }
 
+  if (!(await getRecoveryAvailabilityAction())) {
+    return fail("reset_unavailable")
+  }
+
   try {
     await sdk.auth.resetPassword("customer", "emailpass", { identifier })
   } catch (error) {
     const status = accountErrorStatus(error)
     if (
       isNetworkFailure(error) ||
-      (status !== undefined && status >= 500) ||
-      PROVIDER_MISSING.test(accountErrorText(error))
+      (status !== undefined && status >= 500)
     ) {
       logFailure("reset request", error)
       return fail("reset_unavailable")
@@ -88,7 +107,7 @@ export async function resetPasswordAction(
     )
   } catch (error) {
     logFailure("password reset", error)
-    const { code } = mapAccountError(error)
+    const { code } = mapAccountError(error, "reset")
     if (code === "network" || code === "weak_password") {
       return fail(code)
     }

@@ -83,4 +83,12 @@ describe("ForgotPassword", () => {
     expect(container.querySelector("button[type=submit]")).toBeNull()
     expect(container.textContent).toContain("done")
   })
+
+  it("shows the unavailable text instead of the form when not available", () => {
+    const { container } = render(<ForgotPassword available={false} />)
+    expect(container.querySelector("form")).toBeNull()
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+      "Password recovery is not available right now. Please try again later."
+    )
+  })
 })

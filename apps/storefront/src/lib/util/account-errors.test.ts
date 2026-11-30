@@ -19,7 +19,7 @@ describe("mapAccountError", () => {
       new Error("Identity with email already exists"),
       { status: 401 }
     )
-    expect(mapAccountError(error)).toEqual({
+    expect(mapAccountError(error, "signup")).toEqual({
       code: "email_taken",
       message: "An account with this email already exists.",
     })
@@ -27,16 +27,16 @@ describe("mapAccountError", () => {
 
   it("maps a bad or expired reset token to reset_invalid", () => {
     expect(
-      mapAccountError({ status: 401, message: "Invalid token" }).code
+      mapAccountError({ status: 401, message: "Invalid token" }, "reset").code
     ).toBe("reset_invalid")
-    expect(mapAccountError(new Error("jwt expired")).message).toBe(
+    expect(mapAccountError(new Error("jwt expired"), "reset").message).toBe(
       "This reset link is invalid or has expired. Request a new one."
     )
   })
 
   it("maps a weak password message to weak_password", () => {
     expect(
-      mapAccountError(new Error("Password must be at least 8 characters")).code
+      mapAccountError(new Error("Password must be at least 8 characters"), "signup").code
     ).toBe("weak_password")
   })
 
@@ -61,5 +61,27 @@ describe("mapAccountError", () => {
       expect(message).not.toContain("<img")
     }
     expect(mapAccountError(new Error(hostile)).code).toBe("unknown")
+  })
+
+  it("treats a login 401 as wrong credentials but a signup failure as generic", () => {
+    const e = { status: 401, message: "Unauthorized" }
+    expect(mapAccountError(e, "login").code).toBe("invalid_credentials")
+    expect(mapAccountError(e, "signup")).toEqual({
+      code: "unknown",
+      message: "Something went wrong. Please try again.",
+    })
+  })
+
+  it("maps jwt/expired to reset_invalid only in the reset context", () => {
+    const e = new Error("jwt expired")
+    expect(mapAccountError(e, "reset").code).toBe("reset_invalid")
+    expect(mapAccountError(e, "login").code).toBe("unknown")
+    expect(mapAccountError(e, "signup").code).toBe("unknown")
+  })
+
+  it("does not map already-exists outside signup", () => {
+    expect(mapAccountError(new Error("already exists"), "login").code).toBe(
+      "unknown"
+    )
   })
 })

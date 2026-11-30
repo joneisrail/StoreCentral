@@ -111,7 +111,7 @@ export async function signup(
       fetchError.statusText !== "Unauthorized" ||
       fetchError.message !== "Identity with email already exists"
     ) {
-      return { state: "error", error: mapAccountError(error).message }
+      return { state: "error", error: mapAccountError(error, "signup").message }
     }
   }
 
@@ -122,7 +122,7 @@ export async function signup(
 
   // Continue by logging in. The login response tells us whether the backend
   // requires email verification — we don't need a storefront-side flag.
-  return completeLogin(customerForm.email, password)
+  return completeLogin(customerForm.email, password, "signup")
 }
 
 export async function login(
@@ -140,14 +140,15 @@ export async function login(
 // email verification is enabled.
 async function completeLogin(
   email: string,
-  password: string
+  password: string,
+  context: "login" | "signup" = "login"
 ): Promise<CustomerAuthState> {
   let result: Awaited<ReturnType<typeof sdk.auth.login>>
 
   try {
     result = await sdk.auth.login("customer", "emailpass", { email, password })
   } catch (error) {
-    return { state: "error", error: mapAccountError(error).message }
+    return { state: "error", error: mapAccountError(error, context).message }
   }
 
   // A `location` is returned by third-party auth providers, which this flow
@@ -213,7 +214,7 @@ async function completeLogin(
         password,
       })) as string
     } catch (error) {
-      return { state: "error", error: mapAccountError(error).message }
+      return { state: "error", error: mapAccountError(error, "signup").message }
     }
 
     await removePendingCustomer()
@@ -227,7 +228,7 @@ async function completeLogin(
   try {
     await transferCart()
   } catch (error) {
-    return { state: "error", error: mapAccountError(error).message }
+    return { state: "error", error: mapAccountError(error, "signup").message }
   }
 
   return { state: "success" }
