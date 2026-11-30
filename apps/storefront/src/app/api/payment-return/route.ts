@@ -1,6 +1,7 @@
 import { sdk } from "@lib/config"
-import { placeOrder } from "@lib/data/cart"
+import { placeOrderAction } from "@lib/data/checkout-actions"
 import { getAuthHeaders, setCartId } from "@lib/data/cookies"
+import { decideReturn, paymentStepPath } from "@lib/util/payment-return"
 import { HttpTypes } from "@medusajs/types"
 import { unstable_rethrow } from "next/navigation"
 import { NextRequest, NextResponse } from "next/server"
@@ -45,35 +46,23 @@ export async function GET(req: NextRequest) {
 
   await setCartId(cartId)
 
-  // The customer backed out or the bank declined. Stripe puts the PaymentIntent
-  // back into `requires_payment_method`, so the Payment Element can mount
-  // against it again — return to the payment step and let them retry.
-  if (redirectStatus === "failed") {
-    const params = new URLSearchParams({ step: "payment" })
+  const decision = decideReturn(redirectStatus)
 
-    // Forward Stripe's own return parameters so the checkout step can tell how
-    // the off-site authorization ended.
-    for (const key of [
-      "payment_intent",
-      "payment_intent_client_secret",
-      "redirect_status",
-    ]) {
-      const value = searchParams.get(key)
-
-      if (value) {
-        params.set(key, value)
-      }
-    }
-
-    return NextResponse.redirect(`${origin}/checkout?${params}`)
+  // Not paid (yet): back to the payment step. On `failed` Stripe puts the
+  // PaymentIntent back into `requires_payment_method`, so the Payment Element
+  // can mount against it again; on `processing` the webhook completes the
+  // cart once the money arrives. Only the normalized status is forwarded.
+  if (decision !== "complete") {
+    return NextResponse.redirect(`${origin}${paymentStepPath(decision)}`)
   }
 
+  // The cookie now holds the verified cart. placeOrderAction redirects to the
+  // confirmation on an order, including one the webhook already placed (it
+  // retries an already-completed cart once).
   try {
-    await placeOrder(cartId)
+    await placeOrderAction(cartId)
   } catch (error) {
     unstable_rethrow(error)
-
-    return NextResponse.redirect(`${origin}/cart?error=order_failed`)
   }
 
   // Only reached when the cart did not convert into an order.

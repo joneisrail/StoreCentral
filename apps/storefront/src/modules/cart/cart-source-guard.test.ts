@@ -36,6 +36,27 @@ const files = roots.flatMap((root) => {
 const THROWING_MUTATIONS =
   /\b(addToCart|updateLineItem|deleteLineItem|applyPromotions|applyPromotionCode|removeDiscount|setShippingMethod|placeOrder|initiatePaymentSession)\b/
 
+// A namespace (`import * as`) or default import of the cart module would get
+// around the named-import check.
+const WHOLE_MODULE_IMPORT =
+  /import\s+(?:type\s+)?(?:\*\s*as\s+\w+|\w+)\s*(?:,\s*\{[^}]*\})?\s*from\s*["']@lib\/data\/cart["']/
+
+// The server code that builds text the UI renders. Raw error text may only
+// reach console.error or go through the mapper.
+const libFiles = ["cart.ts", "checkout-actions.ts"].map((name) => ({
+  rel: `lib/data/${name}`,
+  text: readFileSync(path.join(src, "lib", "data", name), "utf8"),
+}))
+
+const RAW_ERROR_TEXT =
+  /\b(?:e|err|error)\.message\b|\bString\(\s*(?:e|err|error)\s*\)/
+
+// Drops console.error calls and mapper calls, so only other uses remain.
+const withoutAllowedUses = (text: string) =>
+  text
+    .replace(/console\.error\([\s\S]*?\)\s*(?:\n|$)/g, "\n")
+    .replace(/mapCheckoutError\([^)]*\)\.message/g, "")
+
 describe("cart source guard", () => {
   it("scans the cart UI", () => {
     const rels = files.map((f) => f.rel)
@@ -43,6 +64,24 @@ describe("cart source guard", () => {
     expect(rels).toContain("modules/common/components/delete-button/index.tsx")
     expect(rels).toContain("modules/products/components/product-actions/index.tsx")
     expect(rels).toContain("modules/store/components/store-hits/quick-add.tsx")
+  })
+
+  it("imports @lib/data/cart only by name (no namespace or default import)", () => {
+    const offenders = files.filter((f) => WHOLE_MODULE_IMPORT.test(f.text))
+    expect(offenders.map((f) => f.rel)).toEqual([])
+    expect(WHOLE_MODULE_IMPORT.test('import * as c from "@lib/data/cart"')).toBe(true)
+    expect(WHOLE_MODULE_IMPORT.test('import c from "@lib/data/cart"')).toBe(true)
+    expect(WHOLE_MODULE_IMPORT.test('import { retrieveCart } from "@lib/data/cart"')).toBe(false)
+  })
+
+  it("returns no raw error text from the cart server code or the cart UI", () => {
+    expect(libFiles.every((f) => f.text.length > 0)).toBe(true)
+    const offenders = [...libFiles, ...files].filter((f) =>
+      RAW_ERROR_TEXT.test(withoutAllowedUses(f.text))
+    )
+    expect(offenders.map((f) => f.rel)).toEqual([])
+    expect(RAW_ERROR_TEXT.test(withoutAllowedUses("return e.message"))).toBe(true)
+    expect(RAW_ERROR_TEXT.test(withoutAllowedUses("return String(e)"))).toBe(true)
   })
 
   it("imports no throwing cart mutation from @lib/data/cart", () => {

@@ -14,6 +14,7 @@ import {
   completeCart,
   deleteLineItem,
   initiatePaymentSession,
+  orderOfCompletedCart,
   removeDiscount,
   retrieveCart,
   setShippingMethod,
@@ -89,13 +90,15 @@ const attemptCompletion = async (cartId: string): Promise<CompleteOutcome> => {
  * completion is asked once more: Medusa resolves a cart that has an order to
  * that order, so the shopper lands on its confirmation; if it still can't be
  * found the result is `cart_completed`.
+ *
+ * Without a cookie cart (a second tab, or a retry after the order cleared the
+ * cookie) a supplied `cartId` is looked up: only when that cart is already
+ * completed does the shopper go to its order. A cart that is not completed is
+ * never completed here; the result is `cart_expired`.
  */
 export async function placeOrderAction(
   cartId?: string
 ): Promise<ActionResult> {
-  // Only the shopper's own (cookie) cart is ever completed: a supplied id that
-  // differs from it is ignored.
-  void cartId
   let id: string | undefined
   try {
     id = await getCartId()
@@ -103,7 +106,23 @@ export async function placeOrderAction(
     return failFrom("place order", error)
   }
   if (!id) {
-    return fail("cart_expired")
+    if (!cartId || typeof cartId !== "string") {
+      return fail("cart_expired")
+    }
+    let found: Awaited<ReturnType<typeof orderOfCompletedCart>>
+    try {
+      found = await orderOfCompletedCart(cartId)
+    } catch (error) {
+      return failFrom("place order", error)
+    }
+    if (!found.completed) {
+      return fail("cart_expired")
+    }
+    if (!found.orderId) {
+      return fail("cart_completed")
+    }
+    // Outside any try/catch so NEXT_REDIRECT propagates.
+    redirect(orderConfirmedPath(found.orderId))
   }
 
   let outcome = await attemptCompletion(id)
@@ -192,7 +211,14 @@ export async function startPaymentAction(
     if (!cart) {
       return fail("cart_expired")
     }
-    await initiatePaymentSession(cart, { provider_id: providerId })
+    // Cards only: a Stripe session without payment_method_types would offer
+    // every method enabled in the dashboard, including delayed ones (bank
+    // debits, buy now pay later) that let an order through before the money
+    // arrives.
+    await initiatePaymentSession(cart, {
+      provider_id: providerId,
+      data: { payment_method_types: ["card"] },
+    })
     return { ok: true }
   } catch (error) {
     return failFrom("start payment", error)

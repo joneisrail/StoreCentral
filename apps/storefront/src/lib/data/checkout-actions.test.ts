@@ -40,9 +40,15 @@ import { sdk } from "@lib/config"
 import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
 import { redirect } from "next/navigation"
 import { revalidateTag } from "next/cache"
-import { getCacheTag, getCartId, removeCartId } from "./cookies"
+import { getCacheTag, getCartId, removeCartId, setCartId } from "./cookies"
 import { getRegion } from "./regions"
-import { completeCart, removeDiscount } from "./cart"
+import {
+  completeCart,
+  getOrSetCart,
+  removeDiscount,
+  retrieveCart,
+  setAddresses,
+} from "./cart"
 import {
   addLineAction,
   applyPromotionAction,
@@ -189,6 +195,63 @@ describe("checkout actions", () => {
       m(getCartId).mockResolvedValue(undefined)
       expect(await placeOrderAction()).toMatchObject({ ok: false, code: "cart_expired" })
       expect(cartApi.complete).not.toHaveBeenCalled()
+    })
+
+    describe("without a cookie cart", () => {
+      beforeEach(() => {
+        m(getCartId).mockResolvedValue(undefined)
+      })
+
+      it("redirects a supplied completed cart to its existing order", async () => {
+        fetchMock.mockResolvedValue({
+          cart: { id: "cart_old", completed_at: "2026-11-30T10:00:00.000Z" },
+        })
+        cartApi.complete.mockResolvedValue({ type: "order", order: { id: "order_old" } })
+        await expect(placeOrderAction("cart_old")).rejects.toMatchObject({
+          digest: expect.stringContaining("/order/order_old/confirmed"),
+        })
+        expect(fetchMock).toHaveBeenCalledWith(
+          "/store/carts/cart_old",
+          expect.objectContaining({
+            query: { fields: "id,completed_at" },
+            cache: "no-store",
+          })
+        )
+        expect(cartApi.complete).toHaveBeenCalledWith("cart_old", {}, {})
+        expect(redirectMock).toHaveBeenCalledTimes(1)
+      })
+
+      it("returns cart_expired for a supplied active cart and never completes it", async () => {
+        fetchMock.mockResolvedValue({ cart: { id: "cart_live", completed_at: null } })
+        cartApi.complete.mockResolvedValue({ type: "order", order: { id: "order_x" } })
+        expect(await placeOrderAction("cart_live")).toMatchObject({
+          ok: false,
+          code: "cart_expired",
+        })
+        expect(cartApi.complete).not.toHaveBeenCalled()
+        expect(redirectMock).not.toHaveBeenCalled()
+      })
+
+      it("returns cart_expired when the supplied cart is not found", async () => {
+        fetchMock.mockRejectedValue(fetchError(404))
+        expect(await placeOrderAction("cart_gone")).toMatchObject({
+          ok: false,
+          code: "cart_expired",
+        })
+        expect(cartApi.complete).not.toHaveBeenCalled()
+      })
+
+      it("returns cart_completed when a completed cart's order cannot be resolved", async () => {
+        fetchMock.mockResolvedValue({
+          cart: { id: "cart_old", completed_at: "2026-11-30T10:00:00.000Z" },
+        })
+        cartApi.complete.mockRejectedValue(fetchError(500))
+        expect(await placeOrderAction("cart_old")).toMatchObject({
+          ok: false,
+          code: "cart_completed",
+        })
+        expect(redirectMock).not.toHaveBeenCalled()
+      })
     })
 
     it("returns unknown for an unexpected failure without leaking it", async () => {
@@ -350,7 +413,10 @@ describe("checkout actions", () => {
       expect(await startPaymentAction("pp_stripe_stripe")).toEqual({ ok: true })
       expect(initiateMock).toHaveBeenCalledWith(
         cart,
-        { provider_id: "pp_stripe_stripe" },
+        {
+          provider_id: "pp_stripe_stripe",
+          data: { payment_method_types: ["card"] },
+        },
         {},
         {}
       )
@@ -560,6 +626,92 @@ describe("checkout actions", () => {
       cartApi.updateLineItem.mockRejectedValue(fetchError(400, "not enough stock"))
       await updateLineAction({ lineId: "li_1", quantity: 99 })
       expect(revalidateTag).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("setAddresses", () => {
+    const form = () => {
+      const data = new FormData()
+      data.set("email", "a@example.com")
+      data.set("same_as_billing", "on")
+      data.set("shipping_address.first_name", "Ana")
+      return data
+    }
+
+    it("returns the mapped fixed text, never the raw message", async () => {
+      cartApi.update.mockRejectedValue(fetchError(500))
+      const result = await setAddresses(null, form())
+      expect(result).toBe(CHECKOUT_ERROR_MESSAGES.unknown)
+      expectNoLeak(result)
+      expectNoLeak(m(console.error).mock.calls)
+      expect(redirectMock).not.toHaveBeenCalled()
+    })
+
+    it("awaits the cookie and returns cart_expired text without a cart", async () => {
+      m(getCartId).mockResolvedValue(undefined)
+      expect(await setAddresses(null, form())).toBe(
+        CHECKOUT_ERROR_MESSAGES.cart_expired
+      )
+      expect(cartApi.update).not.toHaveBeenCalled()
+    })
+
+    it("redirects to the delivery step on success", async () => {
+      cartApi.update.mockResolvedValue({ cart: { id: "cart_1" } })
+      await expect(setAddresses(null, form())).rejects.toMatchObject({
+        digest: expect.stringContaining("/checkout?step=delivery"),
+      })
+      expect(cartApi.update).toHaveBeenCalledWith(
+        "cart_1",
+        expect.objectContaining({ email: "a@example.com" }),
+        {},
+        {}
+      )
+    })
+  })
+
+  describe("completed carts", () => {
+    beforeEach(() => {
+      m(getRegion).mockResolvedValue({ id: "reg_1" })
+    })
+
+    it("retrieveCart asks for completed_at and treats a completed cart as none", async () => {
+      fetchMock.mockResolvedValue({
+        cart: { id: "cart_1", completed_at: "2026-11-30T10:00:00.000Z" },
+      })
+      expect(await retrieveCart()).toBeNull()
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/store/carts/cart_1",
+        expect.objectContaining({
+          query: { fields: expect.stringMatching(/,completed_at$/) },
+        })
+      )
+    })
+
+    it("retrieveCart returns an active cart unchanged", async () => {
+      const cart = { id: "cart_1", completed_at: null, items: [] }
+      fetchMock.mockResolvedValue({ cart })
+      expect(await retrieveCart()).toBe(cart)
+    })
+
+    it("getOrSetCart replaces a completed cart and overwrites the cookie", async () => {
+      fetchMock.mockResolvedValue({
+        cart: { id: "cart_1", region_id: "reg_1", completed_at: "2026-11-30T10:00:00.000Z" },
+      })
+      cartApi.create.mockResolvedValue({ cart: { id: "cart_new", region_id: "reg_1" } })
+      const cart = await getOrSetCart("us")
+      expect(cart).toMatchObject({ id: "cart_new" })
+      expect(cartApi.create).toHaveBeenCalledTimes(1)
+      expect(m(setCartId)).toHaveBeenCalledWith("cart_new")
+    })
+
+    it("getOrSetCart keeps an active cart", async () => {
+      fetchMock.mockResolvedValue({
+        cart: { id: "cart_1", region_id: "reg_1", completed_at: null },
+      })
+      const cart = await getOrSetCart("us")
+      expect(cart).toMatchObject({ id: "cart_1" })
+      expect(cartApi.create).not.toHaveBeenCalled()
+      expect(m(setCartId)).not.toHaveBeenCalled()
     })
   })
 })

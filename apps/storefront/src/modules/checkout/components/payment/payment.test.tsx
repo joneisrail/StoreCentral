@@ -288,6 +288,20 @@ describe("Payment step after a failed Stripe redirect", () => {
     expect(document.body.textContent).not.toContain("pi_1_secret")
   })
 
+  it("shows the payment_processing text for a processing return", async () => {
+    h.params = { redirect_status: "processing" }
+    render(
+      <Payment
+        cart={baseCart([stripeSession])}
+        availablePaymentMethods={[{ id: "pp_stripe_stripe" }]}
+      />
+    )
+    await flush()
+    expect(q("payment-method-error-message")?.textContent).toBe(
+      CHECKOUT_ERROR_MESSAGES.payment_processing
+    )
+  })
+
   it("shows nothing for another redirect status", async () => {
     h.params = { redirect_status: "succeeded" }
     render(

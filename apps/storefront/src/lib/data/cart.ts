@@ -1,6 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import { mapCheckoutError } from "@lib/util/checkout-errors"
 import medusaError from "@lib/util/medusa-error"
 import { HttpTypes } from "@medusajs/types"
 import { revalidateTag } from "next/cache"
@@ -18,13 +19,16 @@ import { getLocale } from "./locale-actions"
 
 /**
  * Retrieves a cart by its ID. If no ID is provided, it will use the cart ID from the cookies.
+ * A completed cart (one that already became an order, for example through the
+ * payment webhook) counts as no cart, so it is never shown or added to again.
  * @param cartId - optional - The ID of the cart to retrieve.
- * @returns The cart object if found, or null if not found.
+ * @returns The cart object if found and not completed, or null otherwise.
  */
 export async function retrieveCart(cartId?: string, fields?: string) {
   const id = cartId || (await getCartId())
   fields ??=
     "*items, *region, *items.product, *items.variant, *items.thumbnail, *items.metadata, +items.total, *promotions, +shipping_methods.name"
+  fields = `${fields},completed_at`
 
   if (!id) {
     return null
@@ -48,10 +52,14 @@ export async function retrieveCart(cartId?: string, fields?: string) {
       next,
       cache: "force-cache",
     })
-    .then(({ cart }: { cart: HttpTypes.StoreCart }) => cart)
+    .then(({ cart }: { cart: HttpTypes.StoreCart }) =>
+      cart && !cart.completed_at ? cart : null
+    )
     .catch(() => null)
 }
 
+// A cart missing or completed is replaced by a new one, and the cookie is
+// overwritten with it.
 export async function getOrSetCart(countryCode: string) {
   const region = await getRegion(countryCode)
 
@@ -387,25 +395,13 @@ export async function removeGiftCard(
   //   }
 }
 
-export async function submitPromotionForm(
-  currentState: unknown,
-  formData: FormData
-) {
-  const code = formData.get("code") as string
-  try {
-    await applyPromotions([code])
-  } catch (e) {
-    return e instanceof Error ? e.message : String(e)
-  }
-}
-
 // TODO: Pass a POJO instead of a form entity here
 export async function setAddresses(currentState: unknown, formData: FormData) {
   try {
     if (!formData) {
       throw new Error("No form data found when setting addresses")
     }
-    const cartId = getCartId()
+    const cartId = await getCartId()
     if (!cartId) {
       throw new Error("No existing cart found when setting addresses")
     }
@@ -444,7 +440,14 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
       } as HttpTypes.StoreUpdateCart["billing_address"]
     await updateCart(data)
   } catch (e) {
-    return e instanceof Error ? e.message : String(e)
+    // The text is rendered on the page: only fixed copy, never the raw error.
+    // Logs a fixed label and the HTTP status only.
+    const status = (e as { status?: unknown } | null)?.status
+    console.error(
+      "Checkout set addresses failed",
+      typeof status === "number" ? status : ""
+    )
+    return mapCheckoutError(e).message
   }
 
   redirect("/checkout?step=delivery")
@@ -510,6 +513,45 @@ export async function completeCart(cartId?: string) {
   }
 
   return cartRes
+}
+
+/**
+ * The order of a cart that was already completed (a second tab, or a retry
+ * after the cookie was cleared). The cart is read fresh; only when it has
+ * `completed_at` is completion asked again, which Medusa answers with the
+ * existing order. A cart that is not completed is never completed here.
+ * @returns `{ completed: false }` when the cart is missing or still active;
+ * otherwise the order id, or null when the order could not be resolved.
+ */
+export async function orderOfCompletedCart(
+  cartId: string
+): Promise<{ completed: false } | { completed: true; orderId: string | null }> {
+  const headers = {
+    ...(await getAuthHeaders()),
+  }
+
+  const cart = await sdk.client
+    .fetch<HttpTypes.StoreCartResponse>(`/store/carts/${cartId}`, {
+      method: "GET",
+      query: { fields: "id,completed_at" },
+      headers,
+      cache: "no-store",
+    })
+    .then(({ cart }) => cart)
+    .catch(() => null)
+
+  if (!cart?.completed_at) {
+    return { completed: false }
+  }
+
+  const res = await sdk.store.cart.complete(cart.id, {}, headers).catch(() => null)
+  if (res?.type !== "order") {
+    return { completed: true, orderId: null }
+  }
+
+  const orderCacheTag = await getCacheTag("orders")
+  revalidateTag(orderCacheTag)
+  return { completed: true, orderId: res.order.id }
 }
 
 export async function listCartOptions() {

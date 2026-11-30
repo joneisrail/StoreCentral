@@ -55,9 +55,15 @@ const Payment = ({
   const pathname = usePathname()
 
   const isOpen = searchParams.get("step") === "payment"
-  // Stripe's return parameter after an off-site authorization that failed
-  // (forwarded by /api/payment-return).
-  const returnedFailed = searchParams.get("redirect_status") === "failed"
+  // Stripe's return status after an off-site authorization that did not
+  // succeed (normalized and forwarded by /api/payment-return).
+  const returnStatus = searchParams.get("redirect_status")
+  const returnNotice =
+    returnStatus === "failed"
+      ? CHECKOUT_ERROR_MESSAGES.authentication_failed
+      : returnStatus === "processing"
+        ? CHECKOUT_ERROR_MESSAGES.payment_processing
+        : null
 
   // Never throws: every failure becomes fixed text in the step.
   const startSession = async (providerId: string) => {
@@ -88,6 +94,9 @@ const Payment = ({
     }
   }
 
+  // Dead branch: Medusa v2 carts have no gift_cards. Note that a cart whose
+  // total is $0 or under Stripe's $0.50 minimum cannot be paid through Stripe
+  // at all; there is no handling for that here.
   const paidByGiftcard = !!(
     (cart as unknown as Record<string, unknown>)?.gift_cards && ((cart as unknown as Record<string, unknown>)?.gift_cards as unknown[])?.length > 0 && cart?.total === 0
   )
@@ -140,15 +149,11 @@ const Payment = ({
     }
   }
 
-  // Clears stale errors when the step opens or closes, but keeps the failed
-  // redirect notice while the step is open.
+  // Clears stale errors when the step opens or closes, but keeps the return
+  // notice (failed or processing) while the step is open.
   useEffect(() => {
-    setError(
-      isOpen && returnedFailed
-        ? CHECKOUT_ERROR_MESSAGES.authentication_failed
-        : null
-    )
-  }, [isOpen, returnedFailed])
+    setError(isOpen ? returnNotice : null)
+  }, [isOpen, returnNotice])
 
   return (
     <div className="bg-paper border border-line rounded-soft p-6">
