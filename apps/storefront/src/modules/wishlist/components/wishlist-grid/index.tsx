@@ -1,6 +1,7 @@
 import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import { WISHLIST_EMPTY_TEXT } from "@lib/util/wishlist-text"
+import WishlistItem from "../wishlist-item"
 import ProductPreview from "@modules/products/components/product-preview"
 
 /**
@@ -47,9 +48,9 @@ export default async function WishlistGrid({
       data-testid="wishlist-grid"
     >
       {products.map((product) => (
-        <li key={product.id}>
+        <WishlistItem key={product.id} productId={product.id}>
           <ProductPreview product={product} region={region} />
-        </li>
+        </WishlistItem>
       ))}
     </ul>
   )

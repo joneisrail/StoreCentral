@@ -48,7 +48,9 @@ export default async function PageLayout(props: {
           shippingOptions={shippingOptions}
         />
       )}
-      <WishlistProvider signedIn={!!customer}>{props.children}</WishlistProvider>
+      <WishlistProvider signedIn={!!customer} customerId={customer?.id ?? null}>
+        {props.children}
+      </WishlistProvider>
       <Footer />
     </>
   )

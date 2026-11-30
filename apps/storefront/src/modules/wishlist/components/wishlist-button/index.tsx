@@ -34,6 +34,9 @@ const WishlistButton = ({
   const [failed, setFailed] = useState(false)
   const busy = useRef(false)
   const saved = optimistic ?? state.ids.includes(productId)
+  // Until the first list is back the saved state is unknown, so an add could
+  // be sent for a product that is already saved.
+  const pendingList = signedIn && state.status === "loading"
 
   const onClick = async (event: React.MouseEvent) => {
     event.preventDefault()
@@ -54,14 +57,15 @@ const WishlistButton = ({
       return
     }
 
-    let ok = false
+    let ids: string[] | null = null
     try {
-      ok = (await toggleWishlistAction(productId, next)).ok
+      const res = await toggleWishlistAction(productId, next)
+      ids = res.ok ? res.data.product_ids : null
     } catch {
-      ok = false
+      ids = null
     }
-    if (ok) {
-      state.apply(productId, next)
+    if (ids) {
+      state.replace(ids)
       toast?.({
         title: next ? "Added to wishlist" : "Removed from wishlist",
         tone: "info",
@@ -81,8 +85,10 @@ const WishlistButton = ({
         aria-pressed={saved}
         aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
         onClick={onClick}
+        disabled={pendingList}
+        aria-disabled={pendingList}
         className={clsx(
-          "inline-flex h-11 w-11 items-center justify-center rounded-full bg-paper text-charcoal transition-colors motion-reduce:transition-none hover:bg-line",
+          "inline-flex h-11 w-11 items-center justify-center rounded-full bg-paper text-charcoal transition-colors motion-reduce:transition-none hover:bg-line disabled:cursor-wait disabled:opacity-60",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
         )}
       >

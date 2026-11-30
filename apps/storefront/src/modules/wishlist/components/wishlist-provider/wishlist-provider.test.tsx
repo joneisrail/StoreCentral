@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { StrictMode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, cleanup, render } from "../../../../test/render"
 
@@ -10,13 +11,30 @@ vi.mock("@lib/data/wishlist", () => ({
   toggleWishlistAction: vi.fn(),
 }))
 
-import WishlistButton from "../wishlist-button"
-import { WishlistProvider } from "./index"
+import { WishlistProvider, useWishlistState } from "./index"
 
 const KEY = "sc.wishlist.v1"
 const flush = () => act(async () => {})
-const pressed = () =>
-  document.querySelector("button")?.getAttribute("aria-pressed")
+const shown = () => document.querySelector('[data-testid="ids"]')?.textContent
+
+const Probe = () => {
+  const { ids, status } = useWishlistState()
+  return <p data-testid="ids">{`${status}:${ids.join(",")}`}</p>
+}
+
+const ui = (signedIn: boolean, customerId: string | null = "cus_1") => (
+  <StrictMode>
+    <WishlistProvider signedIn={signedIn} customerId={customerId}>
+      <Probe />
+    </WishlistProvider>
+  </StrictMode>
+)
+
+const deferred = <T,>() => {
+  let resolve!: (v: T) => void
+  const promise = new Promise<T>((r) => (resolve = r))
+  return { promise, resolve }
+}
 
 beforeEach(() => {
   window.localStorage.clear()
@@ -25,52 +43,96 @@ beforeEach(() => {
 })
 afterEach(() => cleanup())
 
-const ui = (signedIn: boolean) => (
-  <WishlistProvider signedIn={signedIn}>
-    <WishlistButton productId="p1" />
-  </WishlistProvider>
-)
-
 describe("WishlistProvider", () => {
-  it("loads the list once for signed-in shoppers", async () => {
+  it("loads the list once for a signed-in shopper under StrictMode", async () => {
     list.mockResolvedValue({ ok: true, data: { product_ids: ["p1"] } })
     render(ui(true))
     await flush()
     expect(list).toHaveBeenCalledTimes(1)
-    expect(pressed()).toBe("true")
+    expect(shown()).toBe("ready:p1")
   })
 
-  it("merges guest items once after sign-in and clears storage on success", async () => {
+  it("merges once under StrictMode and the final ids come from after the merge", async () => {
     window.localStorage.setItem(KEY, '["p1","p2"]')
-    merge.mockResolvedValue({ ok: true, data: { product_ids: ["p1", "p2"] } })
-    const view = render(ui(false))
+    const mergeCall = deferred<unknown>()
+    merge.mockReturnValue(mergeCall.promise)
+    // A list call (the old race) would answer with a pre-merge list.
+    list.mockResolvedValue({ ok: true, data: { product_ids: ["stale"] } })
+    const view = render(ui(false, null))
     await flush()
-    expect(pressed()).toBe("true")
+    expect(shown()).toBe("ready:p1,p2")
     view.rerender(ui(true))
     await flush()
+    await act(async () => {
+      mergeCall.resolve({
+        ok: true,
+        data: { product_ids: ["p1", "p2", "server"] },
+      })
+    })
     expect(merge).toHaveBeenCalledTimes(1)
     expect(merge).toHaveBeenCalledWith(["p1", "p2"])
-    expect(window.localStorage.getItem(KEY)).toBeNull()
     expect(list).not.toHaveBeenCalled()
-    expect(pressed()).toBe("true")
+    expect(window.localStorage.getItem(KEY)).toBeNull()
+    expect(shown()).toBe("ready:p1,p2,server")
   })
 
-  it("keeps guest items and does not throw when the merge fails", async () => {
+  it("keeps guest items and falls back to the list when the merge fails", async () => {
     window.localStorage.setItem(KEY, '["p1"]')
     merge.mockResolvedValue({ ok: false, error: "x" })
-    list.mockResolvedValue({ ok: true, data: { product_ids: [] } })
+    list.mockResolvedValue({ ok: true, data: { product_ids: ["s"] } })
     render(ui(true))
     await flush()
     expect(merge).toHaveBeenCalledTimes(1)
     expect(window.localStorage.getItem(KEY)).toBe('["p1"]')
-    expect(pressed()).toBe("false")
+    expect(shown()).toBe("ready:s")
   })
 
   it("does not merge or call the server for guests", async () => {
     window.localStorage.setItem(KEY, '["p1"]')
-    render(ui(false))
+    render(ui(false, null))
     await flush()
     expect(merge).not.toHaveBeenCalled()
     expect(list).not.toHaveBeenCalled()
+    expect(shown()).toBe("ready:p1")
+  })
+
+  it("clears in-memory ids on sign-out; the guest list comes from storage", async () => {
+    list.mockResolvedValue({ ok: true, data: { product_ids: ["mine"] } })
+    const view = render(ui(true))
+    await flush()
+    expect(shown()).toBe("ready:mine")
+    view.rerender(ui(false, null))
+    await flush()
+    expect(shown()).toBe("ready:")
+  })
+
+  it("never shows customer A's ids to customer B, even when B's list fails", async () => {
+    list.mockResolvedValueOnce({ ok: true, data: { product_ids: ["a-only"] } })
+    const view = render(ui(true, "cus_a"))
+    await flush()
+    expect(shown()).toBe("ready:a-only")
+    const bList = deferred<unknown>()
+    list.mockReturnValueOnce(bList.promise)
+    view.rerender(ui(true, "cus_b"))
+    // Before B's list arrives A's ids are already gone.
+    expect(shown()).toBe("loading:")
+    await act(async () => {
+      bList.resolve({ ok: false, error: "x" })
+    })
+    expect(shown()).toBe("failed:")
+  })
+
+  it("ignores a late response for a previous customer", async () => {
+    const aList = deferred<unknown>()
+    list.mockReturnValueOnce(aList.promise)
+    list.mockResolvedValueOnce({ ok: true, data: { product_ids: ["b1"] } })
+    const view = render(ui(true, "cus_a"))
+    await flush()
+    view.rerender(ui(true, "cus_b"))
+    await flush()
+    await act(async () => {
+      aList.resolve({ ok: true, data: { product_ids: ["a1"] } })
+    })
+    expect(shown()).toBe("ready:b1")
   })
 })

@@ -3,15 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, cleanup, render, userEvent } from "../../../../test/render"
 
 const toggle = vi.fn()
+const list = vi.fn()
 vi.mock("@lib/data/wishlist", () => ({
   toggleWishlistAction: (...args: unknown[]) => toggle(...args),
-  listWishlistAction: vi.fn().mockResolvedValue({ ok: false, error: "x" }),
+  listWishlistAction: (...args: unknown[]) => list(...args),
   mergeGuestWishlistAction: vi.fn(),
 }))
 
-import { WishlistProvider } from "../wishlist-provider"
+import { WishlistProvider, useWishlistState } from "../wishlist-provider"
 import WishlistButton from "./index"
 
+const Show = () => (
+  <p data-testid="ids">{useWishlistState().ids.join(",")}</p>
+)
 const ERROR = "We couldn't update your wishlist. Please try again."
 const button = () => document.querySelector("button") as HTMLButtonElement
 
@@ -25,6 +29,7 @@ const mount = (signedIn: boolean) =>
 beforeEach(() => {
   window.localStorage.clear()
   toggle.mockReset()
+  list.mockReset()
 })
 afterEach(() => {
   cleanup()
@@ -105,6 +110,56 @@ describe("WishlistButton", () => {
     })
     expect(button().getAttribute("aria-pressed")).toBe("false")
     expect(document.body.textContent).toContain(ERROR)
+  })
+
+  it("a fast double click sends one request", async () => {
+    toggle.mockReturnValue(new Promise(() => {}))
+    mount(true)
+    await act(async () => {
+      await userEvent.click(button())
+      await userEvent.click(button())
+    })
+    expect(toggle).toHaveBeenCalledTimes(1)
+  })
+
+  it("is inert (44px, disabled) until a signed-in list has loaded", async () => {
+    let resolveList!: (v: unknown) => void
+    list.mockReturnValue(new Promise((r) => (resolveList = r)))
+    render(
+      <WishlistProvider signedIn customerId="cus_1">
+        <WishlistButton productId="prod_1" />
+      </WishlistProvider>
+    )
+    expect(button().disabled).toBe(true)
+    expect(button().className).toContain("h-11")
+    await act(async () => {
+      await userEvent.click(button())
+    })
+    expect(toggle).not.toHaveBeenCalled()
+    await act(async () => {
+      resolveList({ ok: true, data: { product_ids: ["prod_1"] } })
+    })
+    expect(button().disabled).toBe(false)
+    expect(button().getAttribute("aria-pressed")).toBe("true")
+  })
+
+  it("takes the saved ids from the server answer", async () => {
+    toggle.mockResolvedValue({
+      ok: true,
+      data: { product_ids: ["prod_1", "other"] },
+    })
+    render(
+      <WishlistProvider signedIn={false}>
+        <WishlistButton productId="prod_1" signedIn />
+        <Show />
+      </WishlistProvider>
+    )
+    await act(async () => {
+      await userEvent.click(button())
+    })
+    expect(document.querySelector('[data-testid="ids"]')?.textContent).toBe(
+      "prod_1,other"
+    )
   })
 
   it("does not propagate clicks to a parent", async () => {

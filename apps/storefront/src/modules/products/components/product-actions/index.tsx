@@ -197,28 +197,28 @@ export default function ProductActions({
         />
 
         <div className="flex items-center gap-x-2">
-        <Button
-          onClick={handleAddToCart}
-          disabled={
-            !inStock ||
-            !selectedVariant ||
-            !!disabled ||
-            isAdding ||
-            buyNowPending ||
-            !isValidVariant
-          }
-          variant="primary"
-          className="w-full h-10 flex-1"
-          isLoading={isAdding}
-          data-testid="add-product-button"
-        >
-          {!selectedVariant
-            ? "Select variant"
-            : !inStock || !isValidVariant
-            ? "Out of stock"
-            : "Add to cart"}
-        </Button>
-        <WishlistButton productId={product.id} />
+          <Button
+            onClick={handleAddToCart}
+            disabled={
+              !inStock ||
+              !selectedVariant ||
+              !!disabled ||
+              isAdding ||
+              buyNowPending ||
+              !isValidVariant
+            }
+            variant="primary"
+            className="h-11 min-h-[44px] flex-1"
+            isLoading={isAdding}
+            data-testid="add-product-button"
+          >
+            {!selectedVariant
+              ? "Select variant"
+              : !inStock || !isValidVariant
+              ? "Out of stock"
+              : "Add to cart"}
+          </Button>
+          <WishlistButton productId={product.id} />
         </div>
         <BuyNowButton
           variantId={selectedVariant?.id}

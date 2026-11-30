@@ -53,3 +53,9 @@ describe("WishlistGrid", () => {
     expect(document.body.textContent).toBe("Your wishlist is empty.")
   })
 })
+
+vi.mock("@lib/data/wishlist", () => ({
+  listWishlistAction: vi.fn(),
+  toggleWishlistAction: vi.fn(),
+  mergeGuestWishlistAction: vi.fn(),
+}))

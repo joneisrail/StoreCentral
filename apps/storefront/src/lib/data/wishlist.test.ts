@@ -51,14 +51,19 @@ describe("wishlist actions", () => {
     expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: "DELETE" })
   })
 
-  it("merges at most 100 unique string ids", async () => {
-    fetchMock.mockResolvedValueOnce({ product_ids: [] } as never)
-    const ids = Array.from({ length: 120 }, (_, i) => `p${i}`)
-    await mergeGuestWishlistAction([...ids, "p1", 5 as never])
-    const opts = fetchMock.mock.calls[0][1] as {
+  it("merges the exact de-duplicated string ids, capped at 100", async () => {
+    fetchMock.mockResolvedValue({ product_ids: [] } as never)
+    await mergeGuestWishlistAction(["a", "a", "b", 5 as never, "c"])
+    const body = (fetchMock.mock.calls[0][1] as {
       body: { product_ids: string[] }
-    }
-    expect(opts.body.product_ids).toHaveLength(100)
+    }).body
+    expect(body.product_ids).toEqual(["a", "b", "c"])
+    const many = Array.from({ length: 120 }, (_, i) => `p${i}`)
+    await mergeGuestWishlistAction(many)
+    const capped = (fetchMock.mock.calls[1][1] as {
+      body: { product_ids: string[] }
+    }).body.product_ids
+    expect(capped).toEqual(many.slice(0, 100))
   })
 
   it("fails with fixed text, never throws, when signed out or on error", async () => {
