@@ -29,7 +29,8 @@ const CartTemplate = ({
         )}
         {cart?.items?.length ? (
           <div className="grid grid-cols-1 small:grid-cols-[1fr_360px] gap-x-40">
-            <div className="flex flex-col bg-paper border border-line rounded-soft p-6 gap-y-6">
+            {/* min-w-0: the grid track never grows past the viewport to fit the table. */}
+            <div className="min-w-0 flex flex-col bg-paper border border-line rounded-soft p-4 small:p-6 gap-y-6">
               {!customer && (
                 <>
                   <SignInPrompt />

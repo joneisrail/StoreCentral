@@ -56,12 +56,17 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
 
   return (
     <Table.Row className="w-full" data-testid="product-row">
-      <Table.Cell className="!pl-0 p-4 w-24">
+      <Table.Cell
+        className={clx("!pl-0 p-4", {
+          "w-24": type === "preview",
+          "pr-2 small:pr-4 small:w-24": type === "full",
+        })}
+      >
         <LocalizedClientLink
           href={`/products/${item.product_handle}`}
           className={clx("flex", {
             "w-16": type === "preview",
-            "small:w-24 w-12": type === "full",
+            "small:w-24 w-10": type === "full",
           })}
         >
           <Thumbnail
@@ -73,9 +78,14 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         </LocalizedClientLink>
       </Table.Cell>
 
-      <Table.Cell className="text-left">
+      <Table.Cell
+        className={clx("text-left min-w-0 break-words", {
+          "px-2 small:px-4": type === "full",
+        })}
+        data-testid="product-title-cell"
+      >
         <Text
-          className="txt-medium-plus text-charcoal"
+          className="txt-medium-plus text-charcoal break-words"
           data-testid="product-title"
         >
           {item.product_title}
@@ -84,8 +94,11 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
       </Table.Cell>
 
       {type === "full" && (
-        <Table.Cell>
-          <div className="flex gap-2 items-center w-28">
+        <Table.Cell className="px-1 small:px-4">
+          {/* Below `small`: the 44px delete target (icon left-aligned, so it
+              keeps a visual gap) and a 48px select (badge and inner select
+              both 48px) fill the 100px column. */}
+          <div className="flex gap-0 small:gap-2 items-center small:w-28">
             <DeleteButton id={item.id} data-testid="product-delete-button" />
             <CartItemSelect
               value={item.quantity}
@@ -94,7 +107,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
               }
               disabled={updating}
               aria-label={`Quantity for ${item.product_title ?? item.title}`}
-              className="w-14 h-11 p-4"
+              className="w-12 small:w-14 h-11 p-0 small:p-4"
               data-testid="product-select-button"
             >
               {quantityOptions.map((value) => (
@@ -103,14 +116,23 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
                 </option>
               ))}
             </CartItemSelect>
-            {updating && <Spinner />}
+            {/* The disabled select shows the update below `small`; the
+                spinner would not fit the column there. */}
+            {updating && (
+              <span className="hidden small:inline-flex">
+                <Spinner />
+              </span>
+            )}
           </div>
           <ErrorMessage error={error} data-testid="product-error-message" />
         </Table.Cell>
       )}
 
       {type === "full" && (
-        <Table.Cell className="hidden small:table-cell">
+        <Table.Cell
+          className="hidden small:table-cell"
+          data-testid="product-unit-price-cell"
+        >
           <LineItemUnitPrice
             item={item}
             style="tight"
@@ -119,7 +141,11 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         </Table.Cell>
       )}
 
-      <Table.Cell className="!pr-0">
+      <Table.Cell
+        className={clx("!pr-0", {
+          "pl-2 small:pl-4 text-right": type === "full",
+        })}
+      >
         <span
           className={clx("!pr-0", {
             "flex flex-col items-end h-full justify-center": type === "preview",
