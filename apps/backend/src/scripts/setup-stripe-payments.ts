@@ -5,8 +5,9 @@
  *
  *   npx medusa exec ./src/scripts/setup-stripe-payments.ts
  *
- * Safe to re-run. Does nothing when Stripe is not registered, which happens
- * when STRIPE_API_KEY is unset. Prints no env values.
+ * Safe to re-run. Does nothing when no enabled Stripe provider row exists yet
+ * (STRIPE_API_KEY unset, or set but the backend not restarted since). Prints
+ * no env values.
  */
 import { updateRegionsWorkflow } from '@medusajs/medusa/core-flows'
 import { ContainerRegistrationKeys, MedusaError } from '@medusajs/framework/utils'
@@ -26,7 +27,9 @@ export default async function setupStripePayments({ container }: ExecArgs) {
     filters: { id: STRIPE_PROVIDER_ID },
   })
   if (!providers.some((p) => p.is_enabled)) {
-    console.log('Stripe is not configured (STRIPE_API_KEY unset); nothing to do.')
+    console.log(
+      'Stripe is not registered yet. Set STRIPE_API_KEY, restart the backend so the provider row is created, then run this script again.'
+    )
     return
   }
 

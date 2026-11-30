@@ -17,6 +17,7 @@ import { channelStockSettingsMiddlewares } from './admin/channel-stock-settings/
 import { channelOfferMiddlewares } from './admin/channel-offers/[variant_id]/[channel_id]/middlewares'
 import { channelOffersGridMiddlewares } from './admin/channel-offers/middlewares'
 import { reviewMiddlewares } from './store/reviews/middlewares'
+import { guardManualPaymentSession } from './store/payment-collections/manual-payment-guard'
 
 // The product index declares filterable `status` and `sales_channel_ids`, so
 // the route narrows it to published products in the key's sales channels.
@@ -38,6 +39,14 @@ export default defineMiddlewares({
       middlewares: [authenticate('customer', ['session', 'bearer'])],
     },
     ...reviewMiddlewares,
+    {
+      // The manual provider (pp_system_default) is for the POS only; without
+      // this guard anyone with the storefront's publishable key could place
+      // an unpaid order whose payment shows as authorized.
+      method: ['POST'],
+      matcher: '/store/payment-collections/:id/payment-sessions',
+      middlewares: [guardManualPaymentSession],
+    },
     ...supplierMiddlewares,
     ...supplierOfferMiddlewares,
     ...purchaseMiddlewares,
