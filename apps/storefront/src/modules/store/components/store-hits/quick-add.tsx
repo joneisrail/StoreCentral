@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { addToCart } from "@lib/data/cart"
+import { addLineAction } from "@lib/data/checkout-actions"
+import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
 import { Button } from "@modules/common/components/ui"
 import { useToast } from "@modules/common/components/toast"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -47,12 +48,27 @@ const QuickAdd = ({ title, inStock, singleVariantId, href }: QuickAddProps) => {
       inFlight.current = true
       setPending(true)
       try {
-        await addToCart({ variantId: singleVariantId, quantity: 1, countryCode })
-        toast({ title: "Added to cart", tone: "success" })
-        router.refresh()
+        const result = await addLineAction({
+          variantId: singleVariantId,
+          quantity: 1,
+          countryCode,
+        })
+        if (result.ok) {
+          toast({ title: "Added to cart", tone: "success" })
+          router.refresh()
+        } else {
+          toast({
+            title: "Couldn't add to cart",
+            description: result.error,
+            tone: "error",
+          })
+        }
       } catch {
-        // Server actions hide thrown messages in production, so the text is fixed.
-        toast({ title: "Couldn't add to cart", tone: "error" })
+        toast({
+          title: "Couldn't add to cart",
+          description: CHECKOUT_ERROR_MESSAGES.unknown,
+          tone: "error",
+        })
       } finally {
         inFlight.current = false
         setPending(false)

@@ -1,6 +1,7 @@
 "use client"
 
-import { addToCart } from "@lib/data/cart"
+import { addLineAction } from "@lib/data/checkout-actions"
+import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
 import { availabilityLabel, getAvailability } from "@lib/util/variant-stock"
 import { useToast } from "@modules/common/components/toast"
 import { useIntersection } from "@lib/hooks/use-in-view"
@@ -119,14 +120,26 @@ export default function ProductActions({
     setIsAdding(true)
 
     try {
-      await addToCart({
+      const result = await addLineAction({
         variantId: selectedVariant.id,
         quantity,
         countryCode,
       })
+      // The action revalidates the carts tag, so the drawer re-renders with
+      // the new line (and opens, as its item count changed).
+      if (!result.ok) {
+        toast({
+          title: "Couldn't add to cart",
+          description: result.error,
+          tone: "error",
+        })
+      }
     } catch {
-      // Server actions hide thrown messages in production, so the text is fixed.
-      toast({ title: "Couldn't add to cart", tone: "error" })
+      toast({
+        title: "Couldn't add to cart",
+        description: CHECKOUT_ERROR_MESSAGES.unknown,
+        tone: "error",
+      })
     } finally {
       setIsAdding(false)
     }

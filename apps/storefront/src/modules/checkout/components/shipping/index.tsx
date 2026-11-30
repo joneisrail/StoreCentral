@@ -1,8 +1,8 @@
 "use client"
 import { Radio, RadioGroup } from "@headlessui/react"
-import { setShippingMethod } from "@lib/data/cart"
+import { setShippingMethodAction } from "@lib/data/checkout-actions"
 import { calculatePriceForShippingOption } from "@lib/data/fulfillment"
-import { mapCheckoutError } from "@lib/util/checkout-errors"
+import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
 import { convertToLocale } from "@lib/util/money"
 import { CheckCircleSolid, Loader } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
@@ -60,9 +60,16 @@ const Shipping: React.FC<ShippingProps> = ({
     Record<string, number>
   >({})
   const [error, setError] = useState<string | null>(null)
+  // The option the cart actually has; the selection falls back to it.
+  const cartOptionId = cart.shipping_methods?.at(-1)?.shipping_option_id || null
   const [shippingMethodId, setShippingMethodId] = useState<string | null>(
-    cart.shipping_methods?.at(-1)?.shipping_option_id || null
+    cartOptionId
   )
+
+  // Follow the cart when it changes (after a successful update or elsewhere).
+  useEffect(() => {
+    setShippingMethodId(cartOptionId)
+  }, [cartOptionId])
 
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -130,22 +137,33 @@ const Shipping: React.FC<ShippingProps> = ({
       setShowPickupOptions(PICKUP_OPTION_OFF)
     }
 
-    let currentId: string | null = null
     setIsLoading(true)
-    setShippingMethodId((prev) => {
-      currentId = prev
-      return id
-    })
+    setShippingMethodId(id)
 
-    await setShippingMethod({ cartId: cart.id, shippingMethodId: id })
-      .catch((err) => {
-        setShippingMethodId(currentId)
+    const restore = (message: string) => {
+      // Back to what the cart really has, so the step matches the summary.
+      setShippingMethodId(cartOptionId)
+      setShowPickupOptions(
+        _pickupMethods?.some((m) => m.id === cartOptionId)
+          ? PICKUP_OPTION_ON
+          : PICKUP_OPTION_OFF
+      )
+      setError(message)
+    }
 
-        setError(mapCheckoutError(err).message)
+    try {
+      const result = await setShippingMethodAction({
+        cartId: cart.id,
+        shippingMethodId: id,
       })
-      .finally(() => {
-        setIsLoading(false)
-      })
+      if (!result.ok) {
+        restore(result.error)
+      }
+    } catch {
+      restore(CHECKOUT_ERROR_MESSAGES.unknown)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   useEffect(() => {

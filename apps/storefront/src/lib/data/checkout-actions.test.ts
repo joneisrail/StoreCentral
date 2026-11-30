@@ -37,10 +37,14 @@ vi.mock("next/navigation", () => ({
 }))
 
 import { sdk } from "@lib/config"
+import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
 import { redirect } from "next/navigation"
-import { getCartId, removeCartId } from "./cookies"
+import { revalidateTag } from "next/cache"
+import { getCacheTag, getCartId, removeCartId } from "./cookies"
+import { getRegion } from "./regions"
 import { completeCart, removeDiscount } from "./cart"
 import {
+  addLineAction,
   applyPromotionAction,
   placeOrderAction,
   removeLineAction,
@@ -439,6 +443,123 @@ describe("checkout actions", () => {
       await removeLineAction("li_1")
       const logged = JSON.stringify(m(console.error).mock.calls)
       expect(logged).not.toContain("hunter2")
+    })
+  })
+
+  describe("addLineAction", () => {
+    beforeEach(() => {
+      m(getRegion).mockResolvedValue({ id: "reg_1" })
+      fetchMock.mockResolvedValue({ cart: { id: "cart_1", region_id: "reg_1" } })
+    })
+
+    it("adds the variant to the cookie cart and returns ok", async () => {
+      cartApi.createLineItem.mockResolvedValue({ cart: {} })
+      expect(
+        await addLineAction({ variantId: "var_1", quantity: 2, countryCode: "us" })
+      ).toEqual({ ok: true })
+      expect(cartApi.createLineItem).toHaveBeenCalledWith(
+        "cart_1",
+        { variant_id: "var_1", quantity: 2 },
+        {},
+        {}
+      )
+    })
+
+    it("maps a stock failure without leaking it", async () => {
+      cartApi.createLineItem.mockRejectedValue(
+        fetchError(400, "Variant var_1 does not have the required inventory hunter2")
+      )
+      const result = await addLineAction({
+        variantId: "var_1",
+        quantity: 9,
+        countryCode: "us",
+      })
+      expect(result).toEqual({
+        ok: false,
+        code: "insufficient_stock",
+        error: CHECKOUT_ERROR_MESSAGES.insufficient_stock,
+      })
+      expectNoLeak(result)
+    })
+
+    it("returns a result for a missing variant id", async () => {
+      expect(
+        await addLineAction({ variantId: "", quantity: 1, countryCode: "us" })
+      ).toMatchObject({ ok: false, code: "unknown" })
+      expect(cartApi.createLineItem).not.toHaveBeenCalled()
+    })
+
+    it("returns a result when the region is unknown", async () => {
+      m(getRegion).mockResolvedValue(null)
+      expect(
+        await addLineAction({ variantId: "var_1", quantity: 1, countryCode: "zz" })
+      ).toMatchObject({ ok: false, code: "unknown" })
+    })
+  })
+
+  // Drawer, cart page and checkout summary all read the cart through the
+  // `carts` cache tag, so every mutation must revalidate it.
+  describe("revalidation after mutations", () => {
+    const revalidated = () => m(revalidateTag).mock.calls.map((c) => c[0])
+
+    beforeEach(() => {
+      m(getCacheTag).mockImplementation(async (tag: string) => `${tag}-tag`)
+    })
+
+    it("updateLineAction revalidates carts and fulfillment", async () => {
+      cartApi.updateLineItem.mockResolvedValue({ cart: {} })
+      await updateLineAction({ lineId: "li_1", quantity: 2 })
+      expect(revalidated()).toEqual(
+        expect.arrayContaining(["carts-tag", "fulfillment-tag"])
+      )
+    })
+
+    it("removeLineAction revalidates carts and fulfillment", async () => {
+      cartApi.deleteLineItem.mockResolvedValue({})
+      await removeLineAction("li_1")
+      expect(revalidated()).toEqual(
+        expect.arrayContaining(["carts-tag", "fulfillment-tag"])
+      )
+    })
+
+    it("applyPromotionAction revalidates carts and fulfillment", async () => {
+      fetchMock.mockResolvedValue(cartWith([]))
+      cartApi.update.mockResolvedValue(cartWith(["NEW"]))
+      expect(await applyPromotionAction("NEW")).toEqual({ ok: true })
+      expect(revalidated()).toEqual(
+        expect.arrayContaining(["carts-tag", "fulfillment-tag"])
+      )
+    })
+
+    it("removePromotionAction revalidates carts and fulfillment", async () => {
+      fetchMock.mockResolvedValue(cartWith(["A"]))
+      cartApi.update.mockResolvedValue(cartWith([]))
+      await removePromotionAction("A")
+      expect(revalidated()).toEqual(
+        expect.arrayContaining(["carts-tag", "fulfillment-tag"])
+      )
+    })
+
+    it("setShippingMethodAction revalidates carts", async () => {
+      cartApi.addShippingMethod.mockResolvedValue({ cart: {} })
+      await setShippingMethodAction({ cartId: "cart_1", shippingMethodId: "so_1" })
+      expect(revalidated()).toContain("carts-tag")
+    })
+
+    it("addLineAction revalidates carts and fulfillment", async () => {
+      m(getRegion).mockResolvedValue({ id: "reg_1" })
+      fetchMock.mockResolvedValue({ cart: { id: "cart_1", region_id: "reg_1" } })
+      cartApi.createLineItem.mockResolvedValue({ cart: {} })
+      await addLineAction({ variantId: "var_1", quantity: 1, countryCode: "us" })
+      expect(revalidated()).toEqual(
+        expect.arrayContaining(["carts-tag", "fulfillment-tag"])
+      )
+    })
+
+    it("a failed mutation does not revalidate", async () => {
+      cartApi.updateLineItem.mockRejectedValue(fetchError(400, "not enough stock"))
+      await updateLineAction({ lineId: "li_1", quantity: 99 })
+      expect(revalidateTag).not.toHaveBeenCalled()
     })
   })
 })

@@ -1,7 +1,9 @@
 "use client"
 
 import { Table, Text, clx } from "@modules/common/components/ui"
-import { updateLineItem } from "@lib/data/cart"
+import { updateLineAction } from "@lib/data/checkout-actions"
+import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
+import { lineQuantityOptions, maxLineQuantity } from "@lib/util/variant-stock"
 import { HttpTypes } from "@medusajs/types"
 import CartItemSelect from "@modules/cart/components/cart-item-select"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -25,24 +27,32 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
   const [error, setError] = useState<string | null>(null)
 
   const changeQuantity = async (quantity: number) => {
+    if (!Number.isInteger(quantity) || quantity < 1 || updating) {
+      return
+    }
     setError(null)
     setUpdating(true)
 
-    await updateLineItem({
-      lineId: item.id,
-      quantity,
-    })
-      .catch((err) => {
-        setError(err.message)
-      })
-      .finally(() => {
-        setUpdating(false)
-      })
+    try {
+      const result = await updateLineAction({ lineId: item.id, quantity })
+      // On failure the line keeps the cart's quantity (the select is
+      // controlled by it) and only the fixed text is shown.
+      if (!result.ok) {
+        setError(result.error)
+      }
+    } catch {
+      setError(CHECKOUT_ERROR_MESSAGES.unknown)
+    } finally {
+      setUpdating(false)
+    }
   }
 
-  // TODO: Update this to grab the actual max inventory
-  const maxQtyFromInventory = 10
-  const maxQuantity = item.variant?.manage_inventory ? 10 : maxQtyFromInventory
+  // Tracked stock without backorder caps the select; the server still rejects
+  // anything it can't fulfil (the store cart API has no stock figure).
+  const quantityOptions = lineQuantityOptions(
+    maxLineQuantity(item.variant),
+    item.quantity
+  )
 
   return (
     <Table.Row className="w-full" data-testid="product-row">
@@ -79,25 +89,19 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
             <DeleteButton id={item.id} data-testid="product-delete-button" />
             <CartItemSelect
               value={item.quantity}
-              onChange={(value) => changeQuantity(parseInt(value.target.value))}
-              className="w-14 h-10 p-4"
+              onChange={(event) =>
+                changeQuantity(parseInt(event.target.value, 10))
+              }
+              disabled={updating}
+              aria-label={`Quantity for ${item.product_title ?? item.title}`}
+              className="w-14 h-11 p-4"
               data-testid="product-select-button"
             >
-              {/* TODO: Update this with the v2 way of managing inventory */}
-              {Array.from(
-                {
-                  length: Math.min(maxQuantity, 10),
-                },
-                (_, i) => (
-                  <option value={i + 1} key={i}>
-                    {i + 1}
-                  </option>
-                )
-              )}
-
-              <option value={1} key={1}>
-                1
-              </option>
+              {quantityOptions.map((value) => (
+                <option value={value} key={value}>
+                  {value}
+                </option>
+              ))}
             </CartItemSelect>
             {updating && <Spinner />}
           </div>

@@ -9,6 +9,7 @@ import {
 import { isStripeLike } from "@lib/util/payment-providers"
 import { redirect } from "next/navigation"
 import {
+  addToCart,
   applyPromotionCode,
   completeCart,
   deleteLineItem,
@@ -219,5 +220,23 @@ export async function removeLineAction(lineId: string): Promise<ActionResult> {
     return { ok: true }
   } catch (error) {
     return failFrom("remove line", error)
+  }
+}
+
+/** Adds a variant to the shopper's cart (creating the cart when needed). */
+export async function addLineAction({
+  variantId,
+  quantity,
+  countryCode,
+}: {
+  variantId: string
+  quantity: number
+  countryCode: string
+}): Promise<ActionResult> {
+  try {
+    await addToCart({ variantId, quantity, countryCode })
+    return { ok: true }
+  } catch (error) {
+    return failFrom("add line", error)
   }
 }

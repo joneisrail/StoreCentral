@@ -1,40 +1,65 @@
-import { deleteLineItem } from "@lib/data/cart"
-import { Spinner, Trash } from "@medusajs/icons"
+"use client"
+
+import { removeLineAction } from "@lib/data/checkout-actions"
+import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
 import { clx } from "@modules/common/components/ui"
+import Spinner from "@modules/common/icons/spinner"
+import Trash from "@modules/common/icons/trash"
 import { useState } from "react"
 
 const DeleteButton = ({
   id,
   children,
   className,
+  "data-testid": dataTestId,
 }: {
   id: string
   children?: React.ReactNode
   className?: string
+  "data-testid"?: string
 }) => {
   const [isDeleting, setIsDeleting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async () => {
+    if (isDeleting) {
+      return
+    }
+    setError(null)
     setIsDeleting(true)
-    await deleteLineItem(id).catch((_err) => {
+    try {
+      const result = await removeLineAction(id)
+      if (!result.ok) {
+        setError(result.error)
+        setIsDeleting(false)
+      }
+      // On success the revalidated cart drops this line, unmounting it.
+    } catch {
+      setError(CHECKOUT_ERROR_MESSAGES.unknown)
       setIsDeleting(false)
-    })
+    }
   }
 
   return (
     <div
-      className={clx(
-        "flex items-center justify-between text-small-regular",
-        className
-      )}
+      className={clx("flex flex-col text-small-regular", className)}
+      data-testid={dataTestId}
     >
       <button
-        className="flex gap-x-1 text-ui-fg-subtle hover:text-ui-fg-base cursor-pointer"
-        onClick={() => handleDelete(id)}
+        type="button"
+        className="flex gap-x-1 items-center min-h-[44px] min-w-[44px] text-ui-fg-subtle hover:text-ui-fg-base cursor-pointer disabled:cursor-wait"
+        onClick={handleDelete}
+        disabled={isDeleting}
+        aria-label={children ? undefined : "Remove item"}
       >
-        {isDeleting ? <Spinner className="animate-spin" /> : <Trash />}
-        <span>{children}</span>
+        {isDeleting ? <Spinner /> : <Trash />}
+        {children && <span>{children}</span>}
       </button>
+      {error && (
+        <span role="alert" className="text-rose-500 text-small-regular">
+          {error}
+        </span>
+      )}
     </div>
   )
 }
