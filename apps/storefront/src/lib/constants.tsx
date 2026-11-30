@@ -46,9 +46,6 @@ export const isStripeLike = (providerId?: string) => {
 export const isPaypal = (providerId?: string) => {
   return providerId?.startsWith("pp_paypal")
 }
-export const isManual = (providerId?: string) => {
-  return providerId?.startsWith("pp_system_default")
-}
 
 // Add currencies that don't need to be divided by 100
 export const noDivisionCurrencies = [

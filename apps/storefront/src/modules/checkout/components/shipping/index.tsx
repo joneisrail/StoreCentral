@@ -2,6 +2,7 @@
 import { Radio, RadioGroup } from "@headlessui/react"
 import { setShippingMethod } from "@lib/data/cart"
 import { calculatePriceForShippingOption } from "@lib/data/fulfillment"
+import { mapCheckoutError } from "@lib/util/checkout-errors"
 import { convertToLocale } from "@lib/util/money"
 import { CheckCircleSolid, Loader } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
@@ -140,7 +141,7 @@ const Shipping: React.FC<ShippingProps> = ({
       .catch((err) => {
         setShippingMethodId(currentId)
 
-        setError(err.message)
+        setError(mapCheckoutError(err).message)
       })
       .finally(() => {
         setIsLoading(false)

@@ -1,12 +1,16 @@
 "use client"
 import { RadioGroup } from "@headlessui/react"
 import { isStripeLike, paymentInfoMap } from "@lib/constants"
-import { initiatePaymentSession } from "@lib/data/cart"
+import { startPaymentAction } from "@lib/data/checkout-actions"
+import {
+  CHECKOUT_ERROR_MESSAGES,
+  mapCheckoutError,
+} from "@lib/util/checkout-errors"
+import { listSelectableProviders } from "@lib/util/payment-providers"
 import { CheckCircleSolid, CreditCard } from "@medusajs/icons"
 import ErrorMessage from "@modules/checkout/components/error-message"
-import PaymentContainer, {
-  StripePaymentContainer,
-} from "@modules/checkout/components/payment-container"
+import { StripePaymentContainer } from "@modules/checkout/components/payment-container"
+import { stripePromise } from "@modules/checkout/components/payment-wrapper/stripe-config"
 import Divider from "@modules/common/components/divider"
 import {
   Button,
@@ -26,8 +30,17 @@ const Payment = ({
   cart: HttpTypes.StoreCart
   availablePaymentMethods: { id: string }[]
 }) => {
+  // Card payments through Stripe only, and only when the publishable key is
+  // configured. The simulated system provider is never offered.
+  const selectableProviders = stripePromise
+    ? listSelectableProviders(availablePaymentMethods)
+    : []
+  const paymentsUnavailable = selectableProviders.length === 0
+
   const activeSession = cart.payment_collection?.payment_sessions?.find(
-    (paymentSession) => paymentSession.status === "pending"
+    (paymentSession) =>
+      paymentSession.status === "pending" &&
+      isStripeLike(paymentSession.provider_id)
   )
 
   const [isLoading, setIsLoading] = useState(false)
@@ -43,13 +56,32 @@ const Payment = ({
 
   const isOpen = searchParams.get("step") === "payment"
 
+  // Never throws: every failure becomes fixed text in the step.
+  const startSession = async (providerId: string) => {
+    try {
+      const result = await startPaymentAction(providerId)
+      if (!result.ok) {
+        setError(result.error)
+        return false
+      }
+      return true
+    } catch (err) {
+      setError(mapCheckoutError(err).message)
+      return false
+    }
+  }
+
   const setPaymentMethod = async (method: string) => {
+    if (!selectableProviders.some((provider) => provider.id === method)) {
+      return
+    }
     setError(null)
     setSelectedPaymentMethod(method)
-    if (isStripeLike(method)) {
-      await initiatePaymentSession(cart, {
-        provider_id: method,
-      })
+    setIsLoading(true)
+    try {
+      await startSession(method)
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -77,6 +109,9 @@ const Payment = ({
   }
 
   const handleSubmit = async () => {
+    if (paymentsUnavailable && !paidByGiftcard) {
+      return
+    }
     setIsLoading(true)
     try {
       const shouldInputPaymentDetails =
@@ -85,22 +120,18 @@ const Payment = ({
       const checkActiveSession =
         activeSession?.provider_id === selectedPaymentMethod
 
-      if (!checkActiveSession) {
-        await initiatePaymentSession(cart, {
-          provider_id: selectedPaymentMethod,
-        })
+      if (!checkActiveSession && selectedPaymentMethod) {
+        const started = await startSession(selectedPaymentMethod)
+        if (!started) {
+          return
+        }
       }
 
       if (!shouldInputPaymentDetails) {
-        return router.push(
-          pathname + "?" + createQueryString("step", "review"),
-          {
-            scroll: false,
-          }
-        )
+        router.push(pathname + "?" + createQueryString("step", "review"), {
+          scroll: false,
+        })
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
     } finally {
       setIsLoading(false)
     }
@@ -140,33 +171,32 @@ const Payment = ({
       </div>
       <div>
         <div className={isOpen ? "block" : "hidden"}>
-          {!paidByGiftcard && availablePaymentMethods?.length && (
-            <>
-              <RadioGroup
-                value={selectedPaymentMethod}
-                onChange={(value: string) => setPaymentMethod(value)}
-              >
-                {availablePaymentMethods.map((paymentMethod) => (
-                  <div key={paymentMethod.id}>
-                    {isStripeLike(paymentMethod.id) ? (
-                      <StripePaymentContainer
-                        paymentProviderId={paymentMethod.id}
-                        selectedPaymentOptionId={selectedPaymentMethod}
-                        paymentInfoMap={paymentInfoMap}
-                        setError={setError}
-                        setPaymentComplete={setPaymentComplete}
-                      />
-                    ) : (
-                      <PaymentContainer
-                        paymentInfoMap={paymentInfoMap}
-                        paymentProviderId={paymentMethod.id}
-                        selectedPaymentOptionId={selectedPaymentMethod}
-                      />
-                    )}
-                  </div>
-                ))}
-              </RadioGroup>
-            </>
+          {!paidByGiftcard && paymentsUnavailable && (
+            <Text
+              className="txt-medium text-ui-fg-subtle"
+              data-testid="payment-unavailable"
+            >
+              {CHECKOUT_ERROR_MESSAGES.payment_unavailable}
+            </Text>
+          )}
+
+          {!paidByGiftcard && !paymentsUnavailable && (
+            <RadioGroup
+              value={selectedPaymentMethod}
+              onChange={(value: string) => setPaymentMethod(value)}
+            >
+              {selectableProviders.map((paymentMethod) => (
+                <div key={paymentMethod.id}>
+                  <StripePaymentContainer
+                    paymentProviderId={paymentMethod.id}
+                    selectedPaymentOptionId={selectedPaymentMethod}
+                    paymentInfoMap={paymentInfoMap}
+                    setError={setError}
+                    setPaymentComplete={setPaymentComplete}
+                  />
+                </div>
+              ))}
+            </RadioGroup>
           )}
 
           {paidByGiftcard && (
@@ -188,21 +218,23 @@ const Payment = ({
             data-testid="payment-method-error-message"
           />
 
-          <Button
-            size="large"
-            className="mt-6"
-            onClick={handleSubmit}
-            isLoading={isLoading}
-            disabled={
-              (isStripeLike(selectedPaymentMethod) && !paymentComplete) ||
-              (!selectedPaymentMethod && !paidByGiftcard)
-            }
-            data-testid="submit-payment-button"
-          >
-            {!activeSession && isStripeLike(selectedPaymentMethod)
-              ? "Enter payment details"
-              : "Continue to review"}
-          </Button>
+          {(paidByGiftcard || !paymentsUnavailable) && (
+            <Button
+              size="large"
+              className="mt-6"
+              onClick={handleSubmit}
+              isLoading={isLoading}
+              disabled={
+                (isStripeLike(selectedPaymentMethod) && !paymentComplete) ||
+                (!selectedPaymentMethod && !paidByGiftcard)
+              }
+              data-testid="submit-payment-button"
+            >
+              {!activeSession && isStripeLike(selectedPaymentMethod)
+                ? "Enter payment details"
+                : "Continue to review"}
+            </Button>
+          )}
         </div>
 
         <div className={isOpen ? "hidden" : "block"}>

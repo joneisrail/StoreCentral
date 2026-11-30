@@ -4,10 +4,9 @@ import React, { useContext, type JSX } from "react"
 
 import Radio from "@modules/common/components/radio"
 
-import { isManual } from "@lib/constants"
+import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
 import SkeletonCardDetails from "@modules/skeletons/components/skeleton-card-details"
 import { PaymentElement } from "@stripe/react-stripe-js"
-import PaymentTest from "../payment-test"
 import { StripeContext } from "../payment-wrapper/stripe-wrapper"
 
 type PaymentContainerProps = {
@@ -25,8 +24,6 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
   disabled = false,
   children,
 }) => {
-  const isDevelopment = process.env.NODE_ENV === "development"
-
   return (
     <RadioGroupOption
       key={paymentProviderId}
@@ -46,17 +43,11 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
           <Text className="text-base-regular">
             {paymentInfoMap[paymentProviderId]?.title || paymentProviderId}
           </Text>
-          {isManual(paymentProviderId) && isDevelopment && (
-            <PaymentTest className="hidden small:block" />
-          )}
         </div>
         <span className="justify-self-end text-ui-fg-base">
           {paymentInfoMap[paymentProviderId]?.icon}
         </span>
       </div>
-      {isManual(paymentProviderId) && isDevelopment && (
-        <PaymentTest className="small:hidden text-[10px]" />
-      )}
       {children}
     </RadioGroupOption>
   )
@@ -98,13 +89,11 @@ export const StripePaymentContainer = ({
               }}
               // Without a handler Stripe.js reports a failed mount as an
               // unhandled "payment Element loaderror" and the option renders
-              // blank with no explanation. Surface it in the checkout's own
-              // error slot instead.
-              onLoadError={(e) => {
+              // blank with no explanation. Show the fixed unavailable text in
+              // the checkout's own error slot instead (never Stripe's text).
+              onLoadError={() => {
                 setPaymentComplete(false)
-                setError(
-                  e.error?.message ?? "Could not load the payment methods."
-                )
+                setError(CHECKOUT_ERROR_MESSAGES.payment_unavailable)
               }}
             />
           </div>

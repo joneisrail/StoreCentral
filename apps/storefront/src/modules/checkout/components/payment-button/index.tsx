@@ -1,22 +1,29 @@
 "use client"
 
-import { isManual, isStripeLike } from "@lib/constants"
-import { placeOrder } from "@lib/data/cart"
+import { isStripeLike } from "@lib/constants"
+import { placeOrderAction } from "@lib/data/checkout-actions"
+import { mapCheckoutError } from "@lib/util/checkout-errors"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
-import React, { useState } from "react"
+import type { PaymentIntentResult } from "@stripe/stripe-js"
+import React, { useContext, useRef, useState } from "react"
 import ErrorMessage from "../error-message"
+import { StripeContext } from "../payment-wrapper/stripe-wrapper"
 
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
   "data-testid": string
 }
 
+// Only Stripe card payments can place an order. The system default provider
+// would authorize without charging anyone, so it never gets a button.
 const PaymentButton: React.FC<PaymentButtonProps> = ({
   cart,
   "data-testid": dataTestId,
 }) => {
+  const stripeReady = useContext(StripeContext)
+
   const notReady =
     !cart ||
     !cart.shipping_address ||
@@ -24,25 +31,34 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
     !cart.email ||
     (cart.shipping_methods?.length ?? 0) < 1
 
-  const paymentSession = cart.payment_collection?.payment_sessions?.[0]
+  const paymentSession = cart.payment_collection?.payment_sessions?.find(
+    (session) => session.status === "pending" && isStripeLike(session.provider_id)
+  )
 
-  switch (true) {
-    case isStripeLike(paymentSession?.provider_id):
-      return (
-        <StripePaymentButton
-          notReady={notReady}
-          cart={cart}
-          data-testid={dataTestId}
-        />
-      )
-    case isManual(paymentSession?.provider_id):
-      return (
-        <ManualTestPaymentButton notReady={notReady} data-testid={dataTestId} />
-      )
-    default:
-      return <Button disabled>Select a payment method</Button>
+  if (paymentSession && stripeReady) {
+    return (
+      <StripePaymentButton
+        notReady={notReady}
+        cart={cart}
+        data-testid={dataTestId}
+      />
+    )
   }
+
+  return (
+    <Button disabled size="large" data-testid="payment-method-required">
+      Select a payment method
+    </Button>
+  )
 }
+
+const isRedirect = (error: unknown) => {
+  const digest = (error as { digest?: unknown } | null)?.digest
+  return typeof digest === "string" && digest.startsWith("NEXT_REDIRECT")
+}
+
+const isPaid = (status?: string) =>
+  status === "requires_capture" || status === "succeeded"
 
 const StripePaymentButton = ({
   cart,
@@ -55,31 +71,49 @@ const StripePaymentButton = ({
 }) => {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-
-  const onPaymentCompleted = async () => {
-    await placeOrder()
-      .catch((err) => {
-        setErrorMessage(err.message)
-      })
-      .finally(() => {
-        setSubmitting(false)
-      })
-  }
+  // State updates land after the current tick; the ref stops a second click
+  // in the same tick from confirming or placing the order twice.
+  const inFlight = useRef(false)
 
   const stripe = useStripe()
   const elements = useElements()
 
-  const disabled = !stripe || !elements ? true : false
+  const disabled = !stripe || !elements
+
+  // Lets the shopper try again; the cart is left as it is.
+  const release = (message: string | null) => {
+    inFlight.current = false
+    setSubmitting(false)
+    setErrorMessage(message)
+  }
+
+  const completeOrder = async () => {
+    try {
+      const result = await placeOrderAction(cart.id)
+      if (result && !result.ok) {
+        release(result.error)
+      }
+      // Otherwise the action redirects to the confirmation page; the button
+      // stays locked while the navigation happens.
+    } catch (error) {
+      if (isRedirect(error)) {
+        return
+      }
+      release(mapCheckoutError(error).message)
+    }
+  }
 
   const handlePayment = async () => {
-    if (!stripe || !elements || !cart) {
+    if (inFlight.current || !stripe || !elements || !cart || notReady) {
       return
     }
-
+    inFlight.current = true
     setSubmitting(true)
+    setErrorMessage(null)
 
-    await stripe
-      .confirmPayment({
+    let outcome: PaymentIntentResult
+    try {
+      outcome = await stripe.confirmPayment({
         elements,
         confirmParams: {
           return_url: `${window.location.origin}/api/payment-return?cart_id=${cart.id}`,
@@ -106,39 +140,35 @@ const StripePaymentButton = ({
         // card payments still complete inline.
         redirect: "if_required",
       })
-      .then(({ error, paymentIntent }) => {
-        if (error) {
-          const pi = error.payment_intent
+    } catch (error) {
+      release(mapCheckoutError(error).message)
+      return
+    }
 
-          if (
-            (pi && pi.status === "requires_capture") ||
-            (pi && pi.status === "succeeded")
-          ) {
-            onPaymentCompleted()
-            return
-          }
+    const { error, paymentIntent } = outcome
 
-          setErrorMessage(error.message || null)
-          setSubmitting(false)
-          return
-        }
+    if (error) {
+      // The intent may already be paid (for example a retried confirmation).
+      if (isPaid(error.payment_intent?.status)) {
+        await completeOrder()
+        return
+      }
+      release(mapCheckoutError({ error }).message)
+      return
+    }
 
-        if (
-          paymentIntent.status === "requires_capture" ||
-          paymentIntent.status === "succeeded"
-        ) {
-          onPaymentCompleted()
-          return
-        }
+    if (isPaid(paymentIntent?.status)) {
+      await completeOrder()
+      return
+    }
 
-        setSubmitting(false)
-      })
+    release(null)
   }
 
   return (
     <>
       <Button
-        disabled={disabled || notReady}
+        disabled={disabled || notReady || submitting}
         onClick={handlePayment}
         size="large"
         isLoading={submitting}
@@ -149,45 +179,6 @@ const StripePaymentButton = ({
       <ErrorMessage
         error={errorMessage}
         data-testid="stripe-payment-error-message"
-      />
-    </>
-  )
-}
-
-const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
-  const [submitting, setSubmitting] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-
-  const onPaymentCompleted = async () => {
-    await placeOrder()
-      .catch((err) => {
-        setErrorMessage(err.message)
-      })
-      .finally(() => {
-        setSubmitting(false)
-      })
-  }
-
-  const handlePayment = () => {
-    setSubmitting(true)
-
-    onPaymentCompleted()
-  }
-
-  return (
-    <>
-      <Button
-        disabled={notReady}
-        isLoading={submitting}
-        onClick={handlePayment}
-        size="large"
-        data-testid="submit-order-button"
-      >
-        Place order
-      </Button>
-      <ErrorMessage
-        error={errorMessage}
-        data-testid="manual-payment-error-message"
       />
     </>
   )

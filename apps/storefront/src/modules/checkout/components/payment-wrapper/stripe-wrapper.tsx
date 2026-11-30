@@ -12,6 +12,7 @@ type StripeWrapperProps = {
   children: React.ReactNode
 }
 
+/** True only inside a ready Stripe `Elements` provider. */
 export const StripeContext = createContext(false)
 
 const StripeWrapper: React.FC<StripeWrapperProps> = ({
@@ -20,27 +21,20 @@ const StripeWrapper: React.FC<StripeWrapperProps> = ({
   stripePromise,
   children,
 }) => {
-  const options: StripeElementsOptions = {
-    clientSecret: paymentSession!.data?.client_secret as string | undefined,
-  }
+  const clientSecret = paymentSession?.data?.client_secret as
+    | string
+    | undefined
 
-  if (!stripeKey) {
-    throw new Error(
-      "Stripe key is missing. Set NEXT_PUBLIC_STRIPE_KEY environment variable."
+  // A missing key or client secret must not crash the checkout with a raw
+  // message: card entry and the place-order button simply stay unavailable.
+  if (!stripeKey || !stripePromise || !clientSecret) {
+    console.error("Checkout Stripe setup incomplete")
+    return (
+      <StripeContext.Provider value={false}>{children}</StripeContext.Provider>
     )
   }
 
-  if (!stripePromise) {
-    throw new Error(
-      "Stripe promise is missing. Make sure you have provided a valid Stripe key."
-    )
-  }
-
-  if (!paymentSession?.data?.client_secret) {
-    throw new Error(
-      "Stripe client secret is missing. Cannot initialize Stripe."
-    )
-  }
+  const options: StripeElementsOptions = { clientSecret }
 
   return (
     <StripeContext.Provider value={true}>
