@@ -90,6 +90,28 @@ describe("ProductActions add to cart", () => {
     expect(addButton().disabled).toBe(false)
   })
 
+  it("adds once when clicked twice in the same tick", async () => {
+    let finish: (value: { ok: true }) => void = () => {}
+    h.addLineAction.mockImplementation(
+      () => new Promise((resolve) => (finish = resolve))
+    )
+    setup()
+    const button = addButton()
+    // Both clicks land before React re-renders the disabled state.
+    await act(async () => {
+      button.click()
+      button.click()
+    })
+    expect(h.addLineAction).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      finish({ ok: true })
+    })
+    await act(async () => {
+      await userEvent.click(addButton())
+    })
+    expect(h.addLineAction).toHaveBeenCalledTimes(2)
+  })
+
   it("shows fixed text if the action throws", async () => {
     h.addLineAction.mockRejectedValue(new Error("hunter2"))
     setup()

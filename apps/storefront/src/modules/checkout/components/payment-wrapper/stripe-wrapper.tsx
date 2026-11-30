@@ -41,9 +41,11 @@ const StripeWrapper: React.FC<StripeWrapperProps> = ({
 
   const options: StripeElementsOptions = { clientSecret }
 
+  // Elements ignores a changed clientSecret after mount, so a new payment
+  // session (a new PaymentIntent) must remount it.
   return (
     <StripeContext.Provider value={true}>
-      <Elements options={options} stripe={stripePromise}>
+      <Elements key={clientSecret} options={options} stripe={stripePromise}>
         {children}
       </Elements>
     </StripeContext.Provider>

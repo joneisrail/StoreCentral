@@ -113,10 +113,15 @@ export default function ProductActions({
 
   const inView = useIntersection(actionsRef, "0px")
 
+  // Set synchronously, so a second click in the same tick (before the
+  // disabled state renders) adds nothing.
+  const addInFlight = useRef(false)
+
   // add the selected variant to the cart
   const handleAddToCart = async () => {
-    if (!selectedVariant?.id) return null
+    if (!selectedVariant?.id || addInFlight.current) return null
 
+    addInFlight.current = true
     setIsAdding(true)
 
     try {
@@ -141,6 +146,7 @@ export default function ProductActions({
         tone: "error",
       })
     } finally {
+      addInFlight.current = false
       setIsAdding(false)
     }
   }
