@@ -1,6 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import { mapAccountError } from "@lib/util/account-errors"
 import medusaError from "@lib/util/medusa-error"
 import { HttpTypes } from "@medusajs/types"
 import { FetchError } from "@medusajs/js-sdk"
@@ -110,7 +111,7 @@ export async function signup(
       fetchError.statusText !== "Unauthorized" ||
       fetchError.message !== "Identity with email already exists"
     ) {
-      return { state: "error", error: String(error) }
+      return { state: "error", error: mapAccountError(error).message }
     }
   }
 
@@ -146,7 +147,7 @@ async function completeLogin(
   try {
     result = await sdk.auth.login("customer", "emailpass", { email, password })
   } catch (error) {
-    return { state: "error", error: String(error) }
+    return { state: "error", error: mapAccountError(error).message }
   }
 
   // A `location` is returned by third-party auth providers, which this flow
@@ -212,7 +213,7 @@ async function completeLogin(
         password,
       })) as string
     } catch (error) {
-      return { state: "error", error: String(error) }
+      return { state: "error", error: mapAccountError(error).message }
     }
 
     await removePendingCustomer()
@@ -226,7 +227,7 @@ async function completeLogin(
   try {
     await transferCart()
   } catch (error) {
-    return { state: "error", error: String(error) }
+    return { state: "error", error: mapAccountError(error).message }
   }
 
   return { state: "success" }
