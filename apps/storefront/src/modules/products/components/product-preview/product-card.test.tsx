@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, render } from "../../../../test/render"
 import { ProductCardView } from "./index"
 
@@ -131,3 +131,9 @@ describe("ProductCardView", () => {
     expect(container.querySelector('[data-testid="product-wrapper"]')?.className).toBe("min-w-0")
   })
 })
+
+vi.mock("@lib/data/wishlist", () => ({
+  listWishlistAction: vi.fn(),
+  toggleWishlistAction: vi.fn(),
+  mergeGuestWishlistAction: vi.fn(),
+}))

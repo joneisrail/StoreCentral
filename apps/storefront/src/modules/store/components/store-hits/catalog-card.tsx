@@ -1,7 +1,7 @@
 "use client"
 
 import { ProductCardView } from "@modules/products/components/product-preview"
-import WishlistButton from "@modules/wishlist/wishlist-button"
+import WishlistButton from "@modules/wishlist/components/wishlist-button"
 import type { CatalogHit } from "../../types"
 import { getBadges } from "./get-badges"
 import { hitPriceLabels } from "./price"
@@ -25,7 +25,7 @@ const CatalogCard = ({ hit, currencyCode, view }: CatalogCardProps) => {
       thumbnail={hit.thumbnail}
       layout={view}
       badges={getBadges(hit, currencyCode)}
-      actions={<WishlistButton productId={hit.objectID} title={title} />}
+      actions={<WishlistButton productId={hit.objectID} />}
       footer={
         <QuickAdd
           productId={hit.objectID}

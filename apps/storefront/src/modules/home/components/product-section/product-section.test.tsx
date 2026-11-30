@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { HttpTypes } from "@medusajs/types"
 import { cleanup, render } from "../../../../test/render"
 
@@ -77,3 +77,9 @@ describe("ProductSection", () => {
     expect(container.querySelector('[data-testid="price"]')).toBeNull()
   })
 })
+
+vi.mock("@lib/data/wishlist", () => ({
+  listWishlistAction: vi.fn(),
+  toggleWishlistAction: vi.fn(),
+  mergeGuestWishlistAction: vi.fn(),
+}))

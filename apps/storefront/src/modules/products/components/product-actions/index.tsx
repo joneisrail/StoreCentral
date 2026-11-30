@@ -12,6 +12,7 @@ import OptionSelect from "@modules/products/components/product-actions/option-se
 import { isEqual } from "lodash"
 import { useParams, usePathname, useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
+import WishlistButton from "@modules/wishlist/components/wishlist-button"
 import ProductPrice from "../product-price"
 import MobileActions from "./mobile-actions"
 import { useRouter } from "next/navigation"
@@ -195,6 +196,7 @@ export default function ProductActions({
           max={availability.max}
         />
 
+        <div className="flex items-center gap-x-2">
         <Button
           onClick={handleAddToCart}
           disabled={
@@ -206,7 +208,7 @@ export default function ProductActions({
             !isValidVariant
           }
           variant="primary"
-          className="w-full h-10"
+          className="w-full h-10 flex-1"
           isLoading={isAdding}
           data-testid="add-product-button"
         >
@@ -216,6 +218,8 @@ export default function ProductActions({
             ? "Out of stock"
             : "Add to cart"}
         </Button>
+        <WishlistButton productId={product.id} />
+        </div>
         <BuyNowButton
           variantId={selectedVariant?.id}
           quantity={quantity}

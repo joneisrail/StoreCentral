@@ -2,6 +2,7 @@ import { getProductPrice } from "@lib/util/get-product-price"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import type { ReactNode } from "react"
+import WishlistButton from "@modules/wishlist/components/wishlist-button"
 import Thumbnail from "../thumbnail"
 import { PriceLabels } from "./price"
 
@@ -142,6 +143,7 @@ export default async function ProductPreview({
       title={product.title ?? ""}
       layout={layout}
       href={`/products/${product.handle}`}
+      actions={<WishlistButton productId={product.id} />}
       thumbnail={product.thumbnail || product.images?.[0]?.url}
       priceLabel={cheapestPrice?.calculated_price}
       originalPriceLabel={
