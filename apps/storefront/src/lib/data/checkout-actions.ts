@@ -6,6 +6,7 @@ import {
   CHECKOUT_ERROR_MESSAGES,
   mapCheckoutError,
 } from "@lib/util/checkout-errors"
+import { isStripeLike } from "@lib/util/payment-providers"
 import { redirect } from "next/navigation"
 import {
   applyPromotionCode,
@@ -174,10 +175,17 @@ export async function setShippingMethodAction({
   }
 }
 
-/** Starts (or switches to) a payment session with the given provider. */
+/**
+ * Starts (or switches to) a card payment session. Only Stripe-like providers
+ * are accepted: a session with the system default provider would let the
+ * cart complete without anyone being charged.
+ */
 export async function startPaymentAction(
   providerId: string
 ): Promise<ActionResult> {
+  if (!isStripeLike(providerId)) {
+    return fail("payment_unavailable")
+  }
   try {
     const cart = await retrieveCart(undefined, "id,*payment_collection")
     if (!cart) {

@@ -1,5 +1,6 @@
 import { listCartShippingMethods } from "@lib/data/fulfillment"
 import { listCartPaymentMethods } from "@lib/data/payment"
+import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
 import { HttpTypes } from "@medusajs/types"
 import Addresses from "@modules/checkout/components/addresses"
 import Payment from "@modules/checkout/components/payment"
@@ -20,17 +21,23 @@ export default async function CheckoutForm({
   const shippingMethods = await listCartShippingMethods(cart.id)
   const paymentMethods = await listCartPaymentMethods(cart.region?.id ?? "")
 
-  if (!shippingMethods || !paymentMethods) {
-    return null
-  }
-
   return (
     <div className="w-full grid grid-cols-1 gap-y-8">
       <Addresses cart={cart} customer={customer} />
 
-      <Shipping cart={cart} availableShippingMethods={shippingMethods} />
+      {shippingMethods ? (
+        <Shipping cart={cart} availableShippingMethods={shippingMethods} />
+      ) : (
+        <p
+          className="txt-medium text-rose-500"
+          data-testid="shipping-unavailable"
+        >
+          {CHECKOUT_ERROR_MESSAGES.shipping_unavailable}
+        </p>
+      )}
 
-      <Payment cart={cart} availablePaymentMethods={paymentMethods} />
+      {/* A failed provider list shows the step's "unavailable" text. */}
+      <Payment cart={cart} availablePaymentMethods={paymentMethods ?? []} />
 
       <Review cart={cart} />
     </div>

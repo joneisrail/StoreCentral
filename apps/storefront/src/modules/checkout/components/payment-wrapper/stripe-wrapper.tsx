@@ -15,6 +15,9 @@ type StripeWrapperProps = {
 /** True only inside a ready Stripe `Elements` provider. */
 export const StripeContext = createContext(false)
 
+/** True when a Stripe session exists but card entry cannot be set up. */
+export const StripeSetupFailedContext = createContext(false)
+
 const StripeWrapper: React.FC<StripeWrapperProps> = ({
   paymentSession,
   stripeKey,
@@ -30,7 +33,9 @@ const StripeWrapper: React.FC<StripeWrapperProps> = ({
   if (!stripeKey || !stripePromise || !clientSecret) {
     console.error("Checkout Stripe setup incomplete")
     return (
-      <StripeContext.Provider value={false}>{children}</StripeContext.Provider>
+      <StripeSetupFailedContext.Provider value={true}>
+        <StripeContext.Provider value={false}>{children}</StripeContext.Provider>
+      </StripeSetupFailedContext.Provider>
     )
   }
 

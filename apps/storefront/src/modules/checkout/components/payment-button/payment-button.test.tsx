@@ -232,3 +232,43 @@ describe("PaymentButton", () => {
     expect(errorText()).toBeNull()
   })
 })
+
+describe("PaymentButton with an unpaid intent status", () => {
+  const confirmWith = async (status: string) => {
+    h.confirmPayment.mockResolvedValue({
+      paymentIntent: { status, last_payment_error: { message: "RAW-PI" } },
+    })
+    renderReview()
+    await act(async () => {
+      button()!.click()
+    })
+    await flush()
+  }
+
+  it("processing shows the processing text and keeps the button locked", async () => {
+    await confirmWith("processing")
+    expect(errorText()).toBe(
+      "Your payment is processing. Please wait a moment before trying again."
+    )
+    expect(errorText()).toBe(CHECKOUT_ERROR_MESSAGES.payment_processing)
+    expect(button()!.disabled).toBe(true)
+    await act(async () => {
+      button()!.click()
+    })
+    expect(h.confirmPayment).toHaveBeenCalledTimes(1)
+    expect(h.placeOrderAction).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ["requires_payment_method", "card_declined"],
+    ["requires_action", "authentication_failed"],
+    ["requires_confirmation", "unknown"],
+    ["canceled", "unknown"],
+  ] as const)("%s shows the %s text and re-enables", async (status, code) => {
+    await confirmWith(status)
+    expect(errorText()).toBe(CHECKOUT_ERROR_MESSAGES[code])
+    expect(document.body.textContent).not.toContain("RAW-PI")
+    expect(button()!.disabled).toBe(false)
+    expect(h.placeOrderAction).not.toHaveBeenCalled()
+  })
+})

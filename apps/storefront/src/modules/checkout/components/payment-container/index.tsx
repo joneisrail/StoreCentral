@@ -7,7 +7,10 @@ import Radio from "@modules/common/components/radio"
 import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
 import SkeletonCardDetails from "@modules/skeletons/components/skeleton-card-details"
 import { PaymentElement } from "@stripe/react-stripe-js"
-import { StripeContext } from "../payment-wrapper/stripe-wrapper"
+import {
+  StripeContext,
+  StripeSetupFailedContext,
+} from "../payment-wrapper/stripe-wrapper"
 
 type PaymentContainerProps = {
   paymentProviderId: string
@@ -67,6 +70,7 @@ export const StripePaymentContainer = ({
   setPaymentComplete: (complete: boolean) => void
 }) => {
   const stripeReady = useContext(StripeContext)
+  const setupFailed = useContext(StripeSetupFailedContext)
 
   return (
     <PaymentContainer
@@ -97,6 +101,13 @@ export const StripePaymentContainer = ({
               }}
             />
           </div>
+        ) : setupFailed ? (
+          <Text
+            className="my-4 txt-medium text-rose-500"
+            data-testid="payment-element-unavailable"
+          >
+            {CHECKOUT_ERROR_MESSAGES.payment_unavailable}
+          </Text>
         ) : (
           <SkeletonCardDetails />
         ))}

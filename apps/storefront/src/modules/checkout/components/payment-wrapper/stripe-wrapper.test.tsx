@@ -10,7 +10,10 @@ vi.mock("@stripe/react-stripe-js", () => ({
   ),
 }))
 
-import StripeWrapper, { StripeContext } from "./stripe-wrapper"
+import StripeWrapper, {
+  StripeContext,
+  StripeSetupFailedContext,
+} from "./stripe-wrapper"
 
 afterEach(() => {
   cleanup()
@@ -18,7 +21,14 @@ afterEach(() => {
 })
 
 function Probe() {
-  return <span data-testid="ready">{String(useContext(StripeContext))}</span>
+  return (
+    <>
+      <span data-testid="ready">{String(useContext(StripeContext))}</span>
+      <span data-testid="failed">
+        {String(useContext(StripeSetupFailedContext))}
+      </span>
+    </>
+  )
 }
 
 const q = (id: string) => document.querySelector(`[data-testid="${id}"]`)
@@ -39,6 +49,7 @@ describe("StripeWrapper", () => {
     )
     expect(q("elements")).not.toBeNull()
     expect(q("ready")?.textContent).toBe("true")
+    expect(q("failed")?.textContent).toBe("false")
   })
 
   it("does not throw a raw message when the client secret is missing; card entry stays unavailable", () => {
@@ -54,6 +65,7 @@ describe("StripeWrapper", () => {
     )
     expect(q("elements")).toBeNull()
     expect(q("ready")?.textContent).toBe("false")
+    expect(q("failed")?.textContent).toBe("true")
   })
 
   it("does not throw when the key is missing", () => {

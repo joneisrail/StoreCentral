@@ -352,6 +352,31 @@ describe("checkout actions", () => {
       )
     })
 
+    it.each([
+      "pp_system_default",
+      "pp_paypal_paypal",
+      "",
+      "pp_stripe-ideal_stripe",
+    ])("refuses the non-card provider %j without calling the SDK", async (id) => {
+      fetchMock.mockResolvedValue({ cart: { id: "cart_1" } })
+      initiateMock.mockResolvedValue({ payment_collection: {} })
+      expect(await startPaymentAction(id)).toEqual({
+        ok: false,
+        code: "payment_unavailable",
+        error:
+          "Card payments are not available right now. Please try again later.",
+      })
+      expect(initiateMock).not.toHaveBeenCalled()
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it("refuses a non-string provider id", async () => {
+      expect(
+        await startPaymentAction(undefined as unknown as string)
+      ).toMatchObject({ ok: false, code: "payment_unavailable" })
+      expect(initiateMock).not.toHaveBeenCalled()
+    })
+
     it("returns cart_expired when there is no cart", async () => {
       fetchMock.mockRejectedValue(fetchError(404))
       expect(await startPaymentAction("pp_stripe_stripe")).toMatchObject({

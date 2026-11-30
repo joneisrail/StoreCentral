@@ -316,6 +316,10 @@ describe("CHECKOUT_ERROR_MESSAGES", () => {
       cart_completed: "This order has already been placed.",
       payment_unavailable:
         "Card payments are not available right now. Please try again later.",
+      payment_processing:
+        "Your payment is processing. Please wait a moment before trying again.",
+      order_failed:
+        "We couldn't complete your order. If you were charged, please contact us before trying again.",
       network: "We couldn't reach the store. Check your connection and try again.",
       unknown: "Something went wrong. Please try again.",
     })

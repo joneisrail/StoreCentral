@@ -20,6 +20,7 @@ const h = vi.hoisted(() => {
     placeOrderAction: vi.fn(),
     push: vi.fn(),
     step: "payment",
+    params: {} as Record<string, string>,
   }
 })
 
@@ -29,7 +30,7 @@ vi.mock("@lib/data/checkout-actions", () => ({
 }))
 
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams({ step: h.step }),
+  useSearchParams: () => new URLSearchParams({ step: h.step, ...h.params }),
   useRouter: () => ({ push: h.push }),
   usePathname: () => "/us/checkout",
 }))
@@ -55,7 +56,7 @@ vi.mock("@modules/common/icons/bancontact", () => ({ default: () => null }))
 vi.mock("@modules/common/icons/ideal", () => ({ default: () => null }))
 vi.mock("@modules/common/icons/paypal", () => ({ default: () => null }))
 
-import { StripeContext } from "../payment-wrapper/stripe-wrapper"
+import StripeWrapper, { StripeContext } from "../payment-wrapper/stripe-wrapper"
 import Payment from "./index"
 
 beforeAll(() => {
@@ -71,6 +72,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   h.step = "payment"
+  h.params = {}
   h.startPaymentAction.mockReset()
   h.placeOrderAction.mockReset()
   h.push.mockReset()
@@ -239,6 +241,63 @@ describe("Payment step", () => {
     const message = q("payment-method-error-message")?.textContent ?? ""
     expect(Object.values(CHECKOUT_ERROR_MESSAGES)).toContain(message)
     expect(document.body.textContent).not.toContain("RAW-SECRET-DETAIL")
+  })
+})
+
+describe("Payment step when the Stripe session has no client secret", () => {
+  it("shows the unavailable text instead of a skeleton and keeps submit disabled", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const noSecret = { ...stripeSession, data: {} } as HttpTypes.StorePaymentSession
+    render(
+      <StripeWrapper
+        paymentSession={noSecret}
+        stripeKey="pk_test_fake"
+        stripePromise={Promise.resolve(null)}
+      >
+        <Payment
+          cart={baseCart([noSecret])}
+          availablePaymentMethods={[{ id: "pp_stripe_stripe" }]}
+        />
+      </StripeWrapper>
+    )
+    expect(q("payment-element-unavailable")?.textContent).toBe(
+      CHECKOUT_ERROR_MESSAGES.payment_unavailable
+    )
+    expect(q("fake-payment-element")).toBeNull()
+    expect((q("submit-payment-button") as HTMLButtonElement).disabled).toBe(true)
+  })
+})
+
+describe("Payment step after a failed Stripe redirect", () => {
+  it("shows the authentication_failed text while the step is open", async () => {
+    h.params = {
+      redirect_status: "failed",
+      payment_intent: "pi_1",
+      payment_intent_client_secret: "pi_1_secret",
+    }
+    render(
+      <Payment
+        cart={baseCart([stripeSession])}
+        availablePaymentMethods={[{ id: "pp_stripe_stripe" }]}
+      />
+    )
+    await flush()
+    expect(q("payment-method-error-message")?.textContent).toBe(
+      CHECKOUT_ERROR_MESSAGES.authentication_failed
+    )
+    expect(document.body.textContent).not.toContain("pi_1_secret")
+  })
+
+  it("shows nothing for another redirect status", async () => {
+    h.params = { redirect_status: "succeeded" }
+    render(
+      <Payment
+        cart={baseCart([stripeSession])}
+        availablePaymentMethods={[{ id: "pp_stripe_stripe" }]}
+      />
+    )
+    await flush()
+    expect(q("payment-method-error-message")).toBeNull()
   })
 })
 

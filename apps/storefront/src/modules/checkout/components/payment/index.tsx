@@ -55,6 +55,9 @@ const Payment = ({
   const pathname = usePathname()
 
   const isOpen = searchParams.get("step") === "payment"
+  // Stripe's return parameter after an off-site authorization that failed
+  // (forwarded by /api/payment-return).
+  const returnedFailed = searchParams.get("redirect_status") === "failed"
 
   // Never throws: every failure becomes fixed text in the step.
   const startSession = async (providerId: string) => {
@@ -137,9 +140,15 @@ const Payment = ({
     }
   }
 
+  // Clears stale errors when the step opens or closes, but keeps the failed
+  // redirect notice while the step is open.
   useEffect(() => {
-    setError(null)
-  }, [isOpen])
+    setError(
+      isOpen && returnedFailed
+        ? CHECKOUT_ERROR_MESSAGES.authentication_failed
+        : null
+    )
+  }, [isOpen, returnedFailed])
 
   return (
     <div className="bg-white">

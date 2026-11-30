@@ -2,7 +2,11 @@
 
 import { isStripeLike } from "@lib/constants"
 import { placeOrderAction } from "@lib/data/checkout-actions"
-import { mapCheckoutError } from "@lib/util/checkout-errors"
+import {
+  CHECKOUT_ERROR_MESSAGES,
+  type CheckoutErrorCode,
+  mapCheckoutError,
+} from "@lib/util/checkout-errors"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
@@ -59,6 +63,12 @@ const isRedirect = (error: unknown) => {
 
 const isPaid = (status?: string) =>
   status === "requires_capture" || status === "succeeded"
+
+// Fixed text for an intent that came back neither paid nor with an error.
+const UNPAID_STATUS: Record<string, CheckoutErrorCode> = {
+  requires_payment_method: "card_declined",
+  requires_action: "authentication_failed",
+}
 
 const StripePaymentButton = ({
   cart,
@@ -157,12 +167,24 @@ const StripePaymentButton = ({
       return
     }
 
-    if (isPaid(paymentIntent?.status)) {
+    const status = paymentIntent?.status
+    if (isPaid(status)) {
       await completeOrder()
       return
     }
 
-    release(null)
+    if (status === "processing") {
+      // The bank has not answered yet: keep the button locked so the payment
+      // cannot be confirmed a second time.
+      setErrorMessage(CHECKOUT_ERROR_MESSAGES.payment_processing)
+      return
+    }
+
+    const code =
+      status && Object.prototype.hasOwnProperty.call(UNPAID_STATUS, status)
+        ? UNPAID_STATUS[status]
+        : "unknown"
+    release(CHECKOUT_ERROR_MESSAGES[code])
   }
 
   return (
