@@ -15,7 +15,7 @@ const Radio = ({ checked, 'data-testid': dataTestId }: { checked: boolean, 'data
               data-state={checked ? "checked" : "unchecked"}
               className="group flex items-center justify-center"
             >
-              <div className="bg-ivory shadow-details-contrast-on-bg-interactive group-disabled:bg-ui-fg-disabled rounded-full group-disabled:shadow-none h-1.5 w-1.5"></div>
+              <div className="bg-ivory shadow-details-contrast-on-bg-interactive group-disabled:bg-line-strong rounded-full group-disabled:shadow-none h-1.5 w-1.5"></div>
             </span>
           )}
         </div>

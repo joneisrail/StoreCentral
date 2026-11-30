@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, cleanup, render, userEvent } from "../../../../test/render"
 import { ToastProvider } from "@modules/common/components/toast"
@@ -7,8 +8,9 @@ import BuyNowButton from "./buy-now-button"
 const addToCart = vi.fn()
 const push = vi.fn()
 
-vi.mock("@lib/data/cart", () => ({
-  addToCart: (...args: unknown[]) => addToCart(...args),
+// The component calls the result-returning action; `addToCart` names the fake.
+vi.mock("@lib/data/checkout-actions", () => ({
+  addLineAction: (...args: unknown[]) => addToCart(...args),
 }))
 vi.mock("next/navigation", () => ({
   useParams: () => ({ countryCode: "us" }),
@@ -35,7 +37,7 @@ afterEach(cleanup)
 
 describe("BuyNowButton", () => {
   it("adds the quantity once, then goes to checkout", async () => {
-    addToCart.mockResolvedValue(undefined)
+    addToCart.mockResolvedValue({ ok: true })
     setup("variant_1")
     await act(async () => {
       await userEvent.click(button())
@@ -71,11 +73,29 @@ describe("BuyNowButton", () => {
     expect(addToCart).not.toHaveBeenCalled()
   })
   it("reports pending state to the parent", async () => {
-    addToCart.mockResolvedValue(undefined)
+    addToCart.mockResolvedValue({ ok: true })
     setup("variant_1")
     await act(async () => {
       await userEvent.click(button())
     })
     expect(onPendingChange.mock.calls).toEqual([[true], [false]])
+  })
+
+  it("toasts the mapped text from a failed result and stays put", async () => {
+    addToCart.mockResolvedValue({
+      ok: false,
+      code: "insufficient_stock",
+      error: CHECKOUT_ERROR_MESSAGES.insufficient_stock,
+    })
+    setup("variant_1")
+    await act(async () => {
+      await userEvent.click(button())
+    })
+    expect(document.body.textContent).toContain("Couldn't add to cart")
+    expect(document.body.textContent).toContain(
+      CHECKOUT_ERROR_MESSAGES.insufficient_stock
+    )
+    expect(push).not.toHaveBeenCalled()
+    expect(button().disabled).toBe(false)
   })
 })

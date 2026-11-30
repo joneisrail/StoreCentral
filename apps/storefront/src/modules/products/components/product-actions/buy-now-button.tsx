@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { addToCart } from "@lib/data/cart"
+import { addLineAction } from "@lib/data/checkout-actions"
+import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
 import { Button } from "@modules/common/components/ui"
 import { useToast } from "@modules/common/components/toast"
 
@@ -35,11 +36,22 @@ const BuyNowButton = ({
     setPending(true)
     onPendingChange?.(true)
     try {
-      await addToCart({ variantId, quantity, countryCode })
-      router.push(`/${countryCode}/checkout`)
+      const result = await addLineAction({ variantId, quantity, countryCode })
+      if (result.ok) {
+        router.push(`/${countryCode}/checkout`)
+      } else {
+        toast({
+          title: "Couldn't add to cart",
+          description: result.error,
+          tone: "error",
+        })
+      }
     } catch {
-      // Server actions hide thrown messages in production, so the text is fixed.
-      toast({ title: "Couldn't add to cart", tone: "error" })
+      toast({
+        title: "Couldn't add to cart",
+        description: CHECKOUT_ERROR_MESSAGES.unknown,
+        tone: "error",
+      })
     } finally {
       inFlight.current = false
       setPending(false)

@@ -12,7 +12,11 @@ type StripeWrapperProps = {
   children: React.ReactNode
 }
 
+/** True only inside a ready Stripe `Elements` provider. */
 export const StripeContext = createContext(false)
+
+/** True when a Stripe session exists but card entry cannot be set up. */
+export const StripeSetupFailedContext = createContext(false)
 
 const StripeWrapper: React.FC<StripeWrapperProps> = ({
   paymentSession,
@@ -20,31 +24,28 @@ const StripeWrapper: React.FC<StripeWrapperProps> = ({
   stripePromise,
   children,
 }) => {
-  const options: StripeElementsOptions = {
-    clientSecret: paymentSession!.data?.client_secret as string | undefined,
-  }
+  const clientSecret = paymentSession?.data?.client_secret as
+    | string
+    | undefined
 
-  if (!stripeKey) {
-    throw new Error(
-      "Stripe key is missing. Set NEXT_PUBLIC_STRIPE_KEY environment variable."
+  // A missing key or client secret must not crash the checkout with a raw
+  // message: card entry and the place-order button simply stay unavailable.
+  if (!stripeKey || !stripePromise || !clientSecret) {
+    console.error("Checkout Stripe setup incomplete")
+    return (
+      <StripeSetupFailedContext.Provider value={true}>
+        <StripeContext.Provider value={false}>{children}</StripeContext.Provider>
+      </StripeSetupFailedContext.Provider>
     )
   }
 
-  if (!stripePromise) {
-    throw new Error(
-      "Stripe promise is missing. Make sure you have provided a valid Stripe key."
-    )
-  }
+  const options: StripeElementsOptions = { clientSecret }
 
-  if (!paymentSession?.data?.client_secret) {
-    throw new Error(
-      "Stripe client secret is missing. Cannot initialize Stripe."
-    )
-  }
-
+  // Elements ignores a changed clientSecret after mount, so a new payment
+  // session (a new PaymentIntent) must remount it.
   return (
     <StripeContext.Provider value={true}>
-      <Elements options={options} stripe={stripePromise}>
+      <Elements key={clientSecret} options={options} stripe={stripePromise}>
         {children}
       </Elements>
     </StripeContext.Provider>

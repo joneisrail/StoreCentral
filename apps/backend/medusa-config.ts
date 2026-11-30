@@ -1,10 +1,18 @@
 import { loadEnv, defineConfig } from '@medusajs/framework/utils'
+import { buildPaymentModule } from './src/config/payment-providers'
 import { buildRuntimeModules } from './src/config/runtime-modules'
 
 loadEnv(process.env.NODE_ENV || 'development', process.cwd())
 
 // Redis event bus / workflow engine / locking, only when BACKEND_REDIS_MODULES=true.
 const runtime = buildRuntimeModules(process.env)
+
+// Stripe, only when STRIPE_API_KEY is set. It is optional so the backend boots
+// without keys and POS/other channels keep using pp_system_default (the Payment
+// module registers it itself, so declaring the module adds Stripe without
+// dropping it). Capture is automatic because nothing in the backend captures
+// payments and authorisations expire.
+const payment = buildPaymentModule(process.env)
 
 module.exports = defineConfig({
   projectConfig: {
@@ -104,6 +112,7 @@ module.exports = defineConfig({
         default_provider: 'meilisearch',
       },
     },
+    ...(payment ? [payment] : []),
     ...runtime.modules,
   ],
 })

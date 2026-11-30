@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, cleanup, render, userEvent } from "../../../../test/render"
 import { ToastProvider } from "@modules/common/components/toast"
@@ -7,8 +8,9 @@ import QuickAdd from "./quick-add"
 const addToCart = vi.fn()
 const refresh = vi.fn()
 
-vi.mock("@lib/data/cart", () => ({
-  addToCart: (...args: unknown[]) => addToCart(...args),
+// The component calls the result-returning action; `addToCart` names the fake.
+vi.mock("@lib/data/checkout-actions", () => ({
+  addLineAction: (...args: unknown[]) => addToCart(...args),
 }))
 vi.mock("next/navigation", () => ({
   useParams: () => ({ countryCode: "us" }),
@@ -54,8 +56,8 @@ describe("QuickAdd", () => {
   it("adds once even when clicked twice quickly, then toasts", async () => {
     let resolve: () => void = () => {}
     addToCart.mockReturnValue(
-      new Promise<void>((r) => {
-        resolve = r
+      new Promise((r) => {
+        resolve = () => r({ ok: true })
       })
     )
     setup()
@@ -112,8 +114,8 @@ describe("QuickAdd", () => {
   it("does not throw when unmounted while the add is pending", async () => {
     let resolve: () => void = () => {}
     addToCart.mockReturnValue(
-      new Promise<void>((r) => {
-        resolve = r
+      new Promise((r) => {
+        resolve = () => r({ ok: true })
       })
     )
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {})
@@ -150,5 +152,23 @@ describe("QuickAdd", () => {
     const link = document.querySelector("a") as HTMLAnchorElement
     expect(link.getAttribute("href")).toBe("/products/oud")
     expect(link.textContent).toBe("Choose options")
+  })
+
+  it("toasts the mapped text from a failed result without refreshing", async () => {
+    addToCart.mockResolvedValue({
+      ok: false,
+      code: "insufficient_stock",
+      error: CHECKOUT_ERROR_MESSAGES.insufficient_stock,
+    })
+    setup()
+    await act(async () => {
+      await userEvent.click(button())
+    })
+    expect(document.body.textContent).toContain("Couldn't add to cart")
+    expect(document.body.textContent).toContain(
+      CHECKOUT_ERROR_MESSAGES.insufficient_stock
+    )
+    expect(document.body.textContent).not.toContain("Added to cart")
+    expect(refresh).not.toHaveBeenCalled()
   })
 })

@@ -9,8 +9,11 @@ export const listCartPaymentMethods = async (regionId: string) => {
     ...(await getAuthHeaders()),
   }
 
+  // Revalidated every five minutes: a provider linked to the region later
+  // (setup-stripe-payments) must show up without a rebuild.
   const next = {
     ...(await getCacheOptions("payment_providers")),
+    revalidate: 300,
   }
 
   return sdk.client
@@ -21,7 +24,6 @@ export const listCartPaymentMethods = async (regionId: string) => {
         query: { region_id: regionId },
         headers,
         next,
-        cache: "force-cache",
       }
     )
     .then(({ payment_providers }) =>

@@ -36,18 +36,13 @@ export const paymentInfoMap: Record<
   // Add more payment providers here
 }
 
-// This only checks if it is native stripe or medusa payments for card payments, it ignores the other stripe-based providers
-export const isStripeLike = (providerId?: string) => {
-  return (
-    providerId?.startsWith("pp_stripe_") || providerId?.startsWith("pp_medusa-")
-  )
-}
+// Card payments through native Stripe or Medusa Payments only; the other
+// Stripe-based providers are ignored. Defined beside the provider filter so
+// server code can use it without this icon map.
+export { isStripeLike } from "@lib/util/payment-providers"
 
 export const isPaypal = (providerId?: string) => {
   return providerId?.startsWith("pp_paypal")
-}
-export const isManual = (providerId?: string) => {
-  return providerId?.startsWith("pp_system_default")
 }
 
 // Add currencies that don't need to be divided by 100

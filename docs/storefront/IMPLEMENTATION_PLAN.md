@@ -23,7 +23,7 @@ Date: 2026-11-25. Status: proposal, waiting for owner approval before Phase 1 (b
 | 5 | Product page | Starter PDP | Notes, specs, reviews (backend review module exists), recently viewed, SEO metadata |
 | 6 | Search | Done (Meilisearch); see `SEARCH_ARCHITECTURE.md` | Index extension, `/search` page, autocomplete, popular/recent searches, keyboard nav. CI, production hosting and the Docker image are not verified |
 | 7 | Images | Done (optimiser on, origin-rewriting loader); see `IMAGES.md` | Optimisation, cache headers, CLS fixes. CDN is documented, not configured; blur placeholders not built. The Caddyfile, Docker image build and cache volume are not verified |
-| 8 | Cart and checkout | Starter flow, Stripe | Test with the real provider; never simulate payment |
+| 8 | Cart and checkout | Code complete, browser-verified up to the payment step; see `CHECKOUT.md` | Stripe through Medusa's `payment-stripe` provider, card-only, registered only when `STRIPE_API_KEY` is set; `pp_system_default` guarded on the Store API. **Stripe payments are not verified** (card success, decline, 3-D Secure, webhook): needs the owner's test keys. CI not verified |
 | 9 | Customer experience | Accounts, orders, addresses exist | Add wishlist, recently viewed, order tracking |
 | 10 | Fragrance discovery | Not started | Family pages and finder from real metadata |
 | 11 | SEO and AI search | Partial (sitemap config file exists) | JSON-LD, canonical, brand and collection pages |

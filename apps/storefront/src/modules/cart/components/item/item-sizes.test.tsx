@@ -7,7 +7,7 @@ vi.mock("@modules/products/components/thumbnail", () => ({
     <div data-testid="thumb" data-sizes={sizes} />
   ),
 }))
-vi.mock("@lib/data/cart", () => ({ updateLineItem: vi.fn() }))
+vi.mock("@lib/data/checkout-actions", () => ({ updateLineAction: vi.fn() }))
 vi.mock("@modules/cart/components/cart-item-select", () => ({
   default: () => null,
 }))

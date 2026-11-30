@@ -1,12 +1,16 @@
 "use client"
 import { RadioGroup } from "@headlessui/react"
 import { isStripeLike, paymentInfoMap } from "@lib/constants"
-import { initiatePaymentSession } from "@lib/data/cart"
+import { startPaymentAction } from "@lib/data/checkout-actions"
+import {
+  CHECKOUT_ERROR_MESSAGES,
+  mapCheckoutError,
+} from "@lib/util/checkout-errors"
+import { listSelectableProviders } from "@lib/util/payment-providers"
 import { CheckCircleSolid, CreditCard } from "@medusajs/icons"
 import ErrorMessage from "@modules/checkout/components/error-message"
-import PaymentContainer, {
-  StripePaymentContainer,
-} from "@modules/checkout/components/payment-container"
+import { StripePaymentContainer } from "@modules/checkout/components/payment-container"
+import { stripePromise } from "@modules/checkout/components/payment-wrapper/stripe-config"
 import Divider from "@modules/common/components/divider"
 import {
   Button,
@@ -26,8 +30,17 @@ const Payment = ({
   cart: HttpTypes.StoreCart
   availablePaymentMethods: { id: string }[]
 }) => {
+  // Card payments through Stripe only, and only when the publishable key is
+  // configured. The simulated system provider is never offered.
+  const selectableProviders = stripePromise
+    ? listSelectableProviders(availablePaymentMethods)
+    : []
+  const paymentsUnavailable = selectableProviders.length === 0
+
   const activeSession = cart.payment_collection?.payment_sessions?.find(
-    (paymentSession) => paymentSession.status === "pending"
+    (paymentSession) =>
+      paymentSession.status === "pending" &&
+      isStripeLike(paymentSession.provider_id)
   )
 
   const [isLoading, setIsLoading] = useState(false)
@@ -42,17 +55,48 @@ const Payment = ({
   const pathname = usePathname()
 
   const isOpen = searchParams.get("step") === "payment"
+  // Stripe's return status after an off-site authorization that did not
+  // succeed (normalized and forwarded by /api/payment-return).
+  const returnStatus = searchParams.get("redirect_status")
+  const returnNotice =
+    returnStatus === "failed"
+      ? CHECKOUT_ERROR_MESSAGES.authentication_failed
+      : returnStatus === "processing"
+        ? CHECKOUT_ERROR_MESSAGES.payment_processing
+        : null
 
-  const setPaymentMethod = async (method: string) => {
-    setError(null)
-    setSelectedPaymentMethod(method)
-    if (isStripeLike(method)) {
-      await initiatePaymentSession(cart, {
-        provider_id: method,
-      })
+  // Never throws: every failure becomes fixed text in the step.
+  const startSession = async (providerId: string) => {
+    try {
+      const result = await startPaymentAction(providerId)
+      if (!result.ok) {
+        setError(result.error)
+        return false
+      }
+      return true
+    } catch (err) {
+      setError(mapCheckoutError(err).message)
+      return false
     }
   }
 
+  const setPaymentMethod = async (method: string) => {
+    if (!selectableProviders.some((provider) => provider.id === method)) {
+      return
+    }
+    setError(null)
+    setSelectedPaymentMethod(method)
+    setIsLoading(true)
+    try {
+      await startSession(method)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // Dead branch: Medusa v2 carts have no gift_cards. Note that a cart whose
+  // total is $0 or under Stripe's $0.50 minimum cannot be paid through Stripe
+  // at all; there is no handling for that here.
   const paidByGiftcard = !!(
     (cart as unknown as Record<string, unknown>)?.gift_cards && ((cart as unknown as Record<string, unknown>)?.gift_cards as unknown[])?.length > 0 && cart?.total === 0
   )
@@ -77,6 +121,9 @@ const Payment = ({
   }
 
   const handleSubmit = async () => {
+    if (paymentsUnavailable && !paidByGiftcard) {
+      return
+    }
     setIsLoading(true)
     try {
       const shouldInputPaymentDetails =
@@ -85,38 +132,36 @@ const Payment = ({
       const checkActiveSession =
         activeSession?.provider_id === selectedPaymentMethod
 
-      if (!checkActiveSession) {
-        await initiatePaymentSession(cart, {
-          provider_id: selectedPaymentMethod,
-        })
+      if (!checkActiveSession && selectedPaymentMethod) {
+        const started = await startSession(selectedPaymentMethod)
+        if (!started) {
+          return
+        }
       }
 
       if (!shouldInputPaymentDetails) {
-        return router.push(
-          pathname + "?" + createQueryString("step", "review"),
-          {
-            scroll: false,
-          }
-        )
+        router.push(pathname + "?" + createQueryString("step", "review"), {
+          scroll: false,
+        })
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
     } finally {
       setIsLoading(false)
     }
   }
 
+  // Clears stale errors when the step opens or closes, but keeps the return
+  // notice (failed or processing) while the step is open.
   useEffect(() => {
-    setError(null)
-  }, [isOpen])
+    setError(isOpen ? returnNotice : null)
+  }, [isOpen, returnNotice])
 
   return (
-    <div className="bg-white">
+    <div className="bg-paper border border-line rounded-soft p-6">
       <div className="flex flex-row items-center justify-between mb-6">
         <Heading
           level="h2"
           className={clx(
-            "flex flex-row text-3xl-regular gap-x-2 items-baseline",
+            "flex flex-row text-3xl-regular gap-x-2 items-baseline text-charcoal",
             {
               "opacity-50 pointer-events-none select-none":
                 !isOpen && !paymentReady,
@@ -130,7 +175,7 @@ const Payment = ({
           <Text>
             <button
               onClick={handleEdit}
-              className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
+              className="inline-flex items-center min-h-[44px] text-gold-deep hover:text-charcoal underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2"
               data-testid="edit-payment-button"
             >
               Edit
@@ -140,42 +185,41 @@ const Payment = ({
       </div>
       <div>
         <div className={isOpen ? "block" : "hidden"}>
-          {!paidByGiftcard && availablePaymentMethods?.length && (
-            <>
-              <RadioGroup
-                value={selectedPaymentMethod}
-                onChange={(value: string) => setPaymentMethod(value)}
-              >
-                {availablePaymentMethods.map((paymentMethod) => (
-                  <div key={paymentMethod.id}>
-                    {isStripeLike(paymentMethod.id) ? (
-                      <StripePaymentContainer
-                        paymentProviderId={paymentMethod.id}
-                        selectedPaymentOptionId={selectedPaymentMethod}
-                        paymentInfoMap={paymentInfoMap}
-                        setError={setError}
-                        setPaymentComplete={setPaymentComplete}
-                      />
-                    ) : (
-                      <PaymentContainer
-                        paymentInfoMap={paymentInfoMap}
-                        paymentProviderId={paymentMethod.id}
-                        selectedPaymentOptionId={selectedPaymentMethod}
-                      />
-                    )}
-                  </div>
-                ))}
-              </RadioGroup>
-            </>
+          {!paidByGiftcard && paymentsUnavailable && (
+            <Text
+              className="txt-medium text-warm-grey"
+              data-testid="payment-unavailable"
+            >
+              {CHECKOUT_ERROR_MESSAGES.payment_unavailable}
+            </Text>
+          )}
+
+          {!paidByGiftcard && !paymentsUnavailable && (
+            <RadioGroup
+              value={selectedPaymentMethod}
+              onChange={(value: string) => setPaymentMethod(value)}
+            >
+              {selectableProviders.map((paymentMethod) => (
+                <div key={paymentMethod.id}>
+                  <StripePaymentContainer
+                    paymentProviderId={paymentMethod.id}
+                    selectedPaymentOptionId={selectedPaymentMethod}
+                    paymentInfoMap={paymentInfoMap}
+                    setError={setError}
+                    setPaymentComplete={setPaymentComplete}
+                  />
+                </div>
+              ))}
+            </RadioGroup>
           )}
 
           {paidByGiftcard && (
             <div className="flex flex-col w-1/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
+              <Text className="txt-medium-plus text-charcoal mb-1">
                 Payment method
               </Text>
               <Text
-                className="txt-medium text-ui-fg-subtle"
+                className="txt-medium text-warm-grey"
                 data-testid="payment-method-summary"
               >
                 Gift card
@@ -188,32 +232,34 @@ const Payment = ({
             data-testid="payment-method-error-message"
           />
 
-          <Button
-            size="large"
-            className="mt-6"
-            onClick={handleSubmit}
-            isLoading={isLoading}
-            disabled={
-              (isStripeLike(selectedPaymentMethod) && !paymentComplete) ||
-              (!selectedPaymentMethod && !paidByGiftcard)
-            }
-            data-testid="submit-payment-button"
-          >
-            {!activeSession && isStripeLike(selectedPaymentMethod)
-              ? "Enter payment details"
-              : "Continue to review"}
-          </Button>
+          {(paidByGiftcard || !paymentsUnavailable) && (
+            <Button
+              size="large"
+              className="mt-6"
+              onClick={handleSubmit}
+              isLoading={isLoading}
+              disabled={
+                (isStripeLike(selectedPaymentMethod) && !paymentComplete) ||
+                (!selectedPaymentMethod && !paidByGiftcard)
+              }
+              data-testid="submit-payment-button"
+            >
+              {!activeSession && isStripeLike(selectedPaymentMethod)
+                ? "Enter payment details"
+                : "Continue to review"}
+            </Button>
+          )}
         </div>
 
         <div className={isOpen ? "hidden" : "block"}>
           {cart && paymentReady && activeSession ? (
             <div className="flex items-start gap-x-1 w-full">
               <div className="flex flex-col w-1/3">
-                <Text className="txt-medium-plus text-ui-fg-base mb-1">
+                <Text className="txt-medium-plus text-charcoal mb-1">
                   Payment method
                 </Text>
                 <Text
-                  className="txt-medium text-ui-fg-subtle"
+                  className="txt-medium text-warm-grey"
                   data-testid="payment-method-summary"
                 >
                   {paymentInfoMap[activeSession?.provider_id]?.title ||
@@ -221,14 +267,14 @@ const Payment = ({
                 </Text>
               </div>
               <div className="flex flex-col w-1/3">
-                <Text className="txt-medium-plus text-ui-fg-base mb-1">
+                <Text className="txt-medium-plus text-charcoal mb-1">
                   Payment details
                 </Text>
                 <div
-                  className="flex gap-2 txt-medium text-ui-fg-subtle items-center"
+                  className="flex gap-2 txt-medium text-warm-grey items-center"
                   data-testid="payment-details-summary"
                 >
-                  <Container className="flex items-center h-7 w-fit p-2 bg-ui-button-neutral-hover">
+                  <Container className="flex items-center h-7 w-fit p-2 bg-ivory">
                     {paymentInfoMap[selectedPaymentMethod]?.icon || (
                       <CreditCard />
                     )}
@@ -239,11 +285,11 @@ const Payment = ({
             </div>
           ) : paidByGiftcard ? (
             <div className="flex flex-col w-1/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
+              <Text className="txt-medium-plus text-charcoal mb-1">
                 Payment method
               </Text>
               <Text
-                className="txt-medium text-ui-fg-subtle"
+                className="txt-medium text-warm-grey"
                 data-testid="payment-method-summary"
               >
                 Gift card

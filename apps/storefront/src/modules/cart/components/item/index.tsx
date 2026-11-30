@@ -1,7 +1,9 @@
 "use client"
 
 import { Table, Text, clx } from "@modules/common/components/ui"
-import { updateLineItem } from "@lib/data/cart"
+import { updateLineAction } from "@lib/data/checkout-actions"
+import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
+import { lineQuantityOptions, maxLineQuantity } from "@lib/util/variant-stock"
 import { HttpTypes } from "@medusajs/types"
 import CartItemSelect from "@modules/cart/components/cart-item-select"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -25,33 +27,46 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
   const [error, setError] = useState<string | null>(null)
 
   const changeQuantity = async (quantity: number) => {
+    if (!Number.isInteger(quantity) || quantity < 1 || updating) {
+      return
+    }
     setError(null)
     setUpdating(true)
 
-    await updateLineItem({
-      lineId: item.id,
-      quantity,
-    })
-      .catch((err) => {
-        setError(err.message)
-      })
-      .finally(() => {
-        setUpdating(false)
-      })
+    try {
+      const result = await updateLineAction({ lineId: item.id, quantity })
+      // On failure the line keeps the cart's quantity (the select is
+      // controlled by it) and only the fixed text is shown.
+      if (!result.ok) {
+        setError(result.error)
+      }
+    } catch {
+      setError(CHECKOUT_ERROR_MESSAGES.unknown)
+    } finally {
+      setUpdating(false)
+    }
   }
 
-  // TODO: Update this to grab the actual max inventory
-  const maxQtyFromInventory = 10
-  const maxQuantity = item.variant?.manage_inventory ? 10 : maxQtyFromInventory
+  // Tracked stock without backorder caps the select; the server still rejects
+  // anything it can't fulfil (the store cart API has no stock figure).
+  const quantityOptions = lineQuantityOptions(
+    maxLineQuantity(item.variant),
+    item.quantity
+  )
 
   return (
     <Table.Row className="w-full" data-testid="product-row">
-      <Table.Cell className="!pl-0 p-4 w-24">
+      <Table.Cell
+        className={clx("!pl-0 p-4", {
+          "w-24": type === "preview",
+          "pr-2 small:pr-4 small:w-24": type === "full",
+        })}
+      >
         <LocalizedClientLink
           href={`/products/${item.product_handle}`}
           className={clx("flex", {
             "w-16": type === "preview",
-            "small:w-24 w-12": type === "full",
+            "small:w-24 w-10": type === "full",
           })}
         >
           <Thumbnail
@@ -63,9 +78,14 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         </LocalizedClientLink>
       </Table.Cell>
 
-      <Table.Cell className="text-left">
+      <Table.Cell
+        className={clx("text-left min-w-0 break-words", {
+          "px-2 small:px-4": type === "full",
+        })}
+        data-testid="product-title-cell"
+      >
         <Text
-          className="txt-medium-plus text-ui-fg-base"
+          className="txt-medium-plus text-charcoal break-words"
           data-testid="product-title"
         >
           {item.product_title}
@@ -74,39 +94,45 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
       </Table.Cell>
 
       {type === "full" && (
-        <Table.Cell>
-          <div className="flex gap-2 items-center w-28">
+        <Table.Cell className="px-1 small:px-4">
+          {/* Below `small`: the 44px delete target (icon left-aligned, so it
+              keeps a visual gap) and a 48px select (badge and inner select
+              both 48px) fill the 100px column. */}
+          <div className="flex gap-0 small:gap-2 items-center small:w-28">
             <DeleteButton id={item.id} data-testid="product-delete-button" />
             <CartItemSelect
               value={item.quantity}
-              onChange={(value) => changeQuantity(parseInt(value.target.value))}
-              className="w-14 h-10 p-4"
+              onChange={(event) =>
+                changeQuantity(parseInt(event.target.value, 10))
+              }
+              disabled={updating}
+              aria-label={`Quantity for ${item.product_title ?? item.title}`}
+              className="w-12 small:w-14 h-11 p-0 small:p-4"
               data-testid="product-select-button"
             >
-              {/* TODO: Update this with the v2 way of managing inventory */}
-              {Array.from(
-                {
-                  length: Math.min(maxQuantity, 10),
-                },
-                (_, i) => (
-                  <option value={i + 1} key={i}>
-                    {i + 1}
-                  </option>
-                )
-              )}
-
-              <option value={1} key={1}>
-                1
-              </option>
+              {quantityOptions.map((value) => (
+                <option value={value} key={value}>
+                  {value}
+                </option>
+              ))}
             </CartItemSelect>
-            {updating && <Spinner />}
+            {/* The disabled select shows the update below `small`; the
+                spinner would not fit the column there. */}
+            {updating && (
+              <span className="hidden small:inline-flex">
+                <Spinner />
+              </span>
+            )}
           </div>
           <ErrorMessage error={error} data-testid="product-error-message" />
         </Table.Cell>
       )}
 
       {type === "full" && (
-        <Table.Cell className="hidden small:table-cell">
+        <Table.Cell
+          className="hidden small:table-cell"
+          data-testid="product-unit-price-cell"
+        >
           <LineItemUnitPrice
             item={item}
             style="tight"
@@ -115,7 +141,11 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         </Table.Cell>
       )}
 
-      <Table.Cell className="!pr-0">
+      <Table.Cell
+        className={clx("!pr-0", {
+          "pl-2 small:pl-4 text-right": type === "full",
+        })}
+      >
         <span
           className={clx("!pr-0", {
             "flex flex-col items-end h-full justify-center": type === "preview",
@@ -123,7 +153,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         >
           {type === "preview" && (
             <span className="flex gap-x-1 ">
-              <Text className="text-ui-fg-muted">{item.quantity}x </Text>
+              <Text className="text-warm-grey">{item.quantity}x </Text>
               <LineItemUnitPrice
                 item={item}
                 style="tight"
