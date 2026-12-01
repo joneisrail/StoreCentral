@@ -17,7 +17,9 @@ vi.mock("@modules/products/components/product-preview", () => ({
 
 import WishlistGrid from "./index"
 
-beforeEach(() => listProducts.mockReset())
+beforeEach(() => {
+  listProducts.mockReset()
+})
 afterEach(() => cleanup())
 
 describe("WishlistGrid", () => {
@@ -45,6 +47,27 @@ describe("WishlistGrid", () => {
     )
     const cards = Array.from(document.querySelectorAll('[data-testid="card"]'))
     expect(cards.map((c) => c.textContent)).toEqual(["Alpha", "Bravo"])
+  })
+
+  it("shows every saved product, newest first, when more than one chunk exists", async () => {
+    const ids = Array.from({ length: 150 }, (_, i) => `p${i}`)
+    // Like the Store API: never more than 100 products per request.
+    listProducts.mockImplementation(async (arg: unknown) => {
+      const { queryParams } = arg as { queryParams: { id: string[]; limit: number } }
+      return {
+        response: {
+          products: queryParams.id
+            .slice(0, Math.min(queryParams.limit, 100))
+            .map((id) => ({ id, title: id })),
+        },
+      }
+    })
+    render(await WishlistGrid({ productIds: ids, countryCode: "us" }))
+    const cards = Array.from(document.querySelectorAll('[data-testid="card"]'))
+    expect(cards.map((c) => c.textContent)).toEqual(ids)
+    for (const call of listProducts.mock.calls) {
+      expect(call[0].queryParams.id.length).toBeLessThanOrEqual(100)
+    }
   })
 
   it("shows the empty state when no saved product exists any more", async () => {
