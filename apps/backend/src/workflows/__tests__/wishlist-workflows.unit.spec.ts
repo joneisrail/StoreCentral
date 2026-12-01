@@ -15,10 +15,19 @@ describe("filterExistingProductIds", () => {
     expect(await filterExistingProductIds(products, ["prod_1", "prod_x"])).toEqual(["prod_1"])
   })
 
+  it("drops unpublished ids (the query is limited to published products)", async () => {
+    const listProducts = jest.fn(async (f: { id: string[]; status?: string }) =>
+      f.status === "published" ? f.id.filter((i) => i !== "prod_draft").map((id) => ({ id })) : f.id.map((id) => ({ id }))
+    )
+    expect(
+      await filterExistingProductIds({ listProducts } as any, ["prod_1", "prod_draft"])
+    ).toEqual(["prod_1"])
+  })
+
   it("dedupes ids", async () => {
     const products = fakeProducts(["prod_1"])
     expect(await filterExistingProductIds(products, ["prod_1", "prod_1"])).toEqual(["prod_1"])
-    expect(products.listProducts.mock.calls[0][0]).toEqual({ id: ["prod_1"] })
+    expect(products.listProducts.mock.calls[0][0]).toEqual({ id: ["prod_1"], status: "published" })
   })
 
   it("caps the input at 100 ids", async () => {

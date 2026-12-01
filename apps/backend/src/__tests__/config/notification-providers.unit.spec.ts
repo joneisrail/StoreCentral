@@ -1,4 +1,4 @@
-import { buildNotificationModule } from "../../config/notification-providers"
+import { buildNotificationModule, isPasswordRecoveryAvailable } from "../../config/notification-providers"
 
 const KEY = "re_unit_key"
 const FROM = "Shop <shop@example.com>"
@@ -26,8 +26,29 @@ describe("buildNotificationModule", () => {
             id: "resend",
             options: { channels: ["email"], apiKey: KEY, from: FROM },
           },
+          {
+            resolve: "@medusajs/medusa/notification-local",
+            id: "local",
+            options: { name: "Local Notification Provider", channels: ["feed"] },
+          },
         ],
       },
     })
+  })
+})
+
+describe("isPasswordRecoveryAvailable", () => {
+  const keys = { RESEND_API_KEY: KEY, RESEND_FROM_EMAIL: FROM }
+  it("is false with keys but no STOREFRONT_URL", () => {
+    expect(isPasswordRecoveryAvailable(keys)).toBe(false)
+  })
+  it("is false with a blank STOREFRONT_URL", () => {
+    expect(isPasswordRecoveryAvailable({ ...keys, STOREFRONT_URL: "  " })).toBe(false)
+  })
+  it("is false without keys", () => {
+    expect(isPasswordRecoveryAvailable({ STOREFRONT_URL: "https://s.example.com" })).toBe(false)
+  })
+  it("is true with keys and STOREFRONT_URL", () => {
+    expect(isPasswordRecoveryAvailable({ ...keys, STOREFRONT_URL: "https://s.example.com" })).toBe(true)
   })
 })

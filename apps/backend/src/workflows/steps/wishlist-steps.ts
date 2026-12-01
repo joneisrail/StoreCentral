@@ -31,7 +31,7 @@ export async function filterExistingProductIds(
     return []
   }
   const found = await productModule.listProducts(
-    { id: capped },
+    { id: capped, status: "published" },
     { select: ["id"], take: capped.length }
   )
   const exists = new Set(found.map((p) => p.id))

@@ -30,7 +30,22 @@ export function buildNotificationModule(
           id: "resend",
           options: { channels: ["email"], apiKey, from },
         },
+        // Declaring `providers` replaces Medusa's default module list, so the
+        // built-in local provider (admin "feed" channel) is re-registered here.
+        {
+          resolve: "@medusajs/medusa/notification-local",
+          id: "local",
+          options: { name: "Local Notification Provider", channels: ["feed"] },
+        },
       ],
     },
   }
+}
+
+/**
+ * Password reset emails need the notification module AND a storefront base URL
+ * for the link. One definition shared by the status route and the subscriber.
+ */
+export function isPasswordRecoveryAvailable(env: NotificationEnv): boolean {
+  return buildNotificationModule(env) !== null && clean(env.STOREFRONT_URL) !== undefined
 }

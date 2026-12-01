@@ -1,4 +1,4 @@
-import handler, { config } from "../password-reset"
+import handler, { config, resetPasswordResetThrottle } from "../password-reset"
 
 const TOKEN = "tok.en+/=secret"
 const EMAIL = "jane+x@example.com"
@@ -24,6 +24,7 @@ beforeEach(() => {
   create.mockReset().mockResolvedValue({})
   info.mockReset()
   warn.mockReset()
+  resetPasswordResetThrottle()
   process.env.STOREFRONT_URL = "https://shop.example.com"
 })
 afterAll(() => {
@@ -78,5 +79,29 @@ describe("password-reset subscriber", () => {
     await handler({ ...ev(), container: container() })
     expect(create).not.toHaveBeenCalled()
     expect(warn).toHaveBeenCalledTimes(1)
+  })
+
+  describe("throttle", () => {
+    afterEach(() => jest.restoreAllMocks())
+
+    it("skips a second event for the same address within five minutes, then sends again", async () => {
+      let now = 1_000_000
+      jest.spyOn(Date, "now").mockImplementation(() => now)
+      await handler({ ...ev(), container: container() })
+      now += 4 * 60 * 1000
+      await handler({ ...ev({ entity_id: EMAIL.toUpperCase() }), container: container() })
+      expect(create).toHaveBeenCalledTimes(1)
+      expect(JSON.stringify([info.mock.calls, warn.mock.calls])).not.toContain("example.com")
+      now += 2 * 60 * 1000
+      await handler({ ...ev(), container: container() })
+      expect(create).toHaveBeenCalledTimes(2)
+    })
+
+    it("does not throttle a different address", async () => {
+      jest.spyOn(Date, "now").mockReturnValue(5_000_000)
+      await handler({ ...ev(), container: container() })
+      await handler({ ...ev({ entity_id: "other@example.com" }), container: container() })
+      expect(create).toHaveBeenCalledTimes(2)
+    })
   })
 })

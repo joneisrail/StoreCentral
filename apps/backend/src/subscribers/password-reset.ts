@@ -11,6 +11,33 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;")
 }
 
+const THROTTLE_MS = 5 * 60 * 1000
+const THROTTLE_MAX_ENTRIES = 1000
+const lastSent = new Map<string, number>()
+
+// True (and records the send) unless this address already got a reset email in
+// the last five minutes. Map keeps insertion order, so the oldest is evicted.
+function allowSend(address: string): boolean {
+  const key = address.trim().toLowerCase()
+  const now = Date.now()
+  const prev = lastSent.get(key)
+  if (prev !== undefined && now - prev < THROTTLE_MS) {
+    return false
+  }
+  lastSent.delete(key)
+  lastSent.set(key, now)
+  while (lastSent.size > THROTTLE_MAX_ENTRIES) {
+    const oldest = lastSent.keys().next().value
+    if (oldest === undefined) break
+    lastSent.delete(oldest)
+  }
+  return true
+}
+
+export function resetPasswordResetThrottle(): void {
+  lastSent.clear()
+}
+
 // Emails customers a reset link. Best-effort: never throws, and the logs hold
 // fixed lines only (no token, no address).
 export default async function passwordResetHandler({
@@ -40,6 +67,11 @@ export default async function passwordResetHandler({
     try {
       notification = container.resolve(Modules.NOTIFICATION)
     } catch {
+      return
+    }
+
+    if (!allowSend(entity_id)) {
+      logger?.info("Password reset email skipped: recently sent")
       return
     }
 
