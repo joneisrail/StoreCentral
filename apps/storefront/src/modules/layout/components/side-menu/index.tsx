@@ -13,6 +13,7 @@ import { Locale } from "@lib/data/locales"
 const SideMenuItems = {
   Home: "/",
   Store: "/store",
+  Fragrance: "/fragrance",
   Account: "/account",
   Cart: "/cart",
 }

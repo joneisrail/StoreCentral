@@ -1,0 +1,14 @@
+[
+  { "slug": "fresh", "label": "Fresh" },
+  { "slug": "woody", "label": "Woody" },
+  { "slug": "oriental", "label": "Oriental" },
+  { "slug": "floral", "label": "Floral" },
+  { "slug": "citrus", "label": "Citrus" },
+  { "slug": "sweet", "label": "Sweet" },
+  { "slug": "gourmand", "label": "Gourmand" },
+  { "slug": "aquatic", "label": "Aquatic" },
+  { "slug": "aromatic", "label": "Aromatic" },
+  { "slug": "spicy", "label": "Spicy" },
+  { "slug": "oud", "label": "Oud" },
+  { "slug": "vanilla", "label": "Vanilla" }
+]

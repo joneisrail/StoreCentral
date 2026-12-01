@@ -52,4 +52,18 @@ describe("side menu", () => {
     expect(document.body.textContent).toContain("Maison Test")
     expect(document.body.textContent).not.toContain("Store. All rights")
   })
+
+  it("links Fragrance to /fragrance", async () => {
+    render(<SideMenu locales={null} currentLocale={null} storeName="Maison Test" />)
+    const button = document.querySelector(
+      '[data-testid="nav-menu-button"]'
+    ) as HTMLButtonElement
+    await act(async () => {
+      button.click()
+      await new Promise((r) => setTimeout(r, 150))
+    })
+    const link = document.querySelector('[data-testid="fragrance-link"]')
+    expect(link?.textContent).toBe("Fragrance")
+    expect(link?.getAttribute("href")).toMatch(/\/fragrance$/)
+  })
 })
