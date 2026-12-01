@@ -191,7 +191,9 @@ const ResultsBody = ({
   currencyCode: string
 }) => {
   const { items } = useHits<CatalogHit>()
-  const { status, results } = useInstantSearch()
+  // catchError: the failure is rendered from the hook state below, so the
+  // error event needs a listener or InstantSearch rethrows it unhandled.
+  const { status, results } = useInstantSearch({ catchError: true })
   const { isSearching, hasNoResultsYet } = useSearchSettled()
 
   if (!state.families.length) {
