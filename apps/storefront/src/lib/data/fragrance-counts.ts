@@ -1,3 +1,5 @@
+import { cache } from "react"
+
 import { sdk } from "@lib/config"
 import { FRAGRANCE_FAMILIES } from "@lib/fragrance-families"
 
@@ -25,9 +27,10 @@ const BY_LOWER = new Map(
  * `fragrance_family` facet. Counts are keyed by canonical label; index values
  * that differ in case are summed into the family and values outside the
  * vocabulary are ignored. A family with no products is simply absent. Never
- * throws. Server-side only.
+ * throws. Server-side only. The facet limit matches the index's
+ * maxValuesPerFacet (200) so no late family can be cut off.
  */
-export async function getFamilyCounts(): Promise<FamilyCounts> {
+export async function fetchFamilyCounts(): Promise<FamilyCounts> {
   try {
     const res = await sdk.client.fetch<FacetResponse>("/store/search", {
       method: "POST",
@@ -37,7 +40,7 @@ export async function getFamilyCounts(): Promise<FamilyCounts> {
             entity: "product",
             pagination: { take: 0 },
             search_options: {
-              facets: [{ field: "fragrance_family", limit: 50 }],
+              facets: [{ field: "fragrance_family", limit: 200 }],
               count: "none",
             },
           },
@@ -64,3 +67,9 @@ export async function getFamilyCounts(): Promise<FamilyCounts> {
     return { ok: false }
   }
 }
+
+/**
+ * Per-request memo: generateMetadata and the page both ask, and the noindex
+ * decision must never disagree with what the page lists.
+ */
+export const getFamilyCounts = cache(fetchFamilyCounts)

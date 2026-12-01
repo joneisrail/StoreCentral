@@ -25,7 +25,7 @@ describe("getFamilyCounts", () => {
     const q = init.body.queries[0]
     expect(q.entity).toBe("product")
     expect(q.pagination).toEqual({ take: 0 })
-    expect(q.search_options.facets[0].field).toBe("fragrance_family")
+    expect(q.search_options.facets[0]).toEqual({ field: "fragrance_family", limit: 200 })
   })
 
   it("keys counts by label, folds case variants and ignores unknown values", async () => {
