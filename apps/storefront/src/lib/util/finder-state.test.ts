@@ -150,6 +150,12 @@ describe("finderToFacetFilters", () => {
     expect(finderToFacetFilters(EMPTY_FINDER_STATE)).toEqual([])
   })
 
+  it("parse drops notes containing a colon", () => {
+    expect(
+      parseFinderState({ notes: "fragrance_family:x,Rose" }).notes
+    ).toEqual(["Rose"])
+  })
+
   it("parse drops notes that would read as an exclusion", () => {
     expect(parseFinderState({ notes: "-Rose,Amber" }).notes).toEqual(["Amber"])
   })

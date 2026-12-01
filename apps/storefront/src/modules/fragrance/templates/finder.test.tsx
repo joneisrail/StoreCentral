@@ -163,22 +163,34 @@ describe("FragranceFinder requests", () => {
   it("combines gender, stock and notes with the family clause", async () => {
     h.notes = [{ value: "Rose", count: 2 }]
     await mount("?family=woody,oud&match=all&gender=Men,Women&stock=1&notes=Rose")
-    const last = filters().at(-1)
-    const text = JSON.stringify(last)
-
-    expect(text).toContain('"gender":{"$in":["Men","Women"]}')
-    expect(text).toContain('"in_stock":{"$eq":true}')
-    expect(text).toContain('"notes":{"$eq":"Rose"}')
-    expect(text).toContain('"fragrance_family":{"$eq":"Woody"}')
-    expect(text).toContain('"fragrance_family":{"$eq":"Oud"}')
-    expect(text).not.toContain("$or")
+    const expected = {
+      $and: [
+        { fragrance_family: { $eq: "Woody" } },
+        { fragrance_family: { $eq: "Oud" } },
+        { gender: { $in: ["Men", "Women"] } },
+        { in_stock: { $eq: true } },
+        { notes: { $eq: "Rose" } },
+      ],
+    }
+    expect(filters().length).toBeGreaterThan(0)
+    for (const f of filters()) {
+      expect(f).toEqual(expected)
+    }
   })
 
   it("changing a toggle after mount re-queries with the new filter", async () => {
     await mount("?family=woody")
     h.bodies.length = 0
     await click("finder-in-stock")
-    expect(JSON.stringify(filters().at(-1))).toContain('"in_stock":{"$eq":true}')
+    expect(filters().length).toBeGreaterThan(0)
+    for (const f of filters()) {
+      expect(f).toEqual({
+        $and: [
+          { fragrance_family: { $eq: "Woody" } },
+          { in_stock: { $eq: true } },
+        ],
+      })
+    }
     expect(window.location.search).toBe("?family=woody&stock=1")
   })
 
@@ -187,16 +199,23 @@ describe("FragranceFinder requests", () => {
     await mount("?family=woody")
     await userEvent.click(document.querySelector("[aria-label='Page 2']") as HTMLElement)
     await wait()
-    expect(
-      (queries().at(-1)?.pagination as { skip: number }).skip
-    ).toBe(12)
+    expect((queries().at(-1)?.pagination as { skip: number }).skip).toBe(12)
+    for (const f of filters()) {
+      expect(f).toEqual({ fragrance_family: { $eq: "Woody" } })
+    }
 
     h.bodies.length = 0
     await click("finder-in-stock")
     expect(h.bodies).toHaveLength(1)
-    expect(
-      (queries().at(-1)?.pagination as { skip: number }).skip
-    ).toBe(0)
+    expect((queries().at(-1)?.pagination as { skip: number }).skip).toBe(0)
+    for (const f of filters()) {
+      expect(f).toEqual({
+        $and: [
+          { fragrance_family: { $eq: "Woody" } },
+          { in_stock: { $eq: true } },
+        ],
+      })
+    }
   })
 
   it("deselecting the last family stops querying and restores the prompt", async () => {
@@ -235,6 +254,22 @@ describe("FragranceFinder states", () => {
     expect($("finder-error")?.textContent).not.toContain("boom")
   })
 
+  it("renders no notes group when the URL has notes but the facet is empty", async () => {
+    h.count = 0
+    await mount("?family=woody&notes=Rose")
+    expect($("finder-notes")).toBeNull()
+    expect($("finder-empty")?.textContent).toBe(FINDER_EMPTY_TEXT)
+    expect(filters().length).toBeGreaterThan(0)
+    for (const f of filters()) {
+      expect(f).toEqual({
+        $and: [
+          { fragrance_family: { $eq: "Woody" } },
+          { notes: { $eq: "Rose" } },
+        ],
+      })
+    }
+  })
+
   it("offers the notes group only when the facet has values", async () => {
     await mount("?family=woody")
     expect($("finder-notes")).toBeNull()
@@ -256,7 +291,15 @@ describe("FragranceFinder states", () => {
     await userEvent.click(rose)
     await wait()
     expect(rose.getAttribute("aria-pressed")).toBe("true")
-    expect(JSON.stringify(filters().at(-1))).toContain('"notes":{"$eq":"Rose"}')
+    expect(filters().length).toBeGreaterThan(0)
+    for (const f of filters()) {
+      expect(f).toEqual({
+        $and: [
+          { fragrance_family: { $eq: "Woody" } },
+          { notes: { $eq: "Rose" } },
+        ],
+      })
+    }
     expect(window.location.search).toBe("?family=woody&notes=Rose")
   })
 })
@@ -271,20 +314,48 @@ describe("FragranceFinder URL state", () => {
     expect(JSON.stringify(filters().at(-1))).toContain('"Unisex"')
   })
 
-  it("follows back and forward", async () => {
+  it("replaces rather than pushes on toggles, so Back leaves the finder", async () => {
     await mount()
+    const before = window.history.length
     await click("finder-family-woody")
     await click("finder-family-oud")
-    expect(window.location.search).toBe("?family=woody,oud")
+    await click("finder-in-stock")
+    expect(window.history.length).toBe(before)
+    expect(window.location.search).toBe("?family=woody,oud&stock=1")
+  })
 
-    h.bodies.length = 0
+  it("follows back and forward across real navigations", async () => {
+    await mount("?family=woody")
+    // A real navigation to another selection (e.g. a shared link), then
+    // Back and Forward between the two entries.
+    window.history.pushState(null, "", "/us/fragrance/finder?family=oud")
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent("popstate"))
+      await new Promise((r) => setTimeout(r, 80))
+    })
+    expect($("finder-family-oud")?.getAttribute("aria-pressed")).toBe("true")
+    expect(filters().at(-1)).toEqual({ fragrance_family: { $eq: "Oud" } })
+
     await act(async () => {
       window.history.back()
       await new Promise((r) => setTimeout(r, 80))
     })
     expect($("finder-family-oud")?.getAttribute("aria-pressed")).toBe("false")
     expect($("finder-family-woody")?.getAttribute("aria-pressed")).toBe("true")
-    expect(JSON.stringify(filters().at(-1))).toContain('"fragrance_family":{"$eq":"Woody"}')
+    expect(filters().at(-1)).toEqual({ fragrance_family: { $eq: "Woody" } })
+
+    await act(async () => {
+      window.history.forward()
+      await new Promise((r) => setTimeout(r, 80))
+    })
+    expect($("finder-family-oud")?.getAttribute("aria-pressed")).toBe("true")
+    expect(filters().at(-1)).toEqual({ fragrance_family: { $eq: "Oud" } })
+  })
+
+  it("lets a hostile note without a family issue no request", async () => {
+    await mount("?notes=fragrance_family:x")
+    expect(h.bodies).toHaveLength(0)
+    expect($("finder-prompt")).not.toBeNull()
   })
 
   it("never requests anything outside the vocabulary", async () => {

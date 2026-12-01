@@ -53,7 +53,7 @@ const parseNotes = (value: unknown): string[] => {
     const key = note.toLowerCase()
 
     // A leading minus would read as an exclusion in the adapter's filter syntax.
-    if (!note || /[<>]/.test(note) || note.startsWith("-") || seen.has(key)) {
+    if (!note || /[<>:]/.test(note) || note.startsWith("-") || seen.has(key)) {
       continue
     }
     seen.add(key)

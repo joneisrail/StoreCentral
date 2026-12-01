@@ -4,6 +4,7 @@ import {
 } from "@medusajs/instantsearch-adapter"
 
 import { sdk } from "@lib/config"
+import { FRAGRANCE_FAMILIES } from "@lib/fragrance-families"
 
 export const PRODUCT_INDEX_NAME = "product"
 
@@ -75,51 +76,131 @@ export const searchClient = buildSearchClient()
 export const createLockedSearchClient = (lock: LockedFilter) =>
   buildSearchClient(lock)
 
-type SearchRequest = { params?: { facetFilters?: unknown } | string }
+type SearchRequest = { params?: Record<string, unknown> | string }
 
-const requestHasFamily = (request: SearchRequest, attribute: string) => {
+const readParams = (request: SearchRequest): Record<string, unknown> => {
   const params = request.params
 
-  // The adapter reads params as an object or a query string; both are checked.
-  const text =
-    typeof params === "string"
-      ? params
-      : JSON.stringify(params?.facetFilters ?? null)
+  if (typeof params !== "string") {
+    return params ?? {}
+  }
 
-  return text.includes(`${attribute}:`)
+  const out: Record<string, unknown> = {}
+
+  new URLSearchParams(params).forEach((value, key) => {
+    try {
+      out[key] = JSON.parse(value)
+    } catch {
+      out[key] = value
+    }
+  })
+
+  return out
 }
 
-const emptyResult = (hitsPerPage: number) => ({
-  hits: [],
-  nbHits: 0,
-  page: 0,
-  nbPages: 0,
-  hitsPerPage,
+/** `attribute:value` split at the FIRST colon, as the adapter does. */
+const isVocabularyFacet = (item: unknown, attribute: string) => {
+  if (typeof item !== "string") {
+    return false
+  }
+  const separator = item.indexOf(":")
+
+  return (
+    separator > 0 &&
+    item.slice(0, separator) === attribute &&
+    FRAGRANCE_FAMILIES.some((f) => f.label === item.slice(separator + 1))
+  )
+}
+
+/**
+ * Structural, not textual: the top-level facetFilters must hold an entry (a
+ * string or an OR group) whose items are ALL `attribute:<vocabulary label>`.
+ * A value that merely contains the text does not count.
+ */
+export const hasFamilyFilter = (request: SearchRequest, attribute: string) => {
+  const facetFilters = readParams(request).facetFilters
+
+  if (!Array.isArray(facetFilters)) {
+    return false
+  }
+
+  return facetFilters.some((entry) => {
+    const items = Array.isArray(entry) ? entry : [entry]
+
+    return (
+      items.length > 0 &&
+      items.every((item) => isVocabularyFacet(item, attribute))
+    )
+  })
+}
+
+const emptyResult = (request: SearchRequest) => {
+  const params = readParams(request)
+  const hitsPerPage =
+    typeof params.hitsPerPage === "number" ? params.hitsPerPage : 20
+  const page = typeof params.page === "number" ? params.page : 0
+
+  return {
+    hits: [],
+    nbHits: 0,
+    page,
+    nbPages: 0,
+    hitsPerPage,
+    processingTimeMS: 0,
+    query: "",
+    params: "",
+    facets: {},
+  }
+}
+
+const emptyFacetResult = () => ({
+  facetHits: [],
+  exhaustiveFacetsCount: true,
   processingTimeMS: 0,
-  query: "",
-  params: "",
-  facets: {},
 })
 
 /**
- * The finder's client. A search with no refinement on `attribute` is answered
- * with an empty result and never reaches the network, so the finder cannot
- * list the whole catalogue by accident (it fails closed).
+ * The finder's client. Every request must carry a family filter (see
+ * `hasFamilyFilter`); one that does not is answered with an empty result and
+ * never reaches the network, so the finder cannot list the catalogue, or a
+ * partly filtered slice of it, by accident (it fails closed). Facet-value
+ * searches are guarded the same way.
  */
 export const createRequiredFilterSearchClient = (
   attribute: string,
-  inner: Pick<ReturnType<typeof buildSearchClient>, "search"> &
-    Record<string, unknown> = searchClient as never
-) => ({
-  ...inner,
-  async search(requests: SearchRequest[], ...rest: unknown[]) {
-    if (!requests.some((request) => requestHasFamily(request, attribute))) {
-      return { results: requests.map(() => emptyResult(12)) }
-    }
+  inner: Record<string, unknown> = searchClient as never
+) => {
+  const call = (name: string, requests: SearchRequest[], rest: unknown[]) =>
+    (inner[name] as (...args: unknown[]) => Promise<unknown>)(requests, ...rest)
 
-    return (inner.search as (...args: unknown[]) => Promise<unknown>)(
-      requests,
-      ...rest
-    )
-  },
-})
+  return {
+    ...inner,
+    async search(requests: SearchRequest[], ...rest: unknown[]) {
+      const allowed = requests.map((r) => hasFamilyFilter(r, attribute))
+      const sent = requests.filter((_, i) => allowed[i])
+      const response = sent.length
+        ? ((await call("search", sent, rest)) as { results: unknown[] })
+        : { results: [] }
+      let next = 0
+
+      return {
+        ...response,
+        results: requests.map((request, i) =>
+          allowed[i] ? response.results[next++] : emptyResult(request)
+        ),
+      }
+    },
+    async searchForFacetValues(requests: SearchRequest[], ...rest: unknown[]) {
+      const allowed = requests.map((r) => hasFamilyFilter(r, attribute))
+      const sent = requests.filter((_, i) => allowed[i])
+      const response = sent.length
+        ? ((await call("searchForFacetValues", sent, rest)) as unknown[])
+        : []
+      let next = 0
+
+      return requests.map((_, i) =>
+        allowed[i] ? response[next++] : emptyFacetResult()
+      )
+    },
+  }
+}

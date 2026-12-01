@@ -84,9 +84,12 @@ const NotesGroup = ({
     limit: NOTE_LIMIT,
     sortBy: ["count:desc", "name:asc"],
   })
-  const labels = Array.from(
-    new Set([...state.notes, ...items.map((item) => item.label)])
-  )
+  // Only offered when the facet has values. Notes in the URL still filter
+  // while it is empty (the query stays faithful to the URL), showing the
+  // zero-match message instead of an empty facet UI.
+  const labels = items.length
+    ? Array.from(new Set([...state.notes, ...items.map((i) => i.label)]))
+    : []
 
   // The widget stays mounted from the start: adding it later would trigger a
   // second search when the first family is chosen.
@@ -242,7 +245,9 @@ const FragranceFinder = ({ currencyCode }: { currencyCode: string }) => {
     const url = `${window.location.pathname}${serializeFinderState(next)}`
 
     if (url !== `${window.location.pathname}${window.location.search}`) {
-      window.history.pushState(null, "", url)
+      // replaceState: Back leaves the finder instead of walking through every
+      // toggle, and the URL still restores the selection on reload.
+      window.history.replaceState(null, "", url)
     }
   }, [])
 
@@ -258,6 +263,9 @@ const FragranceFinder = ({ currencyCode }: { currencyCode: string }) => {
             searchClient={client as unknown as SearchClient}
             future={{ preserveSharedStateOnUnmount: true }}
           >
+            {/* Constraint: Configure facetFilters merge by array index with any
+                refinement widget that calls refine(), so the finder must never
+                add one (the notes list below only reads items). */}
             {/* facetFilters is the filter input the Medusa adapter translates. */}
             <PageReset signature={facetKey} />
             <Configure
