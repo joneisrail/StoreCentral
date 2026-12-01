@@ -45,6 +45,7 @@ export const createPush =
  * set a refinement on it.
  */
 const dropLocked = (state: IndexUiState, attribute?: string) => {
+  // Mutates only the fresh copies the mappings build, never InstantSearch's own state.
   if (!attribute) {
     return
   }

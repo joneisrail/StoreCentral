@@ -39,11 +39,11 @@ describe("FamilyPage", () => {
   })
 
   it("passes a label with a quote, backslash and space through verbatim", () => {
-    const odd = { slug: "odd", label: 'a"b\c d' }
+    const odd = { slug: "odd", label: 'a"b\\c d' }
     render(<FamilyPage family={odd} counts={null} currencyCode="usd" />)
     expect(storeProps.calls[0].lockedFilter).toEqual({
       attribute: "fragrance_family",
-      value: 'a"b\c d',
+      value: 'a"b\\c d',
     })
   })
 

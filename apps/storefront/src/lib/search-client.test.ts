@@ -66,12 +66,35 @@ describe("createLockedSearchClient", () => {
   })
 
   it("passes a label with a quote and a backslash through unmangled", async () => {
-    const value = 'a"b\c'
+    const value = 'a"b\\c'
     const client = createLockedSearchClient({ attribute: "fragrance_family", value })
     await client.search([{ indexName: "product", params: {} }])
+    expect(value).toHaveLength(5)
+    expect(value.includes("\\")).toBe(true)
     expect(sent().filters?.fragrance_family?.$eq).toBe(value)
+    expect(sent().filters).toEqual({ fragrance_family: { $eq: 'a"b\\c' } })
     // escaped for Meilisearch by the backend, from the JSON body
     expect(JSON.parse(JSON.stringify(bodies[0])).queries[0].filters.fragrance_family.$eq).toBe(value)
+  })
+
+  it("keeps the lock when the sort control switches the index", async () => {
+    const client = createLockedSearchClient({
+      attribute: "fragrance_family",
+      value: "Woody",
+    })
+    await client.search([
+      { indexName: "product/sort/min_price_usd:asc", params: { hitsPerPage: 12 } },
+    ])
+    await client.searchForFacetValues?.([
+      {
+        indexName: "product/sort/min_price_usd:asc",
+        params: { facetName: "brand", facetQuery: "la" },
+      },
+    ])
+    expect(bodies).toHaveLength(2)
+    for (const body of bodies) {
+      expect(body.queries[0].filters).toEqual({ fragrance_family: { $eq: "Woody" } })
+    }
   })
 
   it("leaves the shared client unfiltered", async () => {
