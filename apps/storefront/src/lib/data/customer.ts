@@ -244,7 +244,7 @@ async function completeLogin(
   try {
     await transferCart()
   } catch (error) {
-    return { state: "error", error: mapAccountError(error, "signup").message }
+    return { state: "error", error: mapAccountError(error, context).message }
   }
 
   return { state: "success" }

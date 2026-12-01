@@ -9,7 +9,7 @@
  * fulfillment data.
  */
 export const ORDER_DETAIL_FIELDS =
-  "*payment_collections.payments,*items,*items.metadata,*items.variant,*items.product"
+  "+customer_id,*payment_collections.payments,*items,*items.metadata,*items.variant,*items.product"
 
 export const ORDER_LIST_FIELDS =
   "*items,+items.metadata,*items.variant,*items.product"

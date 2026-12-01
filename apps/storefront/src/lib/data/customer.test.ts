@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 vi.mock("@lib/config", () => ({
   sdk: {
     auth: { login: vi.fn(), register: vi.fn(), logout: vi.fn() },
-    store: { customer: { retrieve: vi.fn(), create: vi.fn() } },
+    store: {
+      customer: { retrieve: vi.fn(), create: vi.fn() },
+      cart: { transferCart: vi.fn() },
+    },
     client: { fetch: vi.fn() },
   },
 }))
@@ -23,6 +26,7 @@ vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }))
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }))
 
 import { sdk } from "@lib/config"
+import * as cookies from "./cookies"
 import { login, signup } from "./customer"
 
 const form = (values: Record<string, string>) => {
@@ -75,6 +79,26 @@ describe("login", () => {
     expect(
       await login(null, form({ email: "a@b.co", password: "rightpass" }))
     ).toEqual({ state: "success" })
+  })
+})
+
+describe("login cart transfer failure", () => {
+  it("maps a 401 from the cart transfer with the login context (credentials text)", async () => {
+    loginMock.mockResolvedValueOnce("jwt" as never)
+    retrieveMock.mockResolvedValueOnce({} as never)
+    vi.mocked(cookies.getCartId).mockResolvedValueOnce("cart_1")
+    vi.mocked(cookies.getAuthHeaders).mockResolvedValueOnce({
+      authorization: "Bearer jwt",
+    } as never)
+    vi.mocked(sdk.store.cart.transferCart).mockRejectedValueOnce(
+      Object.assign(new Error("Unauthorized"), { status: 401 })
+    )
+    expect(
+      await login(null, form({ email: "a@b.co", password: "rightpass" }))
+    ).toEqual({
+      state: "error",
+      error: "That email and password don't match.",
+    })
   })
 })
 
