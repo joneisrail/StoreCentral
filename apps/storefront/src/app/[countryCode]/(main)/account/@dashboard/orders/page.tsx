@@ -1,5 +1,8 @@
 import { Metadata } from "next"
 
+import { requireCustomerAuth } from "@lib/data/require-customer"
+import SignedOutAccount from "@modules/account/templates/signed-out"
+
 import OrderOverview from "@modules/account/components/order-overview"
 import { notFound } from "next/navigation"
 import { listOrders } from "@lib/data/orders"
@@ -12,6 +15,10 @@ export const metadata: Metadata = {
 }
 
 export default async function Orders() {
+  if (!(await requireCustomerAuth())) {
+    return <SignedOutAccount />
+  }
+
   const orders = await listOrders()
 
   if (!orders) {
@@ -21,8 +28,8 @@ export default async function Orders() {
   return (
     <div className="w-full" data-testid="orders-page-wrapper">
       <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="text-2xl-semi">Orders</h1>
-        <p className="text-base-regular">
+        <h1 className="font-serif text-2xl-semi text-charcoal">Orders</h1>
+        <p className="text-base-regular text-charcoal">
           View your previous orders and their status. You can also create
           returns or exchanges for your orders if needed.
         </p>

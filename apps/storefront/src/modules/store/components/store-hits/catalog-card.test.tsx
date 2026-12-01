@@ -17,7 +17,7 @@ vi.mock("./quick-add", () => ({
     return <div data-testid="quick-add-stub" />
   },
 }))
-vi.mock("@modules/wishlist/wishlist-button", () => ({
+vi.mock("@modules/wishlist/components/wishlist-button", () => ({
   default: ({ productId }: { productId: string }) => (
     <button data-testid="wishlist-stub">{productId}</button>
   ),

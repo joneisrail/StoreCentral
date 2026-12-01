@@ -24,11 +24,11 @@ const OrderCard = ({ order }: OrderCardProps) => {
   }, [order])
 
   return (
-    <div className="bg-white flex flex-col" data-testid="order-card">
-      <div className="uppercase text-large-semi mb-1">
+    <div className="bg-paper flex flex-col" data-testid="order-card">
+      <div className="font-serif uppercase text-large-semi text-charcoal mb-1">
         #<span data-testid="order-display-id">{order.display_id}</span>
       </div>
-      <div className="flex items-center divide-x divide-gray-200 text-small-regular text-ui-fg-base">
+      <div className="flex flex-wrap items-center divide-x divide-line text-small-regular text-charcoal">
         <span className="pr-2" data-testid="order-created-at">
           {new Date(order.created_at).toDateString()}
         </span>
@@ -47,7 +47,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
           return (
             <div
               key={i.id}
-              className="flex flex-col gap-y-2"
+              className="flex flex-col gap-y-2 min-w-0"
               data-testid="order-item"
             >
               <Thumbnail
@@ -56,9 +56,9 @@ const OrderCard = ({ order }: OrderCardProps) => {
                 size="full"
                 sizes="(min-width: 1024px) 25vw, 50vw"
               />
-              <div className="flex items-center text-small-regular text-ui-fg-base">
+              <div className="flex items-center text-small-regular text-charcoal min-w-0">
                 <span
-                  className="text-ui-fg-base font-semibold"
+                  className="text-charcoal font-semibold break-words min-w-0"
                   data-testid="item-title"
                 >
                   {i.title}
@@ -71,16 +71,16 @@ const OrderCard = ({ order }: OrderCardProps) => {
         })}
         {numberOfProducts > 4 && (
           <div className="w-full h-full flex flex-col items-center justify-center">
-            <span className="text-small-regular text-ui-fg-base">
+            <span className="text-small-regular text-charcoal">
               + {numberOfLines - 4}
             </span>
-            <span className="text-small-regular text-ui-fg-base">more</span>
+            <span className="text-small-regular text-charcoal">more</span>
           </div>
         )}
       </div>
       <div className="flex justify-end">
         <LocalizedClientLink href={`/account/orders/details/${order.id}`}>
-          <Button data-testid="order-details-link" variant="secondary">
+          <Button data-testid="order-details-link" variant="secondary" className="lg:min-h-[44px]">
             See details
           </Button>
         </LocalizedClientLink>

@@ -1,5 +1,6 @@
 import { loadEnv, defineConfig } from '@medusajs/framework/utils'
 import { buildPaymentModule } from './src/config/payment-providers'
+import { buildNotificationModule } from './src/config/notification-providers'
 import { buildRuntimeModules } from './src/config/runtime-modules'
 
 loadEnv(process.env.NODE_ENV || 'development', process.cwd())
@@ -13,6 +14,9 @@ const runtime = buildRuntimeModules(process.env)
 // dropping it). Capture is automatic because nothing in the backend captures
 // payments and authorisations expire.
 const payment = buildPaymentModule(process.env)
+
+// Resend email, only when RESEND_API_KEY and RESEND_FROM_EMAIL are both set.
+const notification = buildNotificationModule(process.env)
 
 module.exports = defineConfig({
   projectConfig: {
@@ -29,6 +33,9 @@ module.exports = defineConfig({
   modules: [
     {
       resolve: './src/modules/review',
+    },
+    {
+      resolve: './src/modules/wishlist',
     },
     {
       resolve: './src/modules/search-insights',
@@ -113,6 +120,7 @@ module.exports = defineConfig({
       },
     },
     ...(payment ? [payment] : []),
+    ...(notification ? [notification] : []),
     ...runtime.modules,
   ],
 })

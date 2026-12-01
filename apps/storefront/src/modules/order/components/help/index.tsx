@@ -5,14 +5,14 @@ import React from "react"
 const Help = () => {
   return (
     <div className="mt-6">
-      <Heading className="text-base-semi">Need help?</Heading>
-      <div className="text-base-regular my-2">
+      <Heading className="text-large-semi text-charcoal">Need help?</Heading>
+      <div className="text-base-regular text-charcoal my-2">
         <ul className="gap-y-2 flex flex-col">
           <li>
-            <LocalizedClientLink href="/contact">Contact</LocalizedClientLink>
+            <LocalizedClientLink href="/contact" className="inline-flex items-center min-h-[44px] underline hover:text-gold-deep">Contact</LocalizedClientLink>
           </li>
           <li>
-            <LocalizedClientLink href="/contact">
+            <LocalizedClientLink href="/contact" className="inline-flex items-center min-h-[44px] underline hover:text-gold-deep">
               Returns & Exchanges
             </LocalizedClientLink>
           </li>

@@ -5,7 +5,11 @@ import React, { useActionState, useEffect, useMemo } from "react"
 import Input from "@modules/common/components/input"
 import NativeSelect from "@modules/common/components/native-select"
 
-import { addCustomerAddress, updateCustomerAddress } from "@lib/data/customer"
+import {
+  type AddressActionState,
+  addCustomerAddress,
+  updateCustomerAddress,
+} from "@lib/data/customer"
 import { HttpTypes } from "@medusajs/types"
 import AccountInfo from "../account-info"
 
@@ -37,11 +41,12 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
     (addr) => addr.is_default_billing
   )
 
-  const initialState: Record<string, unknown> = {
+  const initialState: AddressActionState = {
+    ok: false,
+    code: "unknown",
+    error: "",
     isDefaultBilling: true,
     isDefaultShipping: false,
-    error: false,
-    success: false,
   }
 
   if (billingAddress) {
@@ -58,7 +63,7 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
   }
 
   useEffect(() => {
-    setSuccessState(!!state.success)
+    setSuccessState(state.ok)
   }, [state])
 
   const currentInfo = useMemo(() => {
@@ -96,7 +101,8 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
         label="Billing address"
         currentInfo={currentInfo}
         isSuccess={successState}
-        isError={!!state.error}
+        isError={!state.ok && !!state.error}
+        errorMessage={!state.ok && state.error ? state.error : undefined}
         clearState={clearState}
         data-testid="account-billing-address-editor"
       >

@@ -19,7 +19,7 @@ const OrderSummary = ({ order }: OrderSummaryProps) => {
 
   return (
     <div>
-      <h2 className="text-base-semi">Order Summary</h2>
+      <h2 className="font-serif text-large-semi text-charcoal">Order Summary</h2>
       <div className="text-small-regular text-charcoal my-2">
         <div className="flex items-center justify-between text-base-regular text-charcoal mb-2">
           <span>Subtotal</span>

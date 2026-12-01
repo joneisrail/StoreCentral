@@ -122,3 +122,9 @@ describe("ProductActions add to cart", () => {
     expect(document.body.textContent).not.toContain("hunter2")
   })
 })
+
+vi.mock("@lib/data/wishlist", () => ({
+  listWishlistAction: vi.fn(),
+  toggleWishlistAction: vi.fn(),
+  mergeGuestWishlistAction: vi.fn(),
+}))

@@ -9,6 +9,7 @@ import AnnouncementBar from "@modules/home/components/announcement-bar"
 import CartMismatchBanner from "@modules/layout/components/cart-mismatch-banner"
 import Footer from "@modules/layout/templates/footer"
 import Nav from "@modules/layout/templates/nav"
+import { WishlistProvider } from "@modules/wishlist/components/wishlist-provider"
 import FreeShippingPriceNudge from "@modules/shipping/components/free-shipping-price-nudge"
 
 export const metadata: Metadata = {
@@ -47,7 +48,9 @@ export default async function PageLayout(props: {
           shippingOptions={shippingOptions}
         />
       )}
-      {props.children}
+      <WishlistProvider signedIn={!!customer} customerId={customer?.id ?? null}>
+        {props.children}
+      </WishlistProvider>
       <Footer />
     </>
   )

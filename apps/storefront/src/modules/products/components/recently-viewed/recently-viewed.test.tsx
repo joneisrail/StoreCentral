@@ -99,3 +99,9 @@ describe("RecentlyViewed", () => {
     expect(container.innerHTML).toBe("")
   })
 })
+
+vi.mock("@lib/data/wishlist", () => ({
+  listWishlistAction: vi.fn(),
+  toggleWishlistAction: vi.fn(),
+  mergeGuestWishlistAction: vi.fn(),
+}))

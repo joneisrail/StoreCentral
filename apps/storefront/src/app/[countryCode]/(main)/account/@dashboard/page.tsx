@@ -1,5 +1,8 @@
 import { Metadata } from "next"
 
+import { requireCustomerAuth } from "@lib/data/require-customer"
+import SignedOutAccount from "@modules/account/templates/signed-out"
+
 import Overview from "@modules/account/components/overview"
 import { notFound } from "next/navigation"
 import { retrieveCustomer } from "@lib/data/customer"
@@ -11,6 +14,10 @@ export const metadata: Metadata = {
 }
 
 export default async function OverviewTemplate() {
+  if (!(await requireCustomerAuth())) {
+    return <SignedOutAccount />
+  }
+
   const customer = await retrieveCustomer().catch(() => null)
   const orders = (await listOrders().catch(() => null)) || null
 
