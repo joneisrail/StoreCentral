@@ -1,4 +1,4 @@
-import { planImport } from "../helpers/fragrance-csv"
+import { checkColumns, planImport, unknownSkuWarning } from "../helpers/fragrance-csv"
 
 const products = [
   { id: "p1", handle: "alpha", metadata: { source: "x", fragrance_family: ["Woody"] }, skus: ["SKU-1", "SKU-1B"] },
@@ -29,17 +29,39 @@ describe("planImport", () => {
     expect(plan.errors).toEqual([{ line: 2, message: expect.stringContaining("ambiguous") }])
   })
 
-  it("lists unknown skus and unknown families without guessing", () => {
+  it("lists unknown skus and skips a whole row with an unknown family", () => {
     const plan = planImport(
       [
         { sku: "NOPE", families: "Oud" },
-        { sku: "SKU-2", families: "Musky; Oud" },
+        { sku: "SKU-1", families: "Wodoy; Oud" },
       ],
       products
     )
     expect(plan.unknownSkus).toEqual(["NOPE"])
-    expect(plan.unknownFamilies).toEqual([{ line: 3, value: "Musky" }])
-    expect(plan.updates.map((u) => u.families)).toEqual([["Oud"]])
+    expect(plan.unknownFamilies).toEqual([{ line: 3, value: "Wodoy" }])
+    expect(plan.updates).toEqual([])
+    expect(plan.unchanged).toBe(0)
+    expect(plan.errors).toEqual([{ line: 3, message: expect.stringContaining('"Wodoy"') }])
+  })
+
+  it("skips a row whose sku and handle name different products", () => {
+    const plan = planImport([{ sku: "SKU-1", handle: "beta", families: "Oud" }], products)
+    expect(plan.updates).toEqual([])
+    expect(plan.errors).toEqual([{ line: 2, message: expect.stringContaining("different product") }])
+  })
+
+  it("warns about unknown skus only above 20% and at least 5", () => {
+    expect(unknownSkuWarning(10, 4)).toBeNull()
+    expect(unknownSkuWarning(100, 20)).toBeNull()
+    expect(unknownSkuWarning(20, 5)).toContain("25%")
+    expect(unknownSkuWarning(20, 5)).toContain("Text")
+  })
+
+  it("checks the CSV columns", () => {
+    expect(checkColumns([])).toContain("no data rows")
+    expect(checkColumns([{ sku: "a" }])).toContain("families")
+    expect(checkColumns([{ families: "x" }])).toContain("neither")
+    expect(checkColumns([{ handle: "a", families: "x" }])).toBeNull()
   })
 
   it("counts unchanged products and does not update them", () => {

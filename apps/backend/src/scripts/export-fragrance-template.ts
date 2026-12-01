@@ -8,6 +8,8 @@
  *   FRAGRANCE_OUT=fragrance-template.csv npx medusa exec ./src/scripts/export-fragrance-template.ts
  *
  * FRAGRANCE_OUT defaults to fragrance-template.csv in the current directory.
+ * If you edit it in a spreadsheet, save the sku column as Text so leading
+ * zeros and long numbers are kept (otherwise SKUs will not be found on import).
  * Valid families: see FRAGRANCE_FAMILIES (separate several with `;`).
  */
 import { writeFileSync } from "node:fs"

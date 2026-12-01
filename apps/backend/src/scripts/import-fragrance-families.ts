@@ -7,6 +7,10 @@
  *   FRAGRANCE_CSV=fragrance-template.csv npx medusa exec ./src/scripts/import-fragrance-families.ts
  *   FRAGRANCE_CSV=fragrance-template.csv FRAGRANCE_APPLY=1 npx medusa exec ./src/scripts/import-fragrance-families.ts
  *
+ * If many SKUs are not found, save the sku column as Text in your spreadsheet
+ * so leading zeros and long numbers are kept (a warning prints above 20%).
+ * A row with any unknown family is skipped whole and reported.
+ *
  * An empty families cell is skipped unless FRAGRANCE_CLEAR_EMPTY=1 (then the
  * key is cleared). Only metadata.fragrance_family changes; the existing
  * metadata is spread so no other key is lost. Unchanged products are not
@@ -20,7 +24,14 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import type { ExecArgs } from "@medusajs/framework/types"
 import { updateProductsWorkflow } from "@medusajs/medusa/core-flows"
 import { toSkus } from "../search/helpers/fragrance"
-import { parseCsv, planImport, type PlanProduct } from "./helpers/fragrance-csv"
+import {
+  SPREADSHEET_ADVICE,
+  checkColumns,
+  parseCsv,
+  planImport,
+  unknownSkuWarning,
+  type PlanProduct,
+} from "./helpers/fragrance-csv"
 
 const PAGE = 500
 const BATCH = 50
@@ -37,10 +48,21 @@ export default async function importFragranceFamilies({ container }: ExecArgs) {
     logger.error("import-fragrance-families: set FRAGRANCE_CSV to the path of the CSV file")
     return
   }
-  const rows = parseCsv(readFileSync(resolve(csvPath), "utf8"))
+  let text: string
+  try {
+    text = readFileSync(resolve(csvPath), "utf8")
+  } catch {
+    logger.error(`import-fragrance-families: cannot read the CSV file at ${resolve(csvPath)}`)
+    return
+  }
+  const rows = parseCsv(text)
+  const columnProblem = checkColumns(rows)
+  if (columnProblem) {
+    logger.error(`import-fragrance-families: ${columnProblem}; nothing planned`)
+    return
+  }
 
   const products: PlanProduct[] = []
-  const metadataById = new Map<string, Record<string, unknown>>()
   for (let skip = 0; ; skip += PAGE) {
     const { data } = await query.graph({
       entity: "product",
@@ -49,7 +71,6 @@ export default async function importFragranceFamilies({ container }: ExecArgs) {
     })
     for (const p of data as any[]) {
       products.push({ id: p.id, handle: p.handle, metadata: p.metadata, skus: toSkus(p.variants) })
-      metadataById.set(p.id, p.metadata ?? {})
     }
     if ((data as any[]).length < PAGE) break
   }
@@ -60,8 +81,12 @@ export default async function importFragranceFamilies({ container }: ExecArgs) {
       `${plan.updates.length} to update, ${plan.unchanged} unchanged, ${plan.unknownSkus.length} unknown SKUs, ` +
       `${plan.unknownFamilies.length} unknown families, ${plan.errors.length} errors`
   )
-  for (const sku of plan.unknownSkus.slice(0, SHOW)) logger.warn(`unknown SKU: ${sku}`)
-  for (const f of plan.unknownFamilies.slice(0, SHOW)) logger.warn(`line ${f.line}: unknown family "${f.value}"`)
+  const skuWarning = unknownSkuWarning(rows.length, plan.unknownSkus.length)
+  if (skuWarning) logger.warn(skuWarning)
+  if (plan.unknownSkus.length) {
+    for (const sku of plan.unknownSkus.slice(0, SHOW)) logger.warn(`unknown SKU: ${sku}`)
+    logger.warn(SPREADSHEET_ADVICE)
+  }
   for (const e of plan.errors.slice(0, SHOW)) logger.warn(`line ${e.line}: ${e.message}`)
 
   if (apply) {
@@ -71,8 +96,8 @@ export default async function importFragranceFamilies({ container }: ExecArgs) {
         input: {
           products: batch.map((u) => ({
             id: u.id,
-            // Clearing writes "" (reads as no families); unverified whether Medusa also drops the key.
-            metadata: { ...metadataById.get(u.id), fragrance_family: u.families.length ? u.families : "" },
+            // Medusa merges metadata: only this key is sent; "" deletes it.
+            metadata: { fragrance_family: u.families.length ? u.families : "" },
           })),
         } as any,
       })

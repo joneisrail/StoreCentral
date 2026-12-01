@@ -118,7 +118,8 @@ const sameSet = (a: string[], b: string[]) => {
  * Pure planner. Several rows may point at one product (one row per variant
  * SKU): equal families are merged, conflicting ones are reported in `errors`
  * and the product is skipped. A SKU shared by two products is ambiguous and
- * skipped. Unknown families are reported and dropped, never guessed.
+ * skipped. A row with any unknown family is skipped whole (reported in
+ * `errors`), never guessed or partially applied.
  */
 export function planImport(
   rows: Array<Record<string, string>>,
@@ -162,6 +163,16 @@ export function planImport(
       }
       product = matches[0]
     }
+    if (product && handle) {
+      const named = byHandle.get(handle.toLowerCase())
+      if (named && named.id !== product.id) {
+        plan.errors.push({
+          line,
+          message: `sku ${sku} belongs to ${product.handle ?? product.id} but handle ${handle} names a different product; row skipped`,
+        })
+        return
+      }
+    }
     if (!product && handle) product = byHandle.get(handle.toLowerCase())
     if (!product) {
       plan.unknownSkus.push(sku || handle)
@@ -171,11 +182,14 @@ export function planImport(
     const cell = row.families ?? ""
     const parsed = parseFamilyCell(cell)
     for (const value of parsed.unknown) plan.unknownFamilies.push({ line, value })
-    if (!cell.trim()) {
-      if (!options.clearEmpty) return
-    } else if (!parsed.families.length) {
-      return // only unknown values: nothing safe to write
+    if (parsed.unknown.length) {
+      plan.errors.push({
+        line,
+        message: `unknown family ${parsed.unknown.map((v) => `"${v}"`).join(", ")}; whole row skipped, product left unchanged`,
+      })
+      return
     }
+    if (!cell.trim() && !options.clearEmpty) return
 
     const earlier = wanted.get(product.id)
     if (earlier) {
@@ -210,4 +224,23 @@ export function planImport(
     plan.updates.push(update)
   }
   return plan
+}
+
+export const SPREADSHEET_ADVICE =
+  "If many SKUs are not found, save the sku column as Text in your spreadsheet so leading zeros and long numbers are kept."
+
+/** Warning text when more than 20% of rows (and at least 5) have unknown SKUs, else null. */
+export function unknownSkuWarning(totalRows: number, unknownCount: number): string | null {
+  if (totalRows <= 0 || unknownCount < 5 || unknownCount / totalRows <= 0.2) return null
+  const pct = Math.round((unknownCount / totalRows) * 100)
+  return `WARNING: ${pct}% of rows (${unknownCount} of ${totalRows}) have unknown SKUs. ${SPREADSHEET_ADVICE}`
+}
+
+/** One clear message when the CSV cannot be planned at all, else null. */
+export function checkColumns(rows: Array<Record<string, string>>): string | null {
+  if (!rows.length) return "the CSV has no data rows"
+  const cols = Object.keys(rows[0])
+  if (!cols.includes("families")) return "the CSV has no families column"
+  if (!cols.includes("sku") && !cols.includes("handle")) return "the CSV has neither a sku nor a handle column"
+  return null
 }
