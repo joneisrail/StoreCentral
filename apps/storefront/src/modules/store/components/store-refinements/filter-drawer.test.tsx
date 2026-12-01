@@ -27,7 +27,9 @@ vi.mock("react-instantsearch", () => ({
   }),
 }))
 vi.mock("./index", () => ({
-  default: () => <div data-testid="groups-stub" />,
+  default: ({ hideFamily }: { hideFamily?: boolean }) => (
+    <div data-testid="groups-stub" data-hide-family={String(Boolean(hideFamily))} />
+  ),
 }))
 vi.mock("./sort-products", () => ({
   default: () => <div data-testid="sort-by-container" />,
@@ -88,6 +90,19 @@ describe("FilterDrawer", () => {
     expect(
       document.querySelector("[data-testid=sort-by-container]")
     ).not.toBeNull()
+  })
+
+  it("tells the groups to hide the family group when asked", async () => {
+    render(<FilterDrawer currencyCode="usd" hideFamily />)
+    await userEvent.click(
+      document.querySelector("[data-testid=filters-button]") as HTMLElement
+    )
+    await settle()
+    expect(
+      document
+        .querySelector("[data-testid=groups-stub]")
+        ?.getAttribute("data-hide-family")
+    ).toBe("true")
   })
 
   it("clears everything", async () => {

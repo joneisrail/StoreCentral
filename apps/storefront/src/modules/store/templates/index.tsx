@@ -5,7 +5,12 @@ import { history } from "instantsearch.js/es/lib/routers"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Configure, InstantSearch, useInstantSearch } from "react-instantsearch"
 
-import { PRODUCT_INDEX_NAME, searchClient } from "@lib/search-client"
+import {
+  createLockedSearchClient,
+  PRODUCT_INDEX_NAME,
+  searchClient,
+  type LockedFilter,
+} from "@lib/search-client"
 import ReserveResultsSpace from "@modules/store/components/reserve-results-space"
 import StoreHits from "@modules/store/components/store-hits"
 import {
@@ -47,10 +52,31 @@ const ResultCount = () => {
 const StoreTemplate = ({
   currencyCode,
   initialView = "grid",
+  lockedFilter,
+  heading,
 }: {
   currencyCode: string
   initialView?: CatalogView
+  /**
+   * Restricts every request to `attribute = value`. It is not part of the URL
+   * state, and the matching refinement group and chip are not rendered.
+   */
+  lockedFilter?: LockedFilter
+  /** Replaces the "All products" page heading. */
+  heading?: string
 }) => {
+  const lockedAttribute = lockedFilter?.attribute
+  const lockedValue = lockedFilter?.value
+  const client = useMemo(
+    () =>
+      lockedAttribute !== undefined && lockedValue !== undefined
+        ? createLockedSearchClient({
+            attribute: lockedAttribute,
+            value: lockedValue,
+          })
+        : searchClient,
+    [lockedAttribute, lockedValue]
+  )
   const [view, setView] = useState<CatalogView>(initialView)
   // Read by the routing state mapping on every URL write.
   // Seeded from the URL up front so the router's first write keeps the param.
@@ -99,37 +125,51 @@ const StoreTemplate = ({
       }),
       stateMapping: createStateMapping(
         PRODUCT_INDEX_NAME,
-        () => viewRef.current
+        () => viewRef.current,
+        lockedAttribute
       ),
     }),
-    []
+    [lockedAttribute]
   )
 
   return (
     <div className="py-6 content-container" data-testid="category-container">
-      <div className="mb-8 text-2xl-semi">
-        <h1 data-testid="store-page-title">All products</h1>
+      <div
+        className={
+          lockedFilter ? "mb-8 font-serif text-3xl text-charcoal" : "mb-8 text-2xl-semi"
+        }
+      >
+        <h1 data-testid="store-page-title">{heading ?? "All products"}</h1>
       </div>
 
       <ReserveResultsSpace>
         <InstantSearch
           indexName={PRODUCT_INDEX_NAME}
-          searchClient={searchClient as unknown as SearchClient}
+          searchClient={client as unknown as SearchClient}
           routing={routing}
           future={{ preserveSharedStateOnUnmount: true }}
         >
           <Configure hitsPerPage={PRODUCT_LIMIT} />
-          <FilterDrawer currencyCode={currencyCode} />
+          <FilterDrawer
+            currencyCode={currencyCode}
+            hideFamily={Boolean(lockedFilter)}
+          />
           <div className="flex flex-col small:flex-row small:items-start small:gap-x-8">
             <aside
               aria-label="Filters"
               className="hidden small:block small:w-[250px] small:shrink-0 small:py-4"
             >
-              <StoreRefinements currencyCode={currencyCode} />
+              <StoreRefinements
+                currencyCode={currencyCode}
+                hideFamily={Boolean(lockedFilter)}
+              />
             </aside>
             <div className="w-full min-w-0">
               <StoreSearchBox />
-              <CurrentRefinements currencyCode={currencyCode} />
+              <CurrentRefinements
+                currencyCode={currencyCode}
+                excludedAttributes={lockedAttribute ? [lockedAttribute] : undefined}
+              />
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <ResultCount />
                 <div className="flex items-center gap-x-4">

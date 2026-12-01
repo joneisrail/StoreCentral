@@ -1,4 +1,9 @@
+import { FRAGRANCE_FAMILIES } from "@lib/fragrance-families"
+
 const MAX_NOTES = 30
+
+/** One family value; `slug` is set only for a vocabulary family. */
+export type FamilyItem = { label: string; slug: string | null }
 
 export type FragranceProfile = {
   family: string | null
@@ -61,6 +66,18 @@ const toText = (value: unknown): string | null => {
   const items = toNoteList(value)
   return items.length > 0 ? items.join(", ") : null
 }
+
+/** Splits the profile's family text into links-or-text items. */
+export const toFamilyItems = (value: unknown): FamilyItem[] =>
+  toNoteList(value).map((text) => {
+    const match = FRAGRANCE_FAMILIES.find(
+      (f) => f.label.toLowerCase() === text.toLowerCase()
+    )
+
+    return match
+      ? { label: match.label, slug: match.slug }
+      : { label: text, slug: null }
+  })
 
 export const toFragranceProfile = (product: {
   metadata?: Record<string, unknown> | null

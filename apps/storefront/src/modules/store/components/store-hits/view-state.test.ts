@@ -103,3 +103,31 @@ describe("createPush", () => {
     spy.mockRestore()
   })
 })
+
+describe("createStateMapping with a locked attribute", () => {
+  const mapping = createStateMapping("product", () => "grid", "fragrance_family")
+
+  it("drops the locked attribute's refinement going to the URL", () => {
+    const route = mapping.stateToRoute({
+      product: {
+        refinementList: { fragrance_family: ["Oud"], brand: ["Lattafa"] },
+      },
+    })
+    expect(route.refinementList).toEqual({ brand: ["Lattafa"] })
+  })
+
+  it("ignores the locked attribute's refinement coming from the URL", () => {
+    const state = mapping.routeToState({
+      refinementList: { fragrance_family: ["Oud"], brand: ["Lattafa"] },
+    })
+    expect(state.product.refinementList).toEqual({ brand: ["Lattafa"] })
+  })
+
+  it("leaves everything alone without a lock", () => {
+    const open = createStateMapping("product", () => "grid")
+    expect(
+      open.routeToState({ refinementList: { fragrance_family: ["Oud"] } }).product
+        .refinementList
+    ).toEqual({ fragrance_family: ["Oud"] })
+  })
+})

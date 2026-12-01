@@ -18,7 +18,13 @@ const FOCUS =
  * Below `small`: a sticky Filters button that opens the groups in a left
  * drawer. From `small` up the template shows the sidebar instead.
  */
-const FilterDrawer = ({ currencyCode }: { currencyCode: string }) => {
+const FilterDrawer = ({
+  currencyCode,
+  hideFamily = false,
+}: {
+  currencyCode: string
+  hideFamily?: boolean
+}) => {
   const [open, setOpen] = useState(false)
   const { items } = useCurrentRefinements()
   const { refine: clearAll } = useClearRefinements()
@@ -66,7 +72,7 @@ const FilterDrawer = ({ currencyCode }: { currencyCode: string }) => {
         <div className="mt-6 flex-1">
           <div className="flex flex-col gap-12">
             <SortProducts currencyCode={currencyCode} />
-            <StoreRefinements currencyCode={currencyCode} />
+            <StoreRefinements currencyCode={currencyCode} hideFamily={hideFamily} />
           </div>
         </div>
       </Drawer>

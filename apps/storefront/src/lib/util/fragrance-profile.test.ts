@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { toBrandName, toFragranceProfile, toNoteList } from "./fragrance-profile"
+import { toBrandName, toFamilyItems, toFragranceProfile, toNoteList } from "./fragrance-profile"
 
 describe("toNoteList", () => {
   it("splits a comma separated string and de-duplicates", () => {
@@ -101,5 +101,32 @@ describe("toFragranceProfile single-value keys", () => {
     expect(profile.family).toBe("Woody, Spicy")
     expect(profile.concentration).toBe("EDP")
     expect(profile.isEmpty).toBe(false)
+  })
+})
+
+describe("toFamilyItems", () => {
+  it("marks vocabulary families with their slug and canonical label, case-insensitively", () => {
+    const profile = toFragranceProfile({
+      metadata: { fragrance_family: "woody, OUD, Leathery" },
+    })
+    expect(toFamilyItems(profile.family)).toEqual([
+      { label: "Woody", slug: "woody" },
+      { label: "Oud", slug: "oud" },
+      { label: "Leathery", slug: null },
+    ])
+    expect(profile.family).toBe("woody, OUD, Leathery")
+  })
+
+  it("shows one item for case-variant duplicates, so keys stay unique", () => {
+    expect(toFamilyItems(["Woody", "woody", "WOODY"])).toEqual([
+      { label: "Woody", slug: "woody" },
+    ])
+    expect(toFamilyItems("Leathery, leathery")).toEqual([
+      { label: "Leathery", slug: null },
+    ])
+  })
+
+  it("is empty with no family", () => {
+    expect(toFamilyItems(toFragranceProfile({}).family)).toEqual([])
   })
 })

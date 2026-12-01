@@ -25,6 +25,16 @@ export default async function Footer() {
               {storeName}
             </LocalizedClientLink>
           </div>
+          <div className="flex flex-col gap-y-2">
+            <span className="txt-small-plus text-ivory">Explore</span>
+            <LocalizedClientLink
+              className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
+              href="/fragrance"
+              data-testid="footer-fragrance-link"
+            >
+              Fragrance
+            </LocalizedClientLink>
+          </div>
           <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3">
             {productCategories && productCategories?.length > 0 && (
               <div className="flex flex-col gap-y-2">
