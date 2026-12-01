@@ -74,3 +74,52 @@ export const searchClient = buildSearchClient()
  */
 export const createLockedSearchClient = (lock: LockedFilter) =>
   buildSearchClient(lock)
+
+type SearchRequest = { params?: { facetFilters?: unknown } | string }
+
+const requestHasFamily = (request: SearchRequest, attribute: string) => {
+  const params = request.params
+
+  // The adapter reads params as an object or a query string; both are checked.
+  const text =
+    typeof params === "string"
+      ? params
+      : JSON.stringify(params?.facetFilters ?? null)
+
+  return text.includes(`${attribute}:`)
+}
+
+const emptyResult = (hitsPerPage: number) => ({
+  hits: [],
+  nbHits: 0,
+  page: 0,
+  nbPages: 0,
+  hitsPerPage,
+  processingTimeMS: 0,
+  query: "",
+  params: "",
+  facets: {},
+})
+
+/**
+ * The finder's client. A search with no refinement on `attribute` is answered
+ * with an empty result and never reaches the network, so the finder cannot
+ * list the whole catalogue by accident (it fails closed).
+ */
+export const createRequiredFilterSearchClient = (
+  attribute: string,
+  inner: Pick<ReturnType<typeof buildSearchClient>, "search"> &
+    Record<string, unknown> = searchClient as never
+) => ({
+  ...inner,
+  async search(requests: SearchRequest[], ...rest: unknown[]) {
+    if (!requests.some((request) => requestHasFamily(request, attribute))) {
+      return { results: requests.map(() => emptyResult(12)) }
+    }
+
+    return (inner.search as (...args: unknown[]) => Promise<unknown>)(
+      requests,
+      ...rest
+    )
+  },
+})
