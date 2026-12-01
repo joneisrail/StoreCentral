@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   EMPTY_FINDER_STATE,
   finderToFacetFilters,
+  isFinderNote,
   paramsFromSearch,
   parseFinderState,
   serializeFinderState,
@@ -154,6 +155,14 @@ describe("finderToFacetFilters", () => {
     expect(
       parseFinderState({ notes: "fragrance_family:x,Rose" }).notes
     ).toEqual(["Rose"])
+  })
+
+  it("drops notes containing a comma, which cannot round-trip", () => {
+    expect(isFinderNote("Sandalwood, Mysore")).toBe(false)
+    expect(isFinderNote("Rose")).toBe(true)
+    expect(isFinderNote("-Rose")).toBe(false)
+    expect(isFinderNote("a:b")).toBe(false)
+    expect(isFinderNote("")).toBe(false)
   })
 
   it("parse drops notes that would read as an exclusion", () => {

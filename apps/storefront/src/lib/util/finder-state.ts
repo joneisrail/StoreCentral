@@ -44,6 +44,18 @@ const CONTROL = /[\u0000-\u001f\u007f]/g
 
 const unique = <T>(items: T[]): T[] => Array.from(new Set(items))
 
+/**
+ * Whether a note can be filtered on and survive the URL round trip. A leading
+ * minus would read as an exclusion in the adapter's filter syntax, `:` `<` `>`
+ * are filter and markup characters, and a comma is the list separator: it is
+ * percent-encoded on write but the decoded value is split again on read.
+ */
+export const isFinderNote = (note: string): boolean =>
+  Boolean(note) &&
+  note.length <= MAX_NOTE_LENGTH &&
+  !/[<>:,]/.test(note) &&
+  !note.startsWith("-")
+
 const parseNotes = (value: unknown): string[] => {
   const seen = new Set<string>()
   const notes: string[] = []
@@ -52,8 +64,7 @@ const parseNotes = (value: unknown): string[] => {
     const note = raw.replace(CONTROL, "").trim().slice(0, MAX_NOTE_LENGTH).trim()
     const key = note.toLowerCase()
 
-    // A leading minus would read as an exclusion in the adapter's filter syntax.
-    if (!note || /[<>:]/.test(note) || note.startsWith("-") || seen.has(key)) {
+    if (!isFinderNote(note) || seen.has(key)) {
       continue
     }
     seen.add(key)

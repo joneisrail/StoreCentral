@@ -20,6 +20,7 @@ import {
   FINDER_FAMILY_ATTRIBUTE,
   FINDER_NOTES_ATTRIBUTE,
   finderToFacetFilters,
+  isFinderNote,
   paramsFromSearch,
   parseFinderState,
   serializeFinderState,
@@ -84,21 +85,45 @@ const NotesGroup = ({
     limit: NOTE_LIMIT,
     sortBy: ["count:desc", "name:asc"],
   })
-  // Only offered when the facet has values. Notes in the URL still filter
-  // while it is empty (the query stays faithful to the URL), showing the
-  // zero-match message instead of an empty facet UI.
-  const labels = items.length
-    ? Array.from(new Set([...state.notes, ...items.map((i) => i.label)]))
-    : []
+  const groupRef = useRef<HTMLFieldSetElement>(null)
+  const touched = useRef(false)
 
-  // The widget stays mounted from the start: adding it later would trigger a
-  // second search when the first family is chosen.
+  // Selected notes are always listed (pressed) so they can be unticked even
+  // when the current search has no notes facet; facet values that could not
+  // round-trip through the URL are never offered.
+  const labels = Array.from(
+    new Set([
+      ...state.notes,
+      ...items.map((i) => i.label).filter(isFinderNote),
+    ])
+  )
+
+  // A chip that unmounts after a toggle drops focus to <body>; hand it to the
+  // group instead so keyboard users keep their place.
+  useEffect(() => {
+    if (
+      touched.current &&
+      groupRef.current &&
+      document.activeElement === document.body
+    ) {
+      groupRef.current.focus()
+    }
+  })
+
+  // Only offered when the facet has values or a note is selected. The widget
+  // stays mounted from the start: adding it later would trigger a second
+  // search when the first family is chosen.
   if (!state.families.length || !labels.length) {
     return null
   }
 
   return (
-    <fieldset data-testid="finder-notes">
+    <fieldset
+      ref={groupRef}
+      tabIndex={-1}
+      data-testid="finder-notes"
+      className="focus:outline-none"
+    >
       <legend className="mb-3 font-serif text-xl text-charcoal">Notes</legend>
       <div className="flex flex-wrap gap-2">
         {labels.map((note) => {
@@ -110,14 +135,15 @@ const NotesGroup = ({
               type="button"
               aria-pressed={pressed}
               className={chipClass(pressed)}
-              onClick={() =>
+              onClick={() => {
+                touched.current = true
                 onChange({
                   ...state,
                   notes: pressed
                     ? state.notes.filter((n) => n !== note)
                     : [...state.notes, note],
                 })
-              }
+              }}
             >
               {note}
             </button>
@@ -127,6 +153,35 @@ const NotesGroup = ({
     </fieldset>
   )
 }
+
+const STATUS_STYLE = {
+  idle: { id: "finder-status", cls: "" },
+  count: { id: "finder-count", cls: "mb-6 text-sm text-warm-grey" },
+  empty: { id: "finder-empty", cls: "py-8 text-charcoal" },
+  error: { id: "finder-error", cls: "py-8 text-charcoal" },
+} as const
+
+/**
+ * One live region for the count, the zero-match text and the failure text.
+ * Every state renders this same element (a fixed position in the tree), so
+ * assistive tech sees text change inside a region that never remounts.
+ */
+const Status = ({
+  kind,
+  text = "",
+}: {
+  kind: keyof typeof STATUS_STYLE
+  text?: string
+}) => (
+  <p
+    role="status"
+    aria-live="polite"
+    className={text ? STATUS_STYLE[kind].cls : ""}
+    data-testid={STATUS_STYLE[kind].id}
+  >
+    {text}
+  </p>
+)
 
 const ResultsBody = ({
   state,
@@ -141,46 +196,43 @@ const ResultsBody = ({
 
   if (!state.families.length) {
     return (
-      <p className="py-8 text-warm-grey" data-testid="finder-prompt">
-        {FINDER_PROMPT_TEXT}{" "}
-        <LocalizedClientLink href="/fragrance" className={LINK}>
-          Browse fragrance families
-        </LocalizedClientLink>
-      </p>
+      <>
+        <Status kind="idle" />
+        <p className="py-8 text-warm-grey" data-testid="finder-prompt">
+          {FINDER_PROMPT_TEXT}{" "}
+          <LocalizedClientLink href="/fragrance" className={LINK}>
+            Browse fragrance families
+          </LocalizedClientLink>
+        </p>
+      </>
     )
   }
 
   if (status === "error") {
-    return (
-      <p role="alert" className="py-8 text-charcoal" data-testid="finder-error">
-        {FINDER_ERROR_TEXT}
-      </p>
-    )
+    return <Status kind="error" text={FINDER_ERROR_TEXT} />
   }
 
   if (hasNoResultsYet || isSearching) {
-    return <SkeletonProductGrid numberOfProducts={PRODUCT_LIMIT} />
+    return (
+      <>
+        <Status kind="idle" />
+        <SkeletonProductGrid numberOfProducts={PRODUCT_LIMIT} />
+      </>
+    )
   }
 
   const total = results?.nbHits ?? items.length
 
   if (total === 0) {
-    return (
-      <p className="py-8 text-charcoal" data-testid="finder-empty">
-        {FINDER_EMPTY_TEXT}
-      </p>
-    )
+    return <Status kind="empty" text={FINDER_EMPTY_TEXT} />
   }
 
   return (
     <>
-      <p
-        className="mb-6 text-sm text-warm-grey"
-        aria-live="polite"
-        data-testid="finder-count"
-      >
-        {total === 1 ? "1 product" : `${total} products`}
-      </p>
+      <Status
+        kind="count"
+        text={total === 1 ? "1 product" : `${total} products`}
+      />
       <ul
         className="grid w-full grid-cols-2 gap-x-6 gap-y-8 medium:grid-cols-3"
         data-testid="products-list"

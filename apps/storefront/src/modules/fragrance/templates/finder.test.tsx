@@ -248,18 +248,24 @@ describe("FragranceFinder states", () => {
     await mount("?family=woody")
 
     expect($("finder-error")?.textContent).toBe(FINDER_ERROR_TEXT)
+    // the failure text is announced by the same live region as the count
+    expect($("finder-error")?.getAttribute("role")).toBe("status")
     expect(FINDER_ERROR_TEXT).toBe(
       "We couldn't load products right now. Please try again."
     )
     expect($("finder-error")?.textContent).not.toContain("boom")
   })
 
-  it("renders no notes group when the URL has notes but the facet is empty", async () => {
+  it("keeps a selected note visible, pressed and untickable at zero hits", async () => {
     h.count = 0
     await mount("?family=woody&notes=Rose")
-    expect($("finder-notes")).toBeNull()
     expect($("finder-empty")?.textContent).toBe(FINDER_EMPTY_TEXT)
-    expect(filters().length).toBeGreaterThan(0)
+    const group = $("finder-notes")
+    expect(group).not.toBeNull()
+    const rose = Array.from(group!.querySelectorAll("button")).find(
+      (b) => b.textContent === "Rose"
+    ) as HTMLElement
+    expect(rose.getAttribute("aria-pressed")).toBe("true")
     for (const f of filters()) {
       expect(f).toEqual({
         $and: [
@@ -268,6 +274,58 @@ describe("FragranceFinder states", () => {
         ],
       })
     }
+
+    h.bodies.length = 0
+    await userEvent.click(rose)
+    await wait()
+    expect(window.location.search).toBe("?family=woody")
+    expect(filters().length).toBeGreaterThan(0)
+    for (const f of filters()) {
+      expect(f).toEqual({ fragrance_family: { $eq: "Woody" } })
+    }
+    // the clicked chip is gone with no facet; focus moved to the group
+    expect($("finder-notes")).toBeNull()
+  })
+
+  it("moves focus to the notes group when a ticked chip unmounts", async () => {
+    h.count = 0
+    await mount("?family=woody&notes=Rose,Amber")
+    const group = $("finder-notes") as HTMLElement
+    const rose = Array.from(group.querySelectorAll("button")).find(
+      (b) => b.textContent === "Rose"
+    ) as HTMLElement
+    rose.focus()
+    await userEvent.click(rose)
+    await wait()
+    expect($("finder-notes")).toBe(group)
+    expect(document.activeElement).toBe(group)
+  })
+
+  it("never offers a facet note that cannot round-trip through the URL", async () => {
+    h.notes = [
+      { value: "Rose", count: 2 },
+      { value: "Sandalwood, Mysore", count: 1 },
+    ]
+    await mount("?family=woody")
+    expect($("finder-notes")?.textContent).toContain("Rose")
+    expect($("finder-notes")?.textContent).not.toContain("Mysore")
+  })
+
+  it("renders no notes group with no notes selected and an empty facet", async () => {
+    await mount("?family=woody")
+    expect($("finder-notes")).toBeNull()
+  })
+
+  it("keeps one live region mounted across a search and in every state", async () => {
+    await mount("?family=woody")
+    const region = document.querySelector("[role=status]") as HTMLElement
+    expect(region.textContent).toBe("3 products")
+    expect(document.querySelectorAll("[role=status]")).toHaveLength(1)
+
+    h.count = 0
+    await click("finder-in-stock")
+    expect(document.querySelector("[role=status]")).toBe(region)
+    expect(region.textContent).toBe(FINDER_EMPTY_TEXT)
   })
 
   it("offers the notes group only when the facet has values", async () => {
