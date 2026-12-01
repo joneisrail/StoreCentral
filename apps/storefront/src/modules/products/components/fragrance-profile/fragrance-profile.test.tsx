@@ -53,4 +53,60 @@ describe("FragranceProfileSection", () => {
     expect(text).toContain("Middle notes")
     expect(text).toContain("Base notes")
   })
+
+  it("links each vocabulary family to its page and leaves other values as text", () => {
+    const { container } = render(
+      <FragranceProfileSection
+        profile={toFragranceProfile({
+          metadata: { fragrance_family: "Woody, Oud" },
+        })}
+      />
+    )
+    const links = Array.from(container.querySelectorAll("dd a"))
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "/fragrance/woody",
+      "/fragrance/oud",
+    ])
+    expect(links.map((a) => a.textContent)).toEqual(["Woody", "Oud"])
+  })
+
+  it("shows the canonical label for a differently cased family", () => {
+    const { container } = render(
+      <FragranceProfileSection
+        profile={toFragranceProfile({ metadata: { fragrance_family: "woody" } })}
+      />
+    )
+    const link = container.querySelector("dd a")
+    expect(link?.textContent).toBe("Woody")
+    expect(link?.getAttribute("href")).toBe("/fragrance/woody")
+  })
+
+  it("renders an unknown family as plain text", () => {
+    const { container } = render(
+      <FragranceProfileSection
+        profile={toFragranceProfile({ metadata: { fragrance_family: "Leathery" } })}
+      />
+    )
+    expect(container.querySelector("a")).toBeNull()
+    expect(container.textContent).toContain("Leathery")
+  })
+
+  it("mixes links and text and has no row without a family", () => {
+    const mixed = render(
+      <FragranceProfileSection
+        profile={toFragranceProfile({
+          metadata: { fragrance_family: "Woody, Leathery" },
+        })}
+      />
+    )
+    expect(mixed.container.querySelectorAll("dd a")).toHaveLength(1)
+    expect(mixed.container.textContent).toContain("Leathery")
+
+    const none = render(
+      <FragranceProfileSection
+        profile={toFragranceProfile({ metadata: { gender: "Unisex" } })}
+      />
+    )
+    expect(none.container.textContent).not.toContain("Family")
+  })
 })

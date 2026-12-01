@@ -90,8 +90,19 @@ function refinementLabel(refinement: Refinement, currencyCode: string) {
  * them. The free-text query is excluded by the connector's own defaults, so
  * only what the sidebar controls shows up here.
  */
-const CurrentRefinements = ({ currencyCode }: { currencyCode: string }) => {
-  const { items, refine } = useCurrentRefinements()
+const CurrentRefinements = ({
+  currencyCode,
+  excludedAttributes,
+}: {
+  currencyCode: string
+  /** Attributes whose chips never show (the page's locked filter). */
+  excludedAttributes?: string[]
+}) => {
+  const { items, refine } = useCurrentRefinements(
+    excludedAttributes
+      ? { excludedAttributes: ["query", ...excludedAttributes] }
+      : undefined
+  )
   const { canRefine: canClearAll, refine: clearAll } = useClearRefinements()
 
   const refinements = items.flatMap((item) => item.refinements)

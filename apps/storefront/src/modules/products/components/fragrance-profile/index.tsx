@@ -1,4 +1,10 @@
-import type { FragranceProfile } from "@lib/util/fragrance-profile"
+import { familyHref } from "@lib/fragrance-families"
+import {
+  toFamilyItems,
+  type FamilyItem,
+  type FragranceProfile,
+} from "@lib/util/fragrance-profile"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 const NOTE_GROUPS: Array<{ label: string; key: "top" | "middle" | "base" }> = [
   { label: "Top notes", key: "top" },
@@ -6,13 +12,38 @@ const NOTE_GROUPS: Array<{ label: string; key: "top" | "middle" | "base" }> = [
   { label: "Base notes", key: "base" },
 ]
 
+const FamilyValues = ({ items }: { items: FamilyItem[] }) => (
+  <>
+    {items.map((item, index) => (
+      <span key={item.label}>
+        {index > 0 && ", "}
+        {item.slug ? (
+          <LocalizedClientLink
+            href={familyHref(item.slug)}
+            className="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-gold-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2"
+          >
+            {item.label}
+          </LocalizedClientLink>
+        ) : (
+          item.label
+        )}
+      </span>
+    ))}
+  </>
+)
+
 const FragranceProfileSection = ({ profile }: { profile: FragranceProfile }) => {
   if (profile.isEmpty) {
     return null
   }
 
-  const rows = [
-    { label: "Family", value: profile.family },
+  const rows: Array<{ label: string; value: React.ReactNode }> = [
+    {
+      label: "Family",
+      value: profile.family && (
+        <FamilyValues items={toFamilyItems(profile.family)} />
+      ),
+    },
     { label: "Gender", value: profile.gender },
     { label: "Concentration", value: profile.concentration },
   ].filter((row) => row.value)

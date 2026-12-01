@@ -41,18 +41,39 @@ export const createPush =
   }
 
 /**
+ * A locked attribute belongs to the page, so the URL neither carries nor can
+ * set a refinement on it.
+ */
+const dropLocked = (state: IndexUiState, attribute?: string) => {
+  if (!attribute) {
+    return
+  }
+
+  for (const key of ["refinementList", "menu", "toggle"] as const) {
+    const group = state[key] as Record<string, unknown> | undefined
+
+    if (group && attribute in group) {
+      const { [attribute]: _dropped, ...rest } = group
+      ;(state as Record<string, unknown>)[key] = rest
+    }
+  }
+}
+
+/**
  * InstantSearch routing state mapping that carries `view` as a top-level
  * route key. InstantSearch UI state has no `view`, so it is read from the
  * caller on every write and dropped again when the route is read back.
  */
 export const createStateMapping = (
   indexName: string,
-  getView: () => CatalogView
+  getView: () => CatalogView,
+  lockedAttribute?: string
 ) => ({
   stateToRoute(uiState: UiState): CatalogRoute {
     // `configure` (hitsPerPage) is set by the page, not the visitor.
     const { configure: _configure, ...state } = uiState[indexName] ?? {}
     const route: CatalogRoute = { ...state }
+    dropLocked(route, lockedAttribute)
 
     if (getView() === "list") {
       route.view = "list"
@@ -66,6 +87,8 @@ export const createStateMapping = (
       configure: _configure,
       ...rest
     } = routeState
+
+    dropLocked(rest as IndexUiState, lockedAttribute)
 
     return { [indexName]: rest as IndexUiState }
   },
