@@ -16,8 +16,8 @@
  * repository's mergeMetadata merges it into the stored metadata (no other key
  * is lost) and an empty string deletes the key. Unchanged products are not
  * rewritten, so re-running is safe. Unknown SKUs/families and conflicting or
- * ambiguous rows are reported and skipped. product.updated is emitted by the
- * workflow, which re-indexes search (see docs/storefront/SEARCH_ARCHITECTURE.md).
+ * ambiguous rows are reported and skipped. product.updated reaches only this exec
+ * process, so run reindex-recent-products.ts afterwards to update search.
  */
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
@@ -109,7 +109,8 @@ export default async function importFragranceFamilies({ container }: ExecArgs) {
     logger.info("import-fragrance-families: dry run only. Add FRAGRANCE_APPLY=1 to write.")
   }
   logger.info(
-    "Next: confirm the family facet in /store. Product updates re-index search automatically; if the counts do not " +
-      "change, run `npx medusa exec ./src/scripts/sync-search-settings.ts` or restart the backend."
+    "Next: after writing, run `npx medusa exec ./src/scripts/reindex-recent-products.ts` from apps/backend. " +
+      "This is needed because exec processes do not reach the running backend's event bus; a backend with a Redis " +
+      "event bus may index automatically (unverified)."
   )
 }
