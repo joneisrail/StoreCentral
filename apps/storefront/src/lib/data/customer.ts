@@ -8,7 +8,6 @@ import {
   accountErrorStatus,
   mapAccountError,
 } from "@lib/util/account-errors"
-import medusaError from "@lib/util/medusa-error"
 import { HttpTypes } from "@medusajs/types"
 import { FetchError } from "@medusajs/js-sdk"
 import { revalidateTag } from "next/cache"
@@ -71,23 +70,35 @@ export const retrieveCustomer =
       .catch(() => null)
   }
 
-export const updateCustomer = async (body: HttpTypes.StoreUpdateCustomer) => {
+export const updateCustomer = async (
+  body: HttpTypes.StoreUpdateCustomer
+): Promise<AccountActionResult> => {
   const headers = await requireCustomerAuth()
 
-  // Signed out: no backend call. The profile forms show a fixed error.
+  // Signed out: no backend call.
   if (!headers) {
-    throw new Error(ACCOUNT_ERROR_MESSAGES.signed_out)
+    return {
+      ok: false,
+      code: "session_expired",
+      error: ACCOUNT_ERROR_MESSAGES.session_expired,
+    }
   }
 
-  const updateRes = await sdk.store.customer
-    .update(body, {}, headers)
-    .then(({ customer }) => customer)
-    .catch(medusaError)
+  try {
+    await sdk.store.customer.update(body, {}, headers)
+  } catch (error) {
+    console.error("Account profile update failed", accountErrorStatus(error) ?? "")
+    return {
+      ok: false,
+      code: "profile_failed",
+      error: ACCOUNT_ERROR_MESSAGES.profile_failed,
+    }
+  }
 
   const cacheTag = await getCacheTag("customers")
   revalidateTag(cacheTag)
 
-  return updateRes
+  return { ok: true }
 }
 
 export async function signup(

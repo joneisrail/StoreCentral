@@ -7,15 +7,18 @@ import Help from "@modules/order/components/help"
 import Items from "@modules/order/components/items"
 import OrderDetails from "@modules/order/components/order-details"
 import OrderSummary from "@modules/order/components/order-summary"
+import type { OrderTracking } from "@lib/util/tracking"
 import ShippingDetails from "@modules/order/components/shipping-details"
 import React from "react"
 
 type OrderDetailsTemplateProps = {
   order: HttpTypes.StoreOrder
+  tracking?: OrderTracking[]
 }
 
 const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
   order,
+  tracking = [],
 }) => {
   return (
     <div className="flex flex-col justify-center gap-y-4">
@@ -35,7 +38,7 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
       >
         <OrderDetails order={order} showStatus />
         <Items order={order} />
-        <ShippingDetails order={order} />
+        <ShippingDetails order={order} tracking={tracking} />
         <OrderSummary order={order} />
         <Help />
       </div>

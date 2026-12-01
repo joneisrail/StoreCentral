@@ -8,6 +8,9 @@ export type AccountErrorCode =
   | "signed_out"
   | "address_failed"
   | "transfer_failed"
+  | "transfer_action_failed"
+  | "session_expired"
+  | "profile_failed"
   | "unknown"
 
 /**
@@ -34,6 +37,10 @@ export const ACCOUNT_ERROR_MESSAGES: Record<AccountErrorCode, string> = {
     "We couldn't save that address. Please check the details and try again.",
   transfer_failed:
     "We couldn't request that transfer. Please check the order ID and try again.",
+  transfer_action_failed:
+    "We couldn't complete that transfer. The link may be invalid or expired.",
+  session_expired: "Please sign in again.",
+  profile_failed: "We couldn't save your changes. Please try again.",
   unknown: "Something went wrong. Please try again.",
 }
 

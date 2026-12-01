@@ -1,5 +1,5 @@
 import { convertToLocale } from "@lib/util/money"
-import { orderFulfillments } from "@lib/util/tracking"
+import { type OrderTracking, safeTrackingUrl } from "@lib/util/tracking"
 import { HttpTypes } from "@medusajs/types"
 import { Heading, Text } from "@modules/common/components/ui"
 
@@ -7,20 +7,24 @@ import Divider from "@modules/common/components/divider"
 
 type ShippingDetailsProps = {
   order: HttpTypes.StoreOrder
+  tracking?: OrderTracking[]
 }
 
 export const TRACKING_WAITING_TEXT =
   "Tracking will appear here once your order ships."
 
-const Tracking = ({ order }: ShippingDetailsProps) => {
-  const fulfillments = orderFulfillments(order)
+const Tracking = ({ tracking }: { tracking: OrderTracking[] }) => {
+  const fulfillments = tracking
   const hasLabels = fulfillments.some((f) => f.labels.length > 0)
 
   return (
     <div className="mt-8 flex flex-col gap-y-3" data-testid="order-tracking">
       <Text className="txt-medium-plus text-charcoal">Tracking</Text>
       {!hasLabels ? (
-        <Text className="txt-medium text-warm-grey" data-testid="tracking-waiting">
+        <Text
+          className="txt-medium text-warm-grey"
+          data-testid="tracking-waiting"
+        >
           {TRACKING_WAITING_TEXT}
         </Text>
       ) : (
@@ -41,27 +45,32 @@ const Tracking = ({ order }: ShippingDetailsProps) => {
                   {TRACKING_WAITING_TEXT}
                 </Text>
               ) : (
-                fulfillment.labels.map((label, labelIndex) => (
-                  <Text
-                    key={`${fulfillment.id}-${labelIndex}`}
-                    className="txt-medium text-warm-grey break-all"
-                    data-testid="tracking-entry"
-                  >
-                    {label.url ? (
-                      <a
-                        href={label.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center min-h-[44px] text-charcoal underline hover:text-gold-deep"
-                        data-testid="tracking-link"
-                      >
-                        {label.number ?? "Track shipment"}
-                      </a>
-                    ) : (
-                      <span data-testid="tracking-number">{label.number}</span>
-                    )}
-                  </Text>
-                ))
+                fulfillment.labels.map((label, labelIndex) => {
+                  const href = safeTrackingUrl(label.tracking_url)
+                  return (
+                    <Text
+                      key={`${fulfillment.id}-${labelIndex}`}
+                      className="txt-medium text-warm-grey break-all"
+                      data-testid="tracking-entry"
+                    >
+                      {href ? (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center min-h-[44px] text-charcoal underline hover:text-gold-deep"
+                          data-testid="tracking-link"
+                        >
+                          {label.tracking_number ?? "Track shipment"}
+                        </a>
+                      ) : (
+                        <span data-testid="tracking-number">
+                          {label.tracking_number}
+                        </span>
+                      )}
+                    </Text>
+                  )
+                })
               )}
             </li>
           ))}
@@ -71,7 +80,7 @@ const Tracking = ({ order }: ShippingDetailsProps) => {
   )
 }
 
-const ShippingDetails = ({ order }: ShippingDetailsProps) => {
+const ShippingDetails = ({ order, tracking = [] }: ShippingDetailsProps) => {
   return (
     <div>
       <Heading level="h2" className="flex flex-row text-2xl my-6 text-charcoal">
@@ -128,7 +137,7 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
           </Text>
         </div>
       </div>
-      <Tracking order={order} />
+      <Tracking tracking={tracking} />
       <Divider className="mt-8" />
     </div>
   )

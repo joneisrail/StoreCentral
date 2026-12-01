@@ -1,5 +1,5 @@
 import { requireCustomerAuth } from "@lib/data/require-customer"
-import { retrieveOrder } from "@lib/data/orders"
+import { retrieveOrder, retrieveOrderTracking } from "@lib/data/orders"
 import SignedOutAccount from "@modules/account/templates/signed-out"
 import OrderDetailsTemplate from "@modules/order/templates/order-details-template"
 import { Metadata } from "next"
@@ -39,5 +39,15 @@ export default async function OrderDetailPage(props: Props) {
     notFound()
   }
 
-  return <OrderDetailsTemplate order={order} />
+  const tracking = await retrieveOrderTracking(order.id)
+
+  // The client template gets no fulfillment data, only the projected tracking.
+  const { fulfillments: _fulfillments, ...orderWithoutFulfillments } = order
+
+  return (
+    <OrderDetailsTemplate
+      order={orderWithoutFulfillments as typeof order}
+      tracking={tracking}
+    />
+  )
 }

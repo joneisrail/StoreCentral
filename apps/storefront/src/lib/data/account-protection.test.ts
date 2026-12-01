@@ -65,6 +65,7 @@ import {
   createTransferRequest,
   declineTransferRequest,
   listOrders,
+  retrieveOrderTracking,
 } from "./orders"
 import {
   listWishlistAction,
@@ -94,10 +95,12 @@ describe("signed out: no backend call", () => {
     expect(anyBackendCall()).toBe(false)
   })
 
-  it("updateCustomer rejects with the fixed text", async () => {
-    await expect(updateCustomer({ first_name: "A" })).rejects.toThrow(
-      "Please sign in to continue."
-    )
+  it("updateCustomer returns the fixed sign-in-again text", async () => {
+    expect(await updateCustomer({ first_name: "A" })).toEqual({
+      ok: false,
+      code: "session_expired",
+      error: "Please sign in again.",
+    })
     expect(anyBackendCall()).toBe(false)
   })
 
@@ -136,6 +139,11 @@ describe("signed out: no backend call", () => {
         error: "Please sign in to continue.",
       })
     }
+    expect(anyBackendCall()).toBe(false)
+  })
+
+  it("retrieveOrderTracking returns [] without a request", async () => {
+    expect(await retrieveOrderTracking("order_1")).toEqual([])
     expect(anyBackendCall()).toBe(false)
   })
 
@@ -232,5 +240,80 @@ describe("signed in: address actions", () => {
     expect(result.error).toBe(
       "We couldn't request that transfer. Please check the order ID and try again."
     )
+  })
+
+  it("accept and decline failures show a fixed text, not the raw message", async () => {
+    backend.acceptTransfer.mockRejectedValueOnce(boom())
+    backend.declineTransfer.mockRejectedValueOnce(boom())
+    for (const result of [
+      await acceptTransferRequest("order_1", "tok"),
+      await declineTransferRequest("order_1", "tok"),
+    ]) {
+      expect(result.error).toBe(
+        "We couldn't complete that transfer. The link may be invalid or expired."
+      )
+      expect(JSON.stringify(result)).not.toContain("secret-123")
+    }
+  })
+
+  it("updateCustomer failure shows a fixed text; success returns ok", async () => {
+    backend.customerUpdate.mockRejectedValueOnce(boom())
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const failed = await updateCustomer({ first_name: "A" })
+    expect(failed).toMatchObject({
+      ok: false,
+      error: "We couldn't save your changes. Please try again.",
+    })
+    expect(JSON.stringify(failed)).not.toContain("secret-123")
+    backend.customerUpdate.mockResolvedValueOnce({})
+    expect(await updateCustomer({ first_name: "A" })).toEqual({ ok: true })
+  })
+
+  it("retrieveOrderTracking calls the customer route and projects the result", async () => {
+    backend.fetch.mockResolvedValueOnce({
+      fulfillments: [
+        {
+          id: "ful_1",
+          canceled_at: null,
+          data: { secret: 1 },
+          labels: [
+            {
+              tracking_number: "1Z",
+              tracking_url: "https://c.example/1Z",
+              label_url: "https://labels.example/l.pdf",
+            },
+          ],
+        },
+        { id: "ful_2", canceled_at: "2026-01-01", labels: [{ tracking_number: "X" }] },
+      ],
+    })
+    const result = await retrieveOrderTracking("order_1")
+    expect(backend.fetch.mock.calls[0][0]).toBe(
+      "/store/customers/me/orders/order_1/tracking"
+    )
+    expect(backend.fetch.mock.calls[0][1].headers).toEqual({
+      authorization: "Bearer t",
+    })
+    expect(result).toEqual([
+      {
+        id: "ful_1",
+        labels: [{ tracking_number: "1Z", tracking_url: "https://c.example/1Z" }],
+      },
+    ])
+  })
+
+  it("retrieveOrderTracking never throws", async () => {
+    backend.fetch.mockRejectedValueOnce(new Error("404"))
+    expect(await retrieveOrderTracking("order_1")).toEqual([])
+    backend.fetch.mockResolvedValueOnce("garbage")
+    expect(await retrieveOrderTracking("order_1")).toEqual([])
+  })
+
+  it("the order requests never ask for fulfillments", async () => {
+    const { ORDER_DETAIL_FIELDS, ORDER_LIST_FIELDS } = await import(
+      "@lib/util/order-fields"
+    )
+    expect(ORDER_DETAIL_FIELDS).not.toContain("fulfillment")
+    expect(ORDER_LIST_FIELDS).not.toContain("fulfillment")
   })
 })

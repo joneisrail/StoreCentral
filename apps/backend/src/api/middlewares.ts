@@ -46,6 +46,10 @@ export default defineMiddlewares({
     },
     ...wishlistMiddlewares,
     {
+      matcher: '/store/customers/me/orders*',
+      middlewares: [authenticate('customer', ['session', 'bearer'])],
+    },
+    {
       // The manual provider (pp_system_default) is for the POS only; without
       // this guard anyone with the storefront's publishable key could place
       // an unpaid order whose payment shows as authorized.

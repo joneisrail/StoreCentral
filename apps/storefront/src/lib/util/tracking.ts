@@ -1,11 +1,9 @@
-import type { HttpTypes } from "@medusajs/types"
-
 export type TrackingLabel = {
-  number: string | null
-  url: string | null
+  tracking_number: string | null
+  tracking_url: string | null
 }
 
-export type OrderFulfillmentView = {
+export type OrderTracking = {
   id: string
   labels: TrackingLabel[]
 }
@@ -33,30 +31,27 @@ const text = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value.trim() : null
 
 /**
- * The tracking labels of every fulfillment that has not been canceled. The
- * Store API types do not list `labels` on an order fulfillment, so the field
- * is read defensively.
+ * Projects the tracking route's response to `{ id, labels }` per fulfillment
+ * that has not been canceled. Only tracking_number and tracking_url are read;
+ * anything else in the payload is dropped.
  */
-export function orderFulfillments(
-  order: Pick<HttpTypes.StoreOrder, "fulfillments">
-): OrderFulfillmentView[] {
-  const fulfillments = Array.isArray(order.fulfillments)
-    ? (order.fulfillments as unknown as Array<Record<string, unknown>>)
-    : []
+export function projectTracking(raw: unknown): OrderTracking[] {
+  const list = (raw as { fulfillments?: unknown } | null)?.fulfillments
+  if (!Array.isArray(list)) return []
 
-  return fulfillments
-    .filter((f) => f && typeof f === "object" && !f.canceled_at)
+  return list
+    .filter(
+      (f): f is Record<string, unknown> =>
+        !!f && typeof f === "object" && !(f as { canceled_at?: unknown }).canceled_at
+    )
     .map((f, index) => {
-      const rawLabels = Array.isArray(f.labels)
-        ? (f.labels as Array<Record<string, unknown>>)
-        : []
-      const labels = rawLabels
-        .filter((l) => l && typeof l === "object")
+      const labels = (Array.isArray(f.labels) ? f.labels : [])
+        .filter((l): l is Record<string, unknown> => !!l && typeof l === "object")
         .map((l) => ({
-          number: text(l.tracking_number),
-          url: safeTrackingUrl(l.tracking_url) ?? safeTrackingUrl(l.label_url),
+          tracking_number: text(l.tracking_number),
+          tracking_url: text(l.tracking_url),
         }))
-        .filter((l) => l.number || l.url)
+        .filter((l) => l.tracking_number || l.tracking_url)
       return { id: text(f.id) ?? `fulfillment-${index}`, labels }
     })
 }

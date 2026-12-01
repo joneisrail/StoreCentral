@@ -6,6 +6,7 @@ import {
   ACCOUNT_ERROR_MESSAGES,
 } from "@lib/util/account-errors"
 import { ORDER_DETAIL_FIELDS, ORDER_LIST_FIELDS } from "@lib/util/order-fields"
+import { type OrderTracking, projectTracking } from "@lib/util/tracking"
 import { getAuthHeaders, getCacheOptions } from "./cookies"
 import { requireCustomerAuth } from "./require-customer"
 import { HttpTypes } from "@medusajs/types"
@@ -31,6 +32,31 @@ export const retrieveOrder = async (id: string) => {
     })
     .then(({ order }) => order)
     .catch((err) => medusaError(err))
+}
+
+/**
+ * Tracking for one of the signed-in customer's orders, from the customer-only
+ * tracking route. Only called by the account order page. Never throws: signed
+ * out, unknown order or any failure gives an empty list.
+ */
+export const retrieveOrderTracking = async (
+  orderId: string
+): Promise<OrderTracking[]> => {
+  const headers = await requireCustomerAuth()
+
+  if (!headers || typeof orderId !== "string" || !orderId) {
+    return []
+  }
+
+  try {
+    const raw = await sdk.client.fetch<unknown>(
+      `/store/customers/me/orders/${encodeURIComponent(orderId)}/tracking`,
+      { method: "GET", headers, cache: "no-store" }
+    )
+    return projectTracking(raw)
+  } catch {
+    return []
+  }
 }
 
 export const listOrders = async (
@@ -126,7 +152,11 @@ export const acceptTransferRequest = async (id: string, token: string) => {
   return await sdk.store.order
     .acceptTransfer(id, { token }, {}, headers)
     .then(({ order }) => ({ success: true, error: null, order }))
-    .catch((err) => ({ success: false, error: err.message, order: null }))
+    .catch(() => ({
+      success: false,
+      error: ACCOUNT_ERROR_MESSAGES.transfer_action_failed,
+      order: null,
+    }))
 }
 
 export const declineTransferRequest = async (id: string, token: string) => {
@@ -143,5 +173,9 @@ export const declineTransferRequest = async (id: string, token: string) => {
   return await sdk.store.order
     .declineTransfer(id, { token }, {}, headers)
     .then(({ order }) => ({ success: true, error: null, order }))
-    .catch((err) => ({ success: false, error: err.message, order: null }))
+    .catch(() => ({
+      success: false,
+      error: ACCOUNT_ERROR_MESSAGES.transfer_action_failed,
+      order: null,
+    }))
 }

@@ -24,12 +24,10 @@ const ProfileName: React.FC<MyInformationProps> = ({ customer }) => {
       last_name: formData.get("last_name") as string,
     }
 
-    try {
-      await updateCustomer(customer)
-      return { success: true, error: null }
-    } catch {
-      return { success: false, error: "We couldn't save your changes. Please try again." }
-    }
+    const result = await updateCustomer(customer)
+    return result.ok
+      ? { success: true, error: null }
+      : { success: false, error: result.error }
   }
 
   const [state, formAction] = useActionState(updateCustomerName, {
