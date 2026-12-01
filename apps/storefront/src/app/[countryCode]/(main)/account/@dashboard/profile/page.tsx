@@ -1,5 +1,8 @@
 import { Metadata } from "next"
 
+import { requireCustomerAuth } from "@lib/data/require-customer"
+import SignedOutAccount from "@modules/account/templates/signed-out"
+
 import ProfilePhone from "@modules/account//components/profile-phone"
 import ProfileBillingAddress from "@modules/account/components/profile-billing-address"
 import ProfileEmail from "@modules/account/components/profile-email"
@@ -15,6 +18,10 @@ export const metadata: Metadata = {
 }
 
 export default async function Profile() {
+  if (!(await requireCustomerAuth())) {
+    return <SignedOutAccount />
+  }
+
   const customer = await retrieveCustomer()
   const regions = await listRegions()
 
@@ -25,8 +32,8 @@ export default async function Profile() {
   return (
     <div className="w-full" data-testid="profile-page-wrapper">
       <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="text-2xl-semi">Profile</h1>
-        <p className="text-base-regular">
+        <h1 className="font-serif text-2xl-semi text-charcoal">Profile</h1>
+        <p className="text-base-regular text-charcoal">
           View and update your profile information, including your name, email,
           and phone number. You can also update your billing address, or change
           your password.
@@ -48,5 +55,5 @@ export default async function Profile() {
 }
 
 const Divider = () => {
-  return <div className="w-full h-px bg-gray-200" />
+  return <div className="w-full h-px bg-line" />
 }

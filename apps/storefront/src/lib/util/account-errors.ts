@@ -5,6 +5,9 @@ export type AccountErrorCode =
   | "reset_invalid"
   | "reset_unavailable"
   | "network"
+  | "signed_out"
+  | "address_failed"
+  | "transfer_failed"
   | "unknown"
 
 /**
@@ -26,6 +29,11 @@ export const ACCOUNT_ERROR_MESSAGES: Record<AccountErrorCode, string> = {
   reset_unavailable:
     "Password recovery is not available right now. Please try again later.",
   network: "We couldn't reach the store. Check your connection and try again.",
+  signed_out: "Please sign in to continue.",
+  address_failed:
+    "We couldn't save that address. Please check the details and try again.",
+  transfer_failed:
+    "We couldn't request that transfer. Please check the order ID and try again.",
   unknown: "Something went wrong. Please try again.",
 }
 

@@ -1,5 +1,8 @@
 import { Metadata } from "next"
 
+import { requireCustomerAuth } from "@lib/data/require-customer"
+import SignedOutAccount from "@modules/account/templates/signed-out"
+
 import { listWishlistAction } from "@lib/data/wishlist"
 import WishlistGrid from "@modules/wishlist/components/wishlist-grid"
 
@@ -11,6 +14,10 @@ export const metadata: Metadata = {
 export default async function WishlistPage(props: {
   params: Promise<{ countryCode: string }>
 }) {
+  if (!(await requireCustomerAuth())) {
+    return <SignedOutAccount />
+  }
+
   const { countryCode } = await props.params
   const result = await listWishlistAction()
 

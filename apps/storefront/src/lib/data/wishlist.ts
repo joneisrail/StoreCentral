@@ -2,7 +2,7 @@
 
 import { sdk } from "@lib/config"
 import { WISHLIST_ERROR_TEXT } from "@lib/util/wishlist-text"
-import { getAuthHeaders } from "./cookies"
+import { requireCustomerAuth } from "./require-customer"
 
 export type WishlistResult =
   | { ok: true; data: { product_ids: string[] } }
@@ -30,7 +30,7 @@ async function call(
   body?: Record<string, unknown>
 ): Promise<WishlistResult> {
   try {
-    const authHeaders = await getAuthHeaders()
+    const authHeaders = await requireCustomerAuth()
     if (!authHeaders) return fail()
     const res = await sdk.client.fetch<unknown>(path, {
       method,

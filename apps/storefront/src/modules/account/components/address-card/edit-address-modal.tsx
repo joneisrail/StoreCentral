@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  type AddressActionState,
   deleteCustomerAddress,
   updateCustomerAddress,
 } from "@lib/data/customer"
@@ -21,6 +22,8 @@ type EditAddressProps = {
   isActive?: boolean
 }
 
+const IDLE_STATE: AddressActionState = { ok: false, code: "unknown", error: "" }
+
 const EditAddress: React.FC<EditAddressProps> = ({
   region,
   address,
@@ -30,10 +33,11 @@ const EditAddress: React.FC<EditAddressProps> = ({
   const [successState, setSuccessState] = useState(false)
   const { state, open, close: closeModal } = useToggleState(false)
 
-  const [formState, formAction] = useActionState(updateCustomerAddress, {
-    success: false,
-    error: null,
-  } as { success: boolean; error: string | null })
+  const [formState, formAction] = useActionState(
+    updateCustomerAddress,
+    IDLE_STATE
+  )
+  const [removeError, setRemoveError] = useState<string | null>(null)
 
   const close = () => {
     setSuccessState(false)
@@ -48,14 +52,18 @@ const EditAddress: React.FC<EditAddressProps> = ({
   }, [successState])
 
   useEffect(() => {
-    if (formState.success) {
+    if (formState.ok) {
       setSuccessState(true)
     }
   }, [formState])
 
   const removeAddress = async () => {
     setRemoving(true)
-    await deleteCustomerAddress(address.id)
+    setRemoveError(null)
+    const result = await deleteCustomerAddress(address.id)
+    if (!result.ok) {
+      setRemoveError(result.error)
+    }
     setRemoving(false)
   }
 
@@ -63,29 +71,29 @@ const EditAddress: React.FC<EditAddressProps> = ({
     <>
       <div
         className={clx(
-          "border rounded-rounded p-5 min-h-[220px] h-full w-full flex flex-col justify-between transition-colors",
+          "border border-line bg-paper rounded-rounded p-5 min-h-[220px] h-full w-full flex flex-col justify-between transition-colors",
           {
-            "border-gray-900": isActive,
+            "border-charcoal": isActive,
           }
         )}
         data-testid="address-container"
       >
         <div className="flex flex-col">
           <Heading
-            className="text-left text-base-semi"
+            className="text-left text-base-semi text-charcoal break-words"
             data-testid="address-name"
           >
             {address.first_name} {address.last_name}
           </Heading>
           {address.company && (
             <Text
-              className="txt-compact-small text-ui-fg-base"
+              className="txt-compact-small text-charcoal"
               data-testid="address-company"
             >
               {address.company}
             </Text>
           )}
-          <Text className="flex flex-col text-left text-base-regular mt-2">
+          <Text className="flex flex-col text-left text-base-regular text-charcoal break-words mt-2">
             <span data-testid="address-address">
               {address.address_1}
               {address.address_2 && <span>, {address.address_2}</span>}
@@ -101,7 +109,7 @@ const EditAddress: React.FC<EditAddressProps> = ({
         </div>
         <div className="flex items-center gap-x-4">
           <button
-            className="text-small-regular text-ui-fg-base flex items-center gap-x-2"
+            className="text-small-regular text-charcoal flex items-center gap-x-2 min-h-[44px] hover:text-gold-deep"
             onClick={open}
             data-testid="address-edit-button"
           >
@@ -109,7 +117,7 @@ const EditAddress: React.FC<EditAddressProps> = ({
             Edit
           </button>
           <button
-            className="text-small-regular text-ui-fg-base flex items-center gap-x-2"
+            className="text-small-regular text-charcoal flex items-center gap-x-2 min-h-[44px] hover:text-gold-deep"
             onClick={removeAddress}
             data-testid="address-delete-button"
           >
@@ -117,6 +125,15 @@ const EditAddress: React.FC<EditAddressProps> = ({
             Remove
           </button>
         </div>
+        {removeError && (
+          <p
+            role="alert"
+            className="text-rose-700 text-small-regular pt-2"
+            data-testid="address-remove-error"
+          >
+            {removeError}
+          </p>
+        )}
       </div>
 
       <Modal isOpen={state} close={close} data-testid="edit-address-modal">
@@ -167,7 +184,7 @@ const EditAddress: React.FC<EditAddressProps> = ({
                 defaultValue={address.address_2 || undefined}
                 data-testid="address-2-input"
               />
-              <div className="grid grid-cols-[144px_1fr] gap-x-2">
+              <div className="grid grid-cols-[minmax(0,144px)_minmax(0,1fr)] gap-x-2">
                 <Input
                   label="Postal code"
                   name="postal_code"
@@ -208,8 +225,12 @@ const EditAddress: React.FC<EditAddressProps> = ({
                 data-testid="phone-input"
               />
             </div>
-            {formState.error && (
-              <div className="text-rose-500 text-small-regular py-2">
+            {!formState.ok && formState.error && (
+              <div
+                role="alert"
+                className="text-rose-700 text-small-regular py-2"
+                data-testid="address-error"
+              >
                 {formState.error}
               </div>
             )}
@@ -220,7 +241,7 @@ const EditAddress: React.FC<EditAddressProps> = ({
                 type="reset"
                 variant="secondary"
                 onClick={close}
-                className="h-10"
+                className="h-11"
                 data-testid="cancel-button"
               >
                 Cancel

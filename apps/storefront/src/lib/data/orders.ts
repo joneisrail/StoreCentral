@@ -2,7 +2,12 @@
 
 import { sdk } from "@lib/config"
 import medusaError from "@lib/util/medusa-error"
+import {
+  ACCOUNT_ERROR_MESSAGES,
+} from "@lib/util/account-errors"
+import { ORDER_DETAIL_FIELDS, ORDER_LIST_FIELDS } from "@lib/util/order-fields"
 import { getAuthHeaders, getCacheOptions } from "./cookies"
+import { requireCustomerAuth } from "./require-customer"
 import { HttpTypes } from "@medusajs/types"
 
 export const retrieveOrder = async (id: string) => {
@@ -18,8 +23,7 @@ export const retrieveOrder = async (id: string) => {
     .fetch<HttpTypes.StoreOrderResponse>(`/store/orders/${id}`, {
       method: "GET",
       query: {
-        fields:
-          "*payment_collections.payments,*items,*items.metadata,*items.variant,*items.product",
+        fields: ORDER_DETAIL_FIELDS,
       },
       headers,
       next,
@@ -34,8 +38,11 @@ export const listOrders = async (
   offset: number = 0,
   filters?: Record<string, unknown>
 ) => {
-  const headers = {
-    ...(await getAuthHeaders()),
+  const headers = await requireCustomerAuth()
+
+  // Signed out: no backend call, nothing to list.
+  if (!headers) {
+    return []
   }
 
   const next = {
@@ -49,7 +56,7 @@ export const listOrders = async (
         limit,
         offset,
         order: "-created_at",
-        fields: "*items,+items.metadata,*items.variant,*items.product",
+        fields: ORDER_LIST_FIELDS,
         ...filters,
       },
       headers,
@@ -78,7 +85,15 @@ export const createTransferRequest = async (
     return { success: false, error: "Order ID is required", order: null }
   }
 
-  const headers = await getAuthHeaders()
+  const headers = await requireCustomerAuth()
+
+  if (!headers) {
+    return {
+      success: false,
+      error: ACCOUNT_ERROR_MESSAGES.signed_out,
+      order: null,
+    }
+  }
 
   return await sdk.store.order
     .requestTransfer(
@@ -90,11 +105,23 @@ export const createTransferRequest = async (
       headers
     )
     .then(({ order }) => ({ success: true, error: null, order }))
-    .catch((err) => ({ success: false, error: err.message, order: null }))
+    .catch(() => ({
+      success: false,
+      error: ACCOUNT_ERROR_MESSAGES.transfer_failed,
+      order: null,
+    }))
 }
 
 export const acceptTransferRequest = async (id: string, token: string) => {
-  const headers = await getAuthHeaders()
+  const headers = await requireCustomerAuth()
+
+  if (!headers) {
+    return {
+      success: false,
+      error: ACCOUNT_ERROR_MESSAGES.signed_out,
+      order: null,
+    }
+  }
 
   return await sdk.store.order
     .acceptTransfer(id, { token }, {}, headers)
@@ -103,7 +130,15 @@ export const acceptTransferRequest = async (id: string, token: string) => {
 }
 
 export const declineTransferRequest = async (id: string, token: string) => {
-  const headers = await getAuthHeaders()
+  const headers = await requireCustomerAuth()
+
+  if (!headers) {
+    return {
+      success: false,
+      error: ACCOUNT_ERROR_MESSAGES.signed_out,
+      order: null,
+    }
+  }
 
   return await sdk.store.order
     .declineTransfer(id, { token }, {}, headers)

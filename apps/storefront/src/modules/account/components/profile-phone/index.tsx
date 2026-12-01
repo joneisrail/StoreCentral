@@ -26,8 +26,8 @@ const ProfileEmail: React.FC<MyInformationProps> = ({ customer }) => {
     try {
       await updateCustomer(customer)
       return { success: true, error: null }
-    } catch (error) {
-      return { success: false, error: String(error) }
+    } catch {
+      return { success: false, error: "We couldn't save your changes. Please try again." }
     }
   }
 

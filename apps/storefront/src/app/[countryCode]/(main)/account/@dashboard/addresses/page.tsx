@@ -1,4 +1,7 @@
 import { Metadata } from "next"
+
+import { requireCustomerAuth } from "@lib/data/require-customer"
+import SignedOutAccount from "@modules/account/templates/signed-out"
 import { notFound } from "next/navigation"
 
 import AddressBook from "@modules/account/components/address-book"
@@ -14,6 +17,10 @@ export const metadata: Metadata = {
 export default async function Addresses(props: {
   params: Promise<{ countryCode: string }>
 }) {
+  if (!(await requireCustomerAuth())) {
+    return <SignedOutAccount />
+  }
+
   const params = await props.params
   const { countryCode } = params
   const customer = await retrieveCustomer()
@@ -26,8 +33,10 @@ export default async function Addresses(props: {
   return (
     <div className="w-full" data-testid="addresses-page-wrapper">
       <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="text-2xl-semi">Shipping Addresses</h1>
-        <p className="text-base-regular">
+        <h1 className="font-serif text-2xl-semi text-charcoal">
+          Shipping Addresses
+        </h1>
+        <p className="text-base-regular text-charcoal">
           View and update your shipping addresses, you can add as many as you
           like. Saving your addresses will make them available during checkout.
         </p>

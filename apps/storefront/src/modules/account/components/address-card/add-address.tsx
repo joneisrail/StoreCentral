@@ -4,13 +4,15 @@ import { Plus } from "@medusajs/icons"
 import { Button, Heading } from "@modules/common/components/ui"
 import { useActionState, useEffect, useState } from "react"
 
-import { addCustomerAddress } from "@lib/data/customer"
+import { type AddressActionState, addCustomerAddress } from "@lib/data/customer"
 import useToggleState from "@lib/hooks/use-toggle-state"
 import { HttpTypes } from "@medusajs/types"
 import CountrySelect from "@modules/checkout/components/country-select"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
 import Modal from "@modules/common/components/modal"
+
+const IDLE_STATE: AddressActionState = { ok: false, code: "unknown", error: "" }
 
 const AddAddress = ({
   region,
@@ -21,10 +23,10 @@ const AddAddress = ({
   const [successState, setSuccessState] = useState(false)
   const { state, open, close: closeModal } = useToggleState(false)
 
-  const [formState, formAction] = useActionState(addCustomerAddress, {
-    success: false,
-    error: null,
-  } as { success: boolean; error: string | null })
+  const [formState, formAction] = useActionState(
+    addCustomerAddress,
+    IDLE_STATE
+  )
 
   const close = () => {
     setSuccessState(false)
@@ -39,7 +41,7 @@ const AddAddress = ({
   }, [successState])
 
   useEffect(() => {
-    if (formState.success) {
+    if (formState.ok) {
       setSuccessState(true)
     }
   }, [formState])
@@ -47,11 +49,11 @@ const AddAddress = ({
   return (
     <>
       <button
-        className="border border-ui-border-base rounded-rounded p-5 min-h-[220px] h-full w-full flex flex-col justify-between"
+        className="border border-line-strong bg-paper text-charcoal rounded-rounded p-5 min-h-[220px] h-full w-full flex flex-col justify-between hover:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep"
         onClick={open}
         data-testid="add-address-button"
       >
-        <span className="text-base-semi">New address</span>
+        <span className="font-serif text-base-semi">New address</span>
         <Plus />
       </button>
 
@@ -97,7 +99,7 @@ const AddAddress = ({
                 autoComplete="address-line2"
                 data-testid="address-2-input"
               />
-              <div className="grid grid-cols-[144px_1fr] gap-x-2">
+              <div className="grid grid-cols-[minmax(0,144px)_minmax(0,1fr)] gap-x-2">
                 <Input
                   label="Postal code"
                   name="postal_code"
@@ -133,9 +135,10 @@ const AddAddress = ({
                 data-testid="phone-input"
               />
             </div>
-            {formState.error && (
+            {!formState.ok && formState.error && (
               <div
-                className="text-rose-500 text-small-regular py-2"
+                role="alert"
+                className="text-rose-700 text-small-regular py-2"
                 data-testid="address-error"
               >
                 {formState.error}
@@ -148,7 +151,7 @@ const AddAddress = ({
                 type="reset"
                 variant="secondary"
                 onClick={close}
-                className="h-10"
+                className="h-11"
                 data-testid="cancel-button"
               >
                 Cancel
