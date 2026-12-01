@@ -29,7 +29,7 @@ const AccountNav = ({
         {route !== "/account" ? (
           <LocalizedClientLink
             href="/account"
-            className="flex items-center gap-x-2 text-small-regular py-2"
+            className="flex items-center gap-x-2 text-small-regular text-charcoal min-h-[44px] py-2"
             data-testid="account-main-link"
           >
             <>
@@ -39,7 +39,7 @@ const AccountNav = ({
           </LocalizedClientLink>
         ) : (
           <>
-            <div className="text-xl-semi mb-4 px-8">
+            <div className="font-serif text-xl-semi text-charcoal mb-4 px-8 break-words">
               Hello {customer?.first_name}
             </div>
             <div className="text-base-regular">
@@ -47,7 +47,7 @@ const AccountNav = ({
                 <li>
                   <LocalizedClientLink
                     href="/account/profile"
-                    className="flex items-center justify-between py-4 border-b border-gray-200 px-8"
+                    className="flex items-center justify-between py-4 min-h-[44px] border-b border-line px-8 text-charcoal"
                     data-testid="profile-link"
                   >
                     <>
@@ -62,7 +62,7 @@ const AccountNav = ({
                 <li>
                   <LocalizedClientLink
                     href="/account/addresses"
-                    className="flex items-center justify-between py-4 border-b border-gray-200 px-8"
+                    className="flex items-center justify-between py-4 min-h-[44px] border-b border-line px-8 text-charcoal"
                     data-testid="addresses-link"
                   >
                     <>
@@ -77,7 +77,7 @@ const AccountNav = ({
                 <li>
                   <LocalizedClientLink
                     href="/account/orders"
-                    className="flex items-center justify-between py-4 border-b border-gray-200 px-8"
+                    className="flex items-center justify-between py-4 min-h-[44px] border-b border-line px-8 text-charcoal"
                     data-testid="orders-link"
                   >
                     <div className="flex items-center gap-x-2">
@@ -90,7 +90,7 @@ const AccountNav = ({
                 <li>
                   <LocalizedClientLink
                     href="/account/wishlist"
-                    className="flex items-center justify-between py-4 border-b border-gray-200 px-8"
+                    className="flex items-center justify-between py-4 min-h-[44px] border-b border-line px-8 text-charcoal"
                     data-testid="wishlist-link"
                   >
                     <div className="flex items-center gap-x-2">
@@ -102,7 +102,7 @@ const AccountNav = ({
                 <li>
                   <button
                     type="button"
-                    className="flex items-center justify-between py-4 border-b border-gray-200 px-8 w-full"
+                    className="flex items-center justify-between py-4 min-h-[44px] border-b border-line px-8 text-charcoal w-full"
                     onClick={handleLogout}
                     data-testid="logout-button"
                   >
@@ -121,7 +121,7 @@ const AccountNav = ({
       <div className="hidden small:block" data-testid="account-nav">
         <div>
           <div className="pb-4">
-            <h3 className="text-base-semi">Account</h3>
+            <h3 className="font-serif text-large-semi text-charcoal">Account</h3>
           </div>
           <div className="text-base-regular">
             <ul className="flex mb-0 justify-start items-start flex-col gap-y-4">
@@ -170,9 +170,10 @@ const AccountNav = ({
                   Wishlist
                 </AccountNavLink>
               </li>
-              <li className="text-grey-700">
+              <li className="text-charcoal">
                 <button
                   type="button"
+                  className="inline-flex items-center min-h-[44px] hover:text-gold-deep"
                   onClick={handleLogout}
                   data-testid="logout-button"
                 >
@@ -204,8 +205,8 @@ const AccountNavLink = ({
   return (
     <LocalizedClientLink
       href={href}
-      className={clx("text-ui-fg-subtle hover:text-ui-fg-base", {
-        "text-ui-fg-base font-semibold": active,
+      className={clx("inline-flex items-center min-h-[44px] text-warm-grey hover:text-charcoal", {
+        "text-charcoal font-semibold": active,
       })}
       data-testid={dataTestId}
     >

@@ -19,18 +19,18 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
 }) => {
   return (
     <div className="flex flex-col justify-center gap-y-4">
-      <div className="flex gap-2 justify-between items-center">
-        <h1 className="text-2xl-semi">Order details</h1>
+      <div className="flex flex-wrap gap-2 justify-between items-center">
+        <h1 className="font-serif text-2xl-semi text-charcoal">Order details</h1>
         <LocalizedClientLink
           href="/account/orders"
-          className="flex gap-2 items-center text-warm-grey hover:text-gold-deep"
+          className="flex gap-2 items-center min-h-[44px] text-warm-grey hover:text-gold-deep"
           data-testid="back-to-overview-button"
         >
           <XMark /> Back to overview
         </LocalizedClientLink>
       </div>
       <div
-        className="flex flex-col gap-4 h-full bg-paper w-full"
+        className="flex flex-col gap-4 h-full bg-paper w-full min-w-0 break-words"
         data-testid="order-details-container"
       >
         <OrderDetails order={order} showStatus />
