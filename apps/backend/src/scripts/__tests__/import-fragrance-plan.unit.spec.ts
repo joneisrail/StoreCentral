@@ -106,3 +106,79 @@ describe("planImport", () => {
     expect(conflict.errors).toEqual([{ line: 3, message: expect.stringContaining("conflict") }])
   })
 })
+
+describe("planImport whole-product skips", () => {
+  const sibling = [
+    { id: "q1", handle: "omega", metadata: {}, skus: ["Q-A", "Q-B"] },
+  ]
+
+  it("skips every row of a product when one row has an unknown family", () => {
+    const plan = planImport(
+      [
+        { sku: "Q-A", families: "Woody; Leathery" },
+        { sku: "Q-B", families: "Woody" },
+      ],
+      sibling
+    )
+    expect(plan.updates).toEqual([])
+    expect(plan.errors.map((e) => e.line)).toEqual([2, 3])
+    expect(plan.errors[0].message).toContain("product left unchanged")
+    expect(plan.errors[1].message).toContain("product is left unchanged")
+  })
+
+  it("skips a sibling row that comes before the unknown-family row", () => {
+    const plan = planImport(
+      [
+        { sku: "Q-B", families: "Woody" },
+        { sku: "Q-A", families: "Leathery" },
+      ],
+      sibling
+    )
+    expect(plan.updates).toEqual([])
+    expect(plan.errors.map((e) => e.line)).toEqual([2, 3])
+  })
+
+  it("an ambiguous sku leaves the products it could mean unchanged, other rows included", () => {
+    const shared = [
+      { id: "a", handle: "a", metadata: {}, skus: ["DUP", "A-ONLY"] },
+      { id: "b", handle: "b", metadata: {}, skus: ["DUP"] },
+    ]
+    const plan = planImport(
+      [
+        { sku: "DUP", families: "Oud" },
+        { sku: "A-ONLY", families: "Woody" },
+      ],
+      shared
+    )
+    expect(plan.updates).toEqual([])
+    expect(plan.errors.map((e) => e.line)).toEqual([2, 3])
+    expect(plan.errors[0].message).toContain("left unchanged")
+  })
+
+  it("a sku/handle mismatch leaves both products unchanged, other rows included", () => {
+    const plan = planImport(
+      [
+        { sku: "SKU-1", handle: "beta", families: "Oud" },
+        { sku: "SKU-1B", families: "Woody" },
+        { sku: "SKU-2", families: "Fresh" },
+      ],
+      products
+    )
+    expect(plan.updates).toEqual([])
+    expect(plan.errors.map((e) => e.line)).toEqual([2, 3, 4])
+    expect(plan.errors[0].message).toContain("both products left unchanged")
+  })
+
+  it("ignores one leading quote on sku and handle (the export's formula guard)", () => {
+    const plan = planImport(
+      [
+        { sku: "'sku-2", families: "Fresh" },
+        { sku: "", handle: "'gamma", families: "oud" },
+        { sku: "''SKU-1", families: "oud" },
+      ],
+      products
+    )
+    expect(plan.updates.map((u) => u.id)).toEqual(["p2", "p3"])
+    expect(plan.unknownSkus).toEqual(["'SKU-1"])
+  })
+})

@@ -12,8 +12,9 @@
  * A row with any unknown family is skipped whole and reported.
  *
  * An empty families cell is skipped unless FRAGRANCE_CLEAR_EMPTY=1 (then the
- * key is cleared). Only metadata.fragrance_family changes; the existing
- * metadata is spread so no other key is lost. Unchanged products are not
+ * key is cleared). Only metadata.fragrance_family is sent: the product
+ * repository's mergeMetadata merges it into the stored metadata (no other key
+ * is lost) and an empty string deletes the key. Unchanged products are not
  * rewritten, so re-running is safe. Unknown SKUs/families and conflicting or
  * ambiguous rows are reported and skipped. product.updated is emitted by the
  * workflow, which re-indexes search (see docs/storefront/SEARCH_ARCHITECTURE.md).
@@ -99,7 +100,7 @@ export default async function importFragranceFamilies({ container }: ExecArgs) {
             // Medusa merges metadata: only this key is sent; "" deletes it.
             metadata: { fragrance_family: u.families.length ? u.families : "" },
           })),
-        } as any,
+        },
       })
       logger.info(`import-fragrance-families: updated ${Math.min(i + BATCH, plan.updates.length)}/${plan.updates.length}`)
     }

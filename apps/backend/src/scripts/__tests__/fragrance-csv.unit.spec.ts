@@ -1,4 +1,4 @@
-import { parseCsv, toCsv } from "../helpers/fragrance-csv"
+import { neutraliseCell, parseCsv, planImport, toCsv } from "../helpers/fragrance-csv"
 
 describe("parseCsv", () => {
   it("handles BOM, CRLF, blank lines and lowercased headers", () => {
@@ -20,5 +20,28 @@ describe("parseCsv", () => {
 describe("toCsv", () => {
   it("quotes cells that need it", () => {
     expect(toCsv(["a", "b"], [['x,y', 'q"r']])).toBe('a,b\r\n"x,y","q""r"\r\n')
+  })
+})
+
+describe("neutraliseCell", () => {
+  it("quotes cells a spreadsheet would run as formulas", () => {
+    for (const v of ["=1+1", "+SUM(A1)", "-5", "@x", "\tx", "\rx"]) {
+      expect(neutraliseCell(v)).toBe(`'${v}`)
+    }
+    for (const v of ["", "SKU-1", "Dior 'Sauvage'", "a=b"]) {
+      expect(neutraliseCell(v)).toBe(v)
+    }
+  })
+
+  it("round-trips through CSV and the importer", () => {
+    const csv = toCsv(["sku", "handle", "families"], [[neutraliseCell("-77"), neutraliseCell("=x"), "Oud"]])
+    const rows = parseCsv(csv)
+    expect(rows[0].sku).toBe("'-77")
+    const plan = planImport(
+      rows,
+      [{ id: "p", handle: "=x", metadata: {}, skus: ["-77"] }]
+    )
+    expect(plan.updates.map((u) => u.id)).toEqual(["p"])
+    expect(plan.unknownSkus).toEqual([])
   })
 })

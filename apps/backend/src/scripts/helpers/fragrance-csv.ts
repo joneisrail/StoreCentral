@@ -72,6 +72,11 @@ function quote(value: string): string {
   return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
 }
 
+/** Prefixes a single quote to a text cell a spreadsheet would run as a formula. */
+export function neutraliseCell(value: string): string {
+  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+}
+
 export function toCsv(header: string[], rows: string[][]): string {
   return [header, ...rows].map((r) => r.map(quote).join(",")).join("\r\n") + "\r\n"
 }
@@ -99,6 +104,11 @@ export type ImportPlan = {
   errors: Array<{ line: number; message: string }>
 }
 
+/** Trims; drops one leading `'` (the export's formula guard) and re-trims. */
+function stripFormulaGuard(value: string): string {
+  return value.trim().replace(/^'/, "").trim()
+}
+
 function currentFamilies(metadata: PlanProduct["metadata"]): string[] {
   const raw = metadata?.fragrance_family
   const items = typeof raw === "string" ? raw.split(",") : Array.isArray(raw) ? raw : []
@@ -119,7 +129,11 @@ const sameSet = (a: string[], b: string[]) => {
  * SKU): equal families are merged, conflicting ones are reported in `errors`
  * and the product is skipped. A SKU shared by two products is ambiguous and
  * skipped. A row with any unknown family is skipped whole (reported in
- * `errors`), never guessed or partially applied.
+ * `errors`), never guessed or partially applied: the whole product is then
+ * left unchanged, so a sibling variant row cannot write a partial result. The
+ * same holds for an ambiguous sku or a sku/handle mismatch. A leading `'` on
+ * sku or handle (added by the template export to neutralise spreadsheet
+ * formulas) is ignored.
  */
 export function planImport(
   rows: Array<Record<string, string>>,
@@ -144,13 +158,28 @@ export function planImport(
     { product: PlanProduct; families: string[]; sku?: string; handle?: string; line: number }
   >()
   const conflicted = new Set<string>()
+  // Products blocked by a bad row, and every row line seen for each product.
+  const blocked = new Set<string>()
+  const linesByProduct = new Map<string, number[]>()
+  const erroredLines = new Set<number>()
+  const fail = (line: number, message: string) => {
+    erroredLines.add(line)
+    plan.errors.push({ line, message })
+  }
+  const block = (...ids: string[]) =>
+    ids.forEach((id) => {
+      conflicted.add(id)
+      blocked.add(id)
+    })
+  const noteLine = (id: string, line: number) =>
+    linesByProduct.set(id, [...(linesByProduct.get(id) ?? []), line])
 
   rows.forEach((row, index) => {
     const line: number = (row as any).__line ?? index + 2
-    const sku = (row.sku ?? "").trim()
-    const handle = (row.handle ?? "").trim()
+    const sku = stripFormulaGuard(row.sku ?? "")
+    const handle = stripFormulaGuard(row.handle ?? "")
     if (!sku && !handle) {
-      plan.errors.push({ line, message: "row has neither sku or handle" })
+      fail(line, "row has neither sku or handle")
       return
     }
 
@@ -158,7 +187,12 @@ export function planImport(
     if (sku) {
       const matches = bySku.get(sku.toLowerCase()) ?? []
       if (matches.length > 1) {
-        plan.errors.push({ line, message: `sku ${sku} is ambiguous: it belongs to ${matches.length} products` })
+        block(...matches.map((m) => m.id))
+        matches.forEach((m) => noteLine(m.id, line))
+        fail(
+          line,
+          `sku ${sku} is ambiguous: it belongs to ${matches.length} products; row skipped and those products left unchanged`
+        )
         return
       }
       product = matches[0]
@@ -166,10 +200,13 @@ export function planImport(
     if (product && handle) {
       const named = byHandle.get(handle.toLowerCase())
       if (named && named.id !== product.id) {
-        plan.errors.push({
+        block(product.id, named.id)
+        noteLine(product.id, line)
+        noteLine(named.id, line)
+        fail(
           line,
-          message: `sku ${sku} belongs to ${product.handle ?? product.id} but handle ${handle} names a different product; row skipped`,
-        })
+          `sku ${sku} belongs to ${product.handle ?? product.id} but handle ${handle} names a different product; row skipped and both products left unchanged`
+        )
         return
       }
     }
@@ -179,14 +216,16 @@ export function planImport(
       return
     }
 
+    noteLine(product.id, line)
     const cell = row.families ?? ""
     const parsed = parseFamilyCell(cell)
     for (const value of parsed.unknown) plan.unknownFamilies.push({ line, value })
     if (parsed.unknown.length) {
-      plan.errors.push({
+      block(product.id)
+      fail(
         line,
-        message: `unknown family ${parsed.unknown.map((v) => `"${v}"`).join(", ")}; whole row skipped, product left unchanged`,
-      })
+        `unknown family ${parsed.unknown.map((v) => `"${v}"`).join(", ")}; whole row skipped, product left unchanged (all its rows are skipped)`
+      )
       return
     }
     if (!cell.trim() && !options.clearEmpty) return
@@ -195,10 +234,7 @@ export function planImport(
     if (earlier) {
       if (!sameSet(earlier.families, parsed.families)) {
         conflicted.add(product.id)
-        plan.errors.push({
-          line,
-          message: `conflict: rows for the same product (line ${earlier.line}) list different families`,
-        })
+        fail(line, `conflict: rows for the same product (line ${earlier.line}) list different families`)
       }
       return
     }
@@ -210,6 +246,16 @@ export function planImport(
       line,
     })
   })
+
+  // Every other row of a blocked product is skipped too; say so, so no line
+  // looks applied.
+  for (const id of blocked) {
+    for (const line of linesByProduct.get(id) ?? []) {
+      if (erroredLines.has(line)) continue
+      fail(line, "row skipped: another row for the same product has a problem, so the product is left unchanged")
+    }
+  }
+  plan.errors.sort((a, b) => a.line - b.line)
 
   for (const [id, w] of wanted) {
     if (conflicted.has(id)) continue

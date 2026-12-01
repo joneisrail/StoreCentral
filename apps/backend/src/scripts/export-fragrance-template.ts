@@ -11,13 +11,19 @@
  * If you edit it in a spreadsheet, save the sku column as Text so leading
  * zeros and long numbers are kept (otherwise SKUs will not be found on import).
  * Valid families: see FRAGRANCE_FAMILIES (separate several with `;`).
+ *
+ * Spreadsheet safety: a text cell (sku, handle, brand, title) that starts with
+ * `=`, `+`, `-`, `@`, a tab or a carriage return would be run as a formula by
+ * a spreadsheet, so it is written with a leading `'`. That quote is visible in
+ * the spreadsheet cell; the import ignores one leading `'` on sku and handle,
+ * so a round-tripped template still matches.
  */
 import { writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import type { ExecArgs } from "@medusajs/framework/types"
 import { toBrands, toMetadataValues, toSkus } from "../search/helpers/fragrance"
-import { toCsv } from "./helpers/fragrance-csv"
+import { neutraliseCell, toCsv } from "./helpers/fragrance-csv"
 
 const PAGE = 500
 
@@ -49,7 +55,9 @@ export default async function exportFragranceTemplate({ container }: ExecArgs) {
       const families = toMetadataValues(p.metadata, "fragrance_family").join("; ")
       const skus = toSkus(p.variants)
       for (const sku of skus.length ? skus : [""]) {
-        rows.push([sku, p.handle ?? "", brand, p.title ?? "", families])
+        rows.push(
+          [sku, p.handle ?? "", brand, p.title ?? ""].map(neutraliseCell).concat(families)
+        )
       }
     }
     if ((data as any[]).length < PAGE) break
