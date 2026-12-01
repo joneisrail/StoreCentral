@@ -117,6 +117,15 @@ describe("toFamilyItems", () => {
     expect(profile.family).toBe("woody, OUD, Leathery")
   })
 
+  it("shows one item for case-variant duplicates, so keys stay unique", () => {
+    expect(toFamilyItems(["Woody", "woody", "WOODY"])).toEqual([
+      { label: "Woody", slug: "woody" },
+    ])
+    expect(toFamilyItems("Leathery, leathery")).toEqual([
+      { label: "Leathery", slug: null },
+    ])
+  })
+
   it("is empty with no family", () => {
     expect(toFamilyItems(toFragranceProfile({}).family)).toEqual([])
   })
