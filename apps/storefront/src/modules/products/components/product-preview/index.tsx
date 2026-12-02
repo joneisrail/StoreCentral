@@ -30,6 +30,8 @@ export type ProductCardViewProps = {
   /** Rendered below the text, outside the card link (e.g. quick add). */
   footer?: ReactNode
   layout?: "grid" | "list"
+  /** Load the image eagerly with high fetch priority (above the fold). */
+  priority?: boolean
 }
 
 export function ProductCardView({
@@ -42,6 +44,7 @@ export function ProductCardView({
   actions,
   footer,
   layout = "grid",
+  priority = false,
 }: ProductCardViewProps) {
   const isList = layout === "list"
 
@@ -60,6 +63,7 @@ export function ProductCardView({
               thumbnail={thumbnail}
               size="full"
               alt=""
+              priority={priority}
               sizes={isList ? LIST_SIZES : GRID_SIZES}
               data-testid="product-thumbnail"
             />

@@ -98,4 +98,21 @@ describe("CatalogCard", () => {
       document.querySelector("[data-testid=product-wrapper]")?.className
     ).not.toContain("flex")
   })
+
+  it("loads the image lazily by default and eagerly with high priority when asked", () => {
+    const withImage = { ...hit, thumbnail: "/oud.jpg" } as CatalogHit
+    const { container } = render(
+      <CatalogCard hit={withImage} currencyCode="usd" view="grid" />
+    )
+    const lazy = container.querySelector("img") as HTMLImageElement
+    expect(lazy.getAttribute("loading")).toBe("lazy")
+    expect(lazy.getAttribute("fetchpriority")).not.toBe("high")
+    cleanup()
+
+    const eager = render(
+      <CatalogCard hit={withImage} currencyCode="usd" view="grid" priority />
+    ).container.querySelector("img") as HTMLImageElement
+    expect(eager.getAttribute("loading")).not.toBe("lazy")
+    expect(eager.getAttribute("fetchpriority")).toBe("high")
+  })
 })

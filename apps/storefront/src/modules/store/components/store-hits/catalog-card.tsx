@@ -12,9 +12,16 @@ type CatalogCardProps = {
   hit: CatalogHit
   currencyCode: string
   view: CatalogView
+  /** Above the fold: load the image eagerly with high fetch priority. */
+  priority?: boolean
 }
 
-const CatalogCard = ({ hit, currencyCode, view }: CatalogCardProps) => {
+const CatalogCard = ({
+  hit,
+  currencyCode,
+  view,
+  priority = false,
+}: CatalogCardProps) => {
   const title = hit.title ?? ""
   const href = `/products/${hit.handle}`
 
@@ -24,6 +31,7 @@ const CatalogCard = ({ hit, currencyCode, view }: CatalogCardProps) => {
       href={href}
       thumbnail={hit.thumbnail}
       layout={view}
+      priority={priority}
       badges={getBadges(hit, currencyCode)}
       actions={<WishlistButton productId={hit.objectID} />}
       footer={
