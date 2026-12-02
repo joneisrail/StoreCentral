@@ -25,17 +25,47 @@ export async function auditPage(id, path, url, fetchFn = fetch) {
 }
 
 /**
- * Status of a root file such as /sitemap.xml or /robots.txt.
+ * Decide from status, content type and body whether a root file really exists (a soft-404 HTML page with
+ * status 200 does not count).
+ * @param {{ kind: "sitemap" | "robots", status: number | null, contentType: string | null, body: string }} p
+ * @returns {{ present: boolean, reason: string | null }}
+ */
+export function classifyProbe({ kind, status, contentType, body }) {
+  if (status === null || status < 200 || status >= 300) return { present: false, reason: `HTTP ${status}` }
+  const html = /text\/html/i.test(contentType ?? "")
+  if (kind === "sitemap") {
+    if (/<urlset[ \t\r\n>]|<sitemapindex[ \t\r\n>]/i.test(body)) return { present: true, reason: null }
+    return { present: false, reason: `status ${status} but body has no <urlset> or <sitemapindex> (content type ${contentType ?? "unknown"})` }
+  }
+  if (html) return { present: false, reason: `status ${status} but served as text/html, not robots.txt text` }
+  if (!/^\s*user-agent\s*:/im.test(body)) return { present: false, reason: `status ${status} but body has no User-agent line` }
+  return { present: true, reason: null }
+}
+
+/**
+ * Status and content check of a root file such as /sitemap.xml or /robots.txt.
  * @param {string} origin @param {string} file @param {typeof fetch} [fetchFn]
  */
 export async function probeFile(origin, file, fetchFn = fetch) {
   const url = `${origin}${file}`
   try {
     const res = await fetchFn(url, { redirect: "follow", signal: AbortSignal.timeout(TIMEOUT_MS) })
-    await res.text().catch(() => {})
-    return { file, url, status: res.status, present: res.ok, note: res.ok ? null : res.status === 404 ? PHASE_11_NOTE : `HTTP ${res.status}` }
+    const body = await res.text().catch(() => "")
+    const contentType = res.headers?.get?.("content-type") ?? null
+    const finalUrl = res.url || url
+    const { present, reason } = classifyProbe({ kind: file.includes("sitemap") ? "sitemap" : "robots", status: res.status, contentType, body })
+    return {
+      file,
+      url,
+      finalUrl,
+      status: res.status,
+      contentType,
+      present,
+      reason,
+      note: present ? null : res.status === 404 ? PHASE_11_NOTE : reason,
+    }
   } catch (err) {
-    return { file, url, status: null, present: false, note: firstLine(err) }
+    return { file, url, finalUrl: null, status: null, contentType: null, present: false, reason: firstLine(err), note: firstLine(err) }
   }
 }
 
@@ -54,9 +84,16 @@ export async function run(ctx) {
       `[audit] seo ${spec.id}: ${r.failed ? `failed (${r.failed})` : `${/** @type {any} */ (r).issues.length} issue(s)`}`
     )
   }
+  if (!pages.some((p) => !p.failed)) {
+    throw new Error(
+      pages.length
+        ? `seo audit failed: no page could be fetched (${pages.map((p) => `${p.id}: ${p.failed}`).join("; ")})`
+        : "seo audit failed: no pages to audit"
+    )
+  }
   const origin = new URL(baseUrl).origin
   const files = [await probeFile(origin, "/sitemap.xml"), await probeFile(origin, "/robots.txt")]
-  for (const f of files) console.log(`[audit] seo ${f.file}: ${f.status ?? "no response"}${f.note ? ` (${f.note})` : ""}`)
+  for (const f of files) console.log(`[audit] seo ${f.file}: ${f.status ?? "no response"} ${f.contentType ?? ""} present=${f.present}${f.reason ? ` (${f.reason})` : ""}`)
   return {
     kind: "seo",
     generatedAt: new Date().toISOString(),
