@@ -1,0 +1,262 @@
+{
+  "lighthouseVersion": "12.8.2",
+  "requestedUrl": "http://localhost:8000/us",
+  "mainDocumentUrl": "http://localhost:8000/us",
+  "finalDisplayedUrl": "http://localhost:8000/us",
+  "categories": {
+    "performance": {
+      "id": "performance",
+      "score": null
+    },
+    "accessibility": {
+      "id": "accessibility",
+      "score": null
+    },
+    "best-practices": {
+      "id": "best-practices",
+      "score": null
+    },
+    "seo": {
+      "id": "seo",
+      "score": null
+    }
+  },
+  "audits": {
+    "largest-contentful-paint": {
+      "id": "largest-contentful-paint",
+      "numericValue": 3647.0696
+    },
+    "cumulative-layout-shift": {
+      "id": "cumulative-layout-shift",
+      "numericValue": 0
+    },
+    "total-blocking-time": {
+      "id": "total-blocking-time",
+      "numericValue": 773.241300000001
+    },
+    "first-contentful-paint": {
+      "id": "first-contentful-paint",
+      "numericValue": 1561.5521999999999
+    },
+    "speed-index": {
+      "id": "speed-index",
+      "numericValue": 5305.965962360597
+    },
+    "total-byte-weight": {
+      "id": "total-byte-weight",
+      "numericValue": 458451
+    },
+    "network-requests": {
+      "id": "network-requests",
+      "details": {
+        "type": "table",
+        "items": [
+          {
+            "url": "http://localhost:8000/us",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/css/511cb6024a47b1bb.css",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/webpack-07c95248b1ad827e.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/e89043b0-c73dc91491e73382.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/1069-647fb92073be7a73.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/main-app-44881f17ec1b1422.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/app/layout-e18f2eefe30e1506.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/5847-9f9e3b114d9760fc.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/app/not-found-cb7a907531f287cf.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/app/global-error-b62407de63ab0a16.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/2996-4cb6b94717959cc0.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/app/%5BcountryCode%5D/(main)/page-505a0bad4e31a870.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/19bac3ca-a98c9b261cb21598.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/1075-f3249dca66947958.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/9939-3a0dfb8fcfd510b7.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/202-c3dc56449f690241.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/4671-22e437f2508c8668.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/5910-89211dc521f55b88.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/2691-65f37eb339ebbd2c.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/993-091c7feb1b485a8d.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/7298-c39b7e9e030cd097.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/5976-01de475c7d3b1623.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/3896-3c8a5255b6a51b32.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/3784-33389d0dd0a60db9.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/8889-5ce895a9e2473097.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/app/%5BcountryCode%5D/(main)/layout-2cd36b6993eb0df6.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/app/%5BcountryCode%5D/(main)/error-b352b5197f8001e0.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/media/e4af272ccee01ff0-s.p.woff2",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/media/7b89a4fd5e90ede0-s.p.woff2",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/image?url=http%3A%2F%2Flocalhost%3A9000%2Fstatic%2Fperfume-center%2F1795724628296-AI0078226.jpg&w=384&q=60",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/image?url=http%3A%2F%2Flocalhost%3A9000%2Fstatic%2Fperfume-center%2F1795724529956-AI0096909.jpg&w=384&q=60",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/image?url=http%3A%2F%2Flocalhost%3A9000%2Fstatic%2Fperfume-center%2F1795724530898-AI0094067.jpg&w=384&q=60",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/image?url=http%3A%2F%2Flocalhost%3A9000%2Fstatic%2Fperfume-center%2F1795724530737-AI0082911.jpg&w=384&q=60",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/image?url=http%3A%2F%2Flocalhost%3A9000%2Fstatic%2Fperfume-center%2F1795724529740-AI0096903.jpg&w=384&q=60",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/image?url=http%3A%2F%2Flocalhost%3A9000%2Fstatic%2Fperfume-center%2F1795724532269-AI0089393.jpg&w=384&q=60",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/image?url=http%3A%2F%2Flocalhost%3A9000%2Fstatic%2Fperfume-center%2F1795724531167-AI0088331.jpg&w=384&q=60",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/image?url=http%3A%2F%2Flocalhost%3A9000%2Fstatic%2Fperfume-center%2F1795724532164-AI0082915.jpg&w=384&q=60",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/favicon.ico",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/?_rsc=fV6UR8NGlWgfy9Xg",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/store?_rsc=fV6UR8NGlWgfy9Xg",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/categories/men?_rsc=fV6UR8NGlWgfy9Xg",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/categories/women?_rsc=fV6UR8NGlWgfy9Xg",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/categories/unisex?_rsc=fV6UR8NGlWgfy9Xg",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/categories/mens-sets?_rsc=fV6UR8NGlWgfy9Xg",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/categories/womens-sets?_rsc=fV6UR8NGlWgfy9Xg",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/categories/mens-deodorants-body-sprays?_rsc=fV6UR8NGlWgfy9Xg",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/categories/womens-body-mists?_rsc=fV6UR8NGlWgfy9Xg",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/cart?_rsc=fV6UR8NGlWgfy9Xg",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/8221-1e373443c4ce3351.js",
+            "statusCode": 200
+          },
+          {
+            "url": "http://localhost:8000/_next/static/chunks/app/%5BcountryCode%5D/(main)/cart/page-76a68afe64b0ff40.js",
+            "statusCode": 200
+          }
+        ]
+      }
+    }
+  },
+  "runtimeError": {
+    "code": "NO_FCP",
+    "message": "The page did not paint any content."
+  }
+}
