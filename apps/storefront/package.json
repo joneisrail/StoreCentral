@@ -20,6 +20,7 @@
     "audit:api": "node scripts/audit/run.mjs api",
     "audit:bundle": "node scripts/audit/run.mjs bundle",
     "audit:flows": "node scripts/audit/run.mjs flows",
+    "audit:seo": "node scripts/audit/run.mjs seo",
     "audit": "node scripts/audit/run.mjs all"
   },
   "dependencies": {
