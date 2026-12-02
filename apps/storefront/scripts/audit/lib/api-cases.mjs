@@ -3,6 +3,7 @@ import { summarise } from "./stats.mjs"
 
 /** An endpoint whose p95 is over this is flagged. */
 export const SLOW_P95_MS = 500
+export const DEFAULT_TIMEOUT_MS = 15_000
 const REDACTED = "[redacted]"
 
 /** @typedef {{ id: string, method: "GET" | "POST", url: string, headers: Record<string, string>, body?: unknown }} ApiCase */
@@ -102,35 +103,56 @@ export function buildApiCases(config, handles, env = process.env) {
 
 /**
  * Sequential timing. n + 1 requests are made: the first is a warm-up (connection setup, caches) and is
- * discarded, neither timed nor counted as an error. Of the n measured, non-2xx and thrown requests are
- * errors and are excluded from `samples`.
+ * discarded, neither timed nor counted as an error. Of the n measured, non-2xx, thrown and timed-out
+ * requests are errors and are excluded from `samples`. Every request, including the full body read, is
+ * bounded by `timeoutMs`; an abort or timeout is counted under the `timeout` status key.
  * @param {{ id?: string, method: string, url: string, headers: Record<string, string>, body?: unknown }} c
  * @param {number} n
  * @param {(url: string, init: any) => Promise<any>} [fetchImpl]
+ * @param {number} [timeoutMs]
  * @returns {Promise<{ id: string, samples: number[], errors: number, statuses: Record<string, number> }>}
  */
-export async function timeCase(c, n, fetchImpl = fetch) {
+export async function timeCase(c, n, fetchImpl = fetch, timeoutMs = DEFAULT_TIMEOUT_MS) {
   /** @type {number[]} */
   const samples = []
   /** @type {Record<string, number>} */
   const statuses = {}
   let errors = 0
-  const init = { method: c.method, headers: c.headers, body: c.body === undefined ? undefined : JSON.stringify(c.body) }
+  const body = c.body === undefined ? undefined : JSON.stringify(c.body)
   for (let i = 0; i <= n; i++) {
     const warmup = i === 0
+    const signal = AbortSignal.timeout(timeoutMs)
     const started = performance.now()
+    /** @type {() => void} */
+    let off = () => {}
     try {
-      const res = await fetchImpl(c.url, init)
-      await res.text() // the full body is part of the response time
+      // raced against the signal so a fetch or body read that ignores it still ends at the deadline
+      const aborted = new Promise((_, reject) => {
+        const onAbort = () => reject(signal.reason ?? Object.assign(new Error("timeout"), { name: "TimeoutError" }))
+        signal.addEventListener("abort", onAbort, { once: true })
+        off = () => signal.removeEventListener("abort", onAbort)
+      })
+      const res = await Promise.race([
+        (async () => {
+          const r = await fetchImpl(c.url, { method: c.method, headers: c.headers, body, signal })
+          await r.text() // the full body is part of the response time
+          return r
+        })(),
+        aborted,
+      ])
       const ms = performance.now() - started
       if (warmup) continue
       statuses[String(res.status)] = (statuses[String(res.status)] ?? 0) + 1
       if (res.status >= 200 && res.status < 300) samples.push(Math.round(ms * 10) / 10)
       else errors++
-    } catch {
+    } catch (err) {
       if (warmup) continue
-      statuses.error = (statuses.error ?? 0) + 1
+      const name = /** @type {any} */ (err)?.name
+      const key = name === "TimeoutError" || name === "AbortError" ? "timeout" : "error"
+      statuses[key] = (statuses[key] ?? 0) + 1
       errors++
+    } finally {
+      off()
     }
   }
   return { id: c.id ?? c.url, samples, errors, statuses }

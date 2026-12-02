@@ -4,7 +4,7 @@
 // MEILI_URL + MEILI_SEARCH_KEY (a search-only key; the direct Meilisearch timing is skipped without both).
 // Read-only against the shop. ctx.config carries the publishable key: it is only read here, and the saved
 // result is built from explicit fields with headers redacted.
-import { buildApiCases, countBackendRequests, evaluateCase, redactHeaders, SLOW_P95_MS, timeCase } from "./lib/api-cases.mjs"
+import { buildApiCases, countBackendRequests, DEFAULT_TIMEOUT_MS, evaluateCase, redactHeaders, SLOW_P95_MS, timeCase } from "./lib/api-cases.mjs"
 import { close, gotoSettled, launchBrowser, navigationFailure, newPage } from "./lib/browser.mjs"
 
 const PAGE_WIDTH = 1280
@@ -39,26 +39,19 @@ async function countPage(browser, url, backendUrl) {
   }
 }
 
-/**
- * @param {{ config: { backendUrl: string, baseUrl: string, publishableKey: string | null, chromePath: string | null }, pages: Array<{ id: string, path: string, kind: string }>, warnings?: string[] }} ctx
- */
-export async function run(ctx) {
-  const samples = positiveInt(process.env.AUDIT_API_SAMPLES, 30)
-  const handles = {
-    productHandle: ctx.pages.find((p) => p.kind === "product")?.path.split("/").pop() ?? null,
-  }
-  // the page list holds the encoded handle; decode it for the case builder, which encodes again
-  if (handles.productHandle) handles.productHandle = decodeURIComponent(handles.productHandle)
-  const cases = buildApiCases(ctx.config, { ...handles, collectionHandle: null }, process.env)
-  const meiliRan = cases.some((c) => c.id === "meili-search")
 
-  const endpoints = []
-  for (const c of cases) {
-    let result = await timeCase(c, samples)
-    // a run with no successful sample is repeated once, then reported as failed
-    if (!result.samples.length) result = await timeCase(c, samples)
-    const ev = evaluateCase(result)
-    endpoints.push({
+export const SEARCH_BODY_NOTE =
+  'Search bodies follow what the live /store/search endpoint accepts, which differs from the brief wording: the typed query is {"filters":{"q":"dior"}} and the sort index is pagination.order ({"created_at":"DESC"}). The fragrance_family facet body is byte-exact to the brief.'
+
+/**
+ * Assemble the saved result from explicit fields only. No config is read here and request headers are
+ * redacted, so the publishable key and any authorization value cannot reach the output.
+ * @param {{ cases: Array<{ id: string, method: string, url: string, headers: Record<string, string> }>, results: Array<any>, samples: number, timeoutMs: number, pageRequests: Array<Record<string, unknown>>, generatedAt?: string }} f
+ */
+export function buildApiResult({ cases, results, samples, timeoutMs, pageRequests, generatedAt }) {
+  const endpoints = cases.map((c, i) => {
+    const ev = results[i]
+    return {
       id: c.id,
       method: c.method,
       url: c.url,
@@ -70,7 +63,51 @@ export async function run(ctx) {
       stats: ev.stats,
       slow: ev.slow,
       failed: ev.samples.length === 0,
-    })
+    }
+  })
+  const meiliRan = cases.some((c) => c.id === "meili-search")
+  return {
+    kind: "api",
+    generatedAt: generatedAt ?? new Date().toISOString(),
+    label:
+      "local run on this machine against the local backend and a production storefront build; no network or CDN latency is included.",
+    tool: {
+      samplesPerEndpoint: samples,
+      warmupDiscarded: 1,
+      slowP95Ms: SLOW_P95_MS,
+      pageWidth: PAGE_WIDTH,
+      timeoutMs,
+      searchBodyNote: SEARCH_BODY_NOTE,
+    },
+    endpoints,
+    flagged: endpoints.filter((e) => e.slow).map((e) => e.id),
+    meilisearchDirect: meiliRan
+      ? { ran: true }
+      : { ran: false, reason: "skipped: MEILI_URL and MEILI_SEARCH_KEY (a search-only key) are not both set" },
+    pageRequests,
+    pageRequestsNote:
+      "Counts are client-side only: requests the browser sent to the backend origin while loading the page. Backend calls made by the Next.js server while rendering (SSR) never reach the browser and are not included, so a page's real backend request count is higher than shown.",
+  }
+}
+
+/**
+ * @param {{ config: { backendUrl: string, baseUrl: string, publishableKey: string | null, chromePath: string | null }, pages: Array<{ id: string, path: string, kind: string }>, warnings?: string[] }} ctx
+ */
+export async function run(ctx) {
+  const samples = positiveInt(process.env.AUDIT_API_SAMPLES, 30)
+  const timeoutMs = positiveInt(process.env.AUDIT_API_TIMEOUT_MS, DEFAULT_TIMEOUT_MS)
+  const productPath = ctx.pages.find((p) => p.kind === "product")?.path.split("/").pop()
+  // the page list holds the encoded handle; decode it for the case builder, which encodes again
+  const productHandle = productPath ? decodeURIComponent(productPath) : null
+  const cases = buildApiCases(ctx.config, { productHandle, collectionHandle: null }, process.env)
+
+  const results = []
+  for (const c of cases) {
+    let result = await timeCase(c, samples, fetch, timeoutMs)
+    // a run with no successful sample is repeated once, then reported as failed
+    if (!result.samples.length) result = await timeCase(c, samples, fetch, timeoutMs)
+    const ev = evaluateCase(result)
+    results.push(ev)
     const s = ev.stats
     console.log(`[audit] api ${c.id}: ${s ? `p50 ${s.p50} ms, p95 ${s.p95} ms` : "no successful samples"}, errors ${ev.errors}${ev.slow ? " SLOW" : ""}`)
   }
@@ -94,19 +131,5 @@ export async function run(ctx) {
     }
   }
 
-  return {
-    kind: "api",
-    generatedAt: new Date().toISOString(),
-    label:
-      "local run on this machine against the local backend and a production storefront build; no network or CDN latency is included.",
-    tool: { samplesPerEndpoint: samples, warmupDiscarded: 1, slowP95Ms: SLOW_P95_MS, pageWidth: PAGE_WIDTH },
-    endpoints,
-    flagged: endpoints.filter((e) => e.slow).map((e) => e.id),
-    meilisearchDirect: meiliRan
-      ? { ran: true }
-      : { ran: false, reason: "skipped: MEILI_URL and MEILI_SEARCH_KEY (a search-only key) are not both set" },
-    pageRequests,
-    pageRequestsNote:
-      "Counts are client-side only: requests the browser sent to the backend origin while loading the page. Backend calls made by the Next.js server while rendering (SSR) never reach the browser and are not included, so a page's real backend request count is higher than shown.",
-  }
+  return buildApiResult({ cases, results, samples, timeoutMs, pageRequests })
 }

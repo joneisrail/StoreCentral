@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { buildApiResult } from "../api.mjs"
 import { buildApiCases, countBackendRequests, evaluateCase, FACET_BODY, redactHeaders, SLOW_P95_MS, timeCase } from "./api-cases.mjs"
 
 const KEY = "pk_secret_publishable_0123456789"
@@ -59,6 +60,42 @@ describe("timeCase", () => {
     expect(f.calls[0].init.method).toBe("POST")
     expect(f.calls[0].init.headers.a).toBe("b")
     expect(f.calls[0].init.body).toBe('{"q":1}')
+  })
+})
+
+describe("timeCase timeout", () => {
+  const abortErr = (name: string) => Object.assign(new Error("aborted"), { name })
+
+  it("counts a rejected TimeoutError/AbortError as timeout, not error, with no samples", async () => {
+    let i = 0
+    const impl = async () => {
+      throw abortErr(i++ % 2 ? "AbortError" : "TimeoutError")
+    }
+    const r = await timeCase(getCase, 4, impl, 50)
+    expect(r.samples).toEqual([])
+    expect(r.statuses).toEqual({ timeout: 4 })
+    expect(r.errors).toBe(4)
+  })
+
+  it("completes when the fetch never resolves until the signal aborts", async () => {
+    const impl = (_url: string, init: any) =>
+      new Promise((_res, rej) => init.signal.addEventListener("abort", () => rej(init.signal.reason)))
+    const r = await timeCase(getCase, 2, impl, 20)
+    expect(r.samples).toEqual([])
+    expect(r.statuses).toEqual({ timeout: 2 })
+  })
+
+  it("covers the body read: a body that never resolves times out", async () => {
+    const impl = async () => ({ ok: true, status: 200, text: () => new Promise(() => {}) })
+    const r = await timeCase(getCase, 1, impl, 20)
+    expect(r.samples).toEqual([])
+    expect(r.statuses).toEqual({ timeout: 1 })
+  })
+
+  it("passes an abort signal to fetch", async () => {
+    const f = fakeFetch([])
+    await timeCase(getCase, 1, f.impl, 1000)
+    expect(f.calls[0].init.signal).toBeInstanceOf(AbortSignal)
   })
 })
 
@@ -162,14 +199,32 @@ describe("countBackendRequests", () => {
 })
 
 describe("saved output", () => {
-  it("never contains the publishable key or an authorization value", async () => {
-    const list = buildApiCases(config, { productHandle: "p", collectionHandle: "c" }, { MEILI_URL: "http://m", MEILI_SEARCH_KEY: "search-key-xyz" })
-    const saved = {
-      cases: list.map((c: any) => ({ id: c.id, method: c.method, url: c.url, headers: redactHeaders(c.headers), body: c.body })),
-    }
-    const text = JSON.stringify(saved)
-    expect(text).not.toContain(KEY)
+  it("buildApiResult never contains the publishable key, Meili key or an authorization value", () => {
+    const secret = { backendUrl: "http://localhost:9000", publishableKey: "pk_test_SECRET123" }
+    const cases = buildApiCases(secret, { productHandle: "p", collectionHandle: null }, { MEILI_URL: "http://m", MEILI_SEARCH_KEY: "search-key-xyz" })
+    cases[0].headers.Authorization = "Bearer TOPSECRET"
+    const results = cases.map((c: any) => evaluateCase({ id: c.id, samples: [10, 20], errors: 0, statuses: { "200": 2 } }))
+    const out = buildApiResult({
+      cases,
+      results,
+      samples: 2,
+      timeoutMs: 15000,
+      pageRequests: [{ id: "home", path: "/", status: 200, failed: null, total: 0, endpoints: [] }],
+      config: secret,
+    } as any)
+    const text = JSON.stringify(out)
+    expect(text).not.toContain("pk_test_SECRET123")
+    expect(text).not.toContain("TOPSECRET")
     expect(text).not.toContain("search-key-xyz")
     expect(text).toContain("[redacted]")
+    expect((out as any).tool.timeoutMs).toBe(15000)
+    expect((out as any).tool.searchBodyNote).toContain("filters")
+    expect((out as any).endpoints).toHaveLength(cases.length)
+  })
+
+  it("keeps the facet body byte-exact in the saved case", () => {
+    expect(JSON.stringify(FACET_BODY)).toBe(
+      '{"queries":[{"entity":"product","pagination":{"take":0},"search_options":{"facets":[{"field":"fragrance_family","limit":200}],"count":"none"}}]}'
+    )
   })
 })
