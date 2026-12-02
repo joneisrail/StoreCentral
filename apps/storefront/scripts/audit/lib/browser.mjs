@@ -1,6 +1,6 @@
 // Shared headless-Chrome helpers for the browser audits (a11y, api request counts, flows).
 // playwright-core is NOT a repo dependency: it is resolved from the repo if present, else from
-// PLAYWRIGHT_CORE_PATH (a node_modules directory or the package directory), else a known scratch install.
+// PLAYWRIGHT_CORE_PATH (a node_modules directory or the package directory), else a clear error.
 import fs from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
@@ -8,8 +8,6 @@ import { fileURLToPath } from "node:url"
 import { resolveChromePath } from "./config.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const SCRATCH_NODE_MODULES =
-  "C:/Users/jonei/AppData/Local/Temp/claude/C--Users-jonei-StoreCentral/10f7a6c0-01cc-4575-a818-fc85ec56a413/scratchpad/pw/node_modules"
 
 export const DEFAULT_TIMEOUT_MS = 45_000
 export const DEFAULT_SETTLE_MS = 3_000
@@ -22,7 +20,6 @@ export function loadPlaywright() {
   const fromPaths = [HERE]
   const envPath = process.env.PLAYWRIGHT_CORE_PATH
   if (envPath) fromPaths.push(envPath, path.join(envPath, "playwright-core"))
-  fromPaths.push(SCRATCH_NODE_MODULES)
   try {
     return require("playwright-core")
   } catch {
@@ -38,7 +35,7 @@ export function loadPlaywright() {
     }
     tried.push(base)
   }
-  throw new Error(`playwright-core not found (tried ${tried.join(", ")}). Set PLAYWRIGHT_CORE_PATH to its node_modules directory.`)
+  throw new Error(`playwright-core not found (tried ${tried.join(", ")}). It is not a repo dependency: set PLAYWRIGHT_CORE_PATH to the node_modules directory that contains it.`)
 }
 
 /**
@@ -102,4 +99,17 @@ export async function close(browser) {
   } catch {
     // already closed
   }
+}
+
+/**
+ * Why a gotoSettled result must not be audited, or null when it is fine. A null response (status null
+ * without `failed`) is a failure too: nothing was loaded.
+ * @param {{ status: number | null, failed?: string }} nav
+ * @returns {string | null}
+ */
+export function navigationFailure(nav) {
+  if (nav.failed) return nav.failed
+  if (nav.status === null || nav.status === undefined) return "no response (navigation returned no status)"
+  if (nav.status >= 400) return `HTTP ${nav.status}`
+  return null
 }

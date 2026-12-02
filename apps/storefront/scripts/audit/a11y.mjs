@@ -7,9 +7,9 @@ import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { summariseAxe } from "./lib/axe-result.mjs"
-import { close, gotoSettled, launchBrowser, newPage } from "./lib/browser.mjs"
+import { close, gotoSettled, launchBrowser, navigationFailure, newPage } from "./lib/browser.mjs"
 import { evaluateImages } from "./lib/image-checks.mjs"
-import { evaluateTabOrder } from "./lib/keyboard-check.mjs"
+import { evaluateTabOrder, isRevisit } from "./lib/keyboard-check.mjs"
 import { evaluateOverflow } from "./lib/overflow-check.mjs"
 import { AXE_VERSION } from "./versions.mjs"
 
@@ -125,6 +125,10 @@ function measureTapTargets(min) {
 function describeActive() {
   const el = document.activeElement
   if (!el || el === document.body || el === document.documentElement) return null
+  // identity: a temporary attribute numbers each element the first time it takes focus
+  const w = /** @type {any} */ (window)
+  if (!el.hasAttribute("data-audit-focus-id")) el.setAttribute("data-audit-focus-id", String((w.__auditFocusN = (w.__auditFocusN ?? 0) + 1)))
+  const id = el.getAttribute("data-audit-focus-id")
   const tid = el.getAttribute("data-testid") ?? ""
   const label = el.getAttribute("aria-label") ?? ""
   const text = (label || el.textContent || el.getAttribute("title") || el.getAttribute("placeholder") || "")
@@ -142,7 +146,7 @@ function describeActive() {
   else if (tid === "nav-account-link") landmark = "account"
   else if (tid === "add-product-button") landmark = "add-to-cart"
   else if (href.startsWith("#") && /skip/i.test(text)) landmark = "skip-link"
-  return { tag: el.tagName.toLowerCase(), role: el.getAttribute("role"), name: text, visibleFocus: outline || shadow, landmark }
+  return { id, tag: el.tagName.toLowerCase(), role: el.getAttribute("role"), name: text, visibleFocus: outline || shadow, landmark }
 }
 
 function activeTestId() {
@@ -203,14 +207,14 @@ async function tabThrough(page, expectedBase) {
     window.scrollTo(0, 0)
   })
   const stops = []
+  /** @type {Set<string>} */
   const seen = new Set()
   for (let i = 0; i < MAX_TABS; i++) {
     await page.keyboard.press("Tab")
     const s = await page.evaluate(describeActive)
     if (!s) break // focus left the document: the cycle is complete
-    const key = `${s.tag}|${s.name}`
-    if (seen.has(key) && stops.length > 3) break // wrapped back to a stop already visited
-    seen.add(key)
+    if (isRevisit(seen, s.id)) break // focus wrapped back to an element already visited
+    seen.add(String(s.id))
     stops.push(s)
   }
   const skipLinkPresent = await page.evaluate(() =>
@@ -363,7 +367,7 @@ export async function run(ctx) {
         try {
           const nav = await gotoSettled(page, url)
           row.status = nav.status
-          row.failed = nav.failed ?? (nav.status !== null && nav.status >= 400 ? `HTTP ${nav.status}` : null)
+          row.failed = navigationFailure(nav)
           if (row.failed) {
             console.log(`[audit] a11y ${spec.id} @${width}: failed (${row.failed})`)
             perWidth.push(row)

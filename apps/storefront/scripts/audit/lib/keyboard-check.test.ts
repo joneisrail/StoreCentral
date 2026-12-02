@@ -22,3 +22,20 @@ describe("evaluateTabOrder", () => {
     expect(r.reached).toEqual(["add-to-cart"])
   })
 })
+
+import { isRevisit } from "./keyboard-check.mjs"
+
+describe("isRevisit", () => {
+  it("does not end the loop for distinct elements that share tag and name", () => {
+    const seen = new Set<string>(["1"]) // first "a / Add to cart"
+    expect(isRevisit(seen, "2")).toBe(false) // second, different "a / Add to cart"
+  })
+  it("ends the loop when an already visited id comes back", () => {
+    expect(isRevisit(new Set(["1", "2"]), "2")).toBe(true)
+    expect(isRevisit(new Set(["1", "2"]), 1)).toBe(true)
+  })
+  it("never treats a missing id as a revisit", () => {
+    expect(isRevisit(new Set(["1"]), null)).toBe(false)
+    expect(isRevisit(new Set(["1"]), undefined)).toBe(false)
+  })
+})

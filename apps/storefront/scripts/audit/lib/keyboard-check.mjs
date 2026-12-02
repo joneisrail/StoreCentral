@@ -16,3 +16,13 @@ export function evaluateTabOrder(stops, expected) {
     noFocusRing: stops.filter((s) => !s.visibleFocus).length,
   }
 }
+
+/**
+ * Tab-cycle wrap decision: focus has wrapped only when it lands on an element already visited, by identity.
+ * Two distinct elements with the same tag and name are not a wrap. A stop with no id is never a revisit.
+ * @param {Set<string>} visitedIds
+ * @param {string | number | null | undefined} id
+ */
+export function isRevisit(visitedIds, id) {
+  return id !== null && id !== undefined && visitedIds.has(String(id))
+}
