@@ -5,6 +5,8 @@ type InteractiveLinkProps = {
   href: string
   children?: React.ReactNode
   onClick?: () => void
+  /** Pass false for a target that must not be fetched ahead of a click. */
+  prefetch?: boolean
 }
 
 const InteractiveLink = ({
