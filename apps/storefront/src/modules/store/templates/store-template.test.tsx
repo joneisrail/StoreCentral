@@ -87,3 +87,14 @@ describe("StoreTemplate view wiring", () => {
     expect(hitsView()).toBe("list")
   })
 })
+
+describe("StoreTemplate toolbar at 320px", () => {
+  it("lets the sort and view controls wrap instead of overflowing the viewport", () => {
+    render(<StoreTemplate currencyCode="usd" />)
+    const group = document
+      .querySelector("[data-testid=view-toggle]")
+      ?.parentElement as HTMLElement
+    expect(group.className).toContain("flex-wrap")
+    expect(group.className).toContain("min-w-0")
+  })
+})
