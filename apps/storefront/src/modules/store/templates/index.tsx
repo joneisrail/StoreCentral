@@ -172,7 +172,7 @@ const StoreTemplate = ({
               />
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <ResultCount />
-                <div className="flex items-center gap-x-4">
+                <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-4 gap-y-2">
                   <SortSelect currencyCode={currencyCode} />
                   <ViewToggle view={view} onChange={changeView} />
                 </div>

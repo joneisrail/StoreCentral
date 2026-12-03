@@ -14,7 +14,14 @@
     "lint": "next lint",
     "analyze": "ANALYZE=true next build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "audit:lighthouse": "node scripts/audit/run.mjs lighthouse",
+    "audit:a11y": "node scripts/audit/run.mjs a11y",
+    "audit:api": "node scripts/audit/run.mjs api",
+    "audit:bundle": "node scripts/audit/run.mjs bundle",
+    "audit:flows": "node scripts/audit/run.mjs flows",
+    "audit:seo": "node scripts/audit/run.mjs seo",
+    "audit": "node scripts/audit/run.mjs all"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.0",

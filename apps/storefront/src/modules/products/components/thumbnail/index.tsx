@@ -16,6 +16,8 @@ type ThumbnailProps = {
   sizes?: string
   /** Alt text. Pass "" when the image is decorative (e.g. inside a labelled link). */
   alt?: string
+  /** Above the fold: eager load with high fetch priority. */
+  priority?: boolean
   "data-testid"?: string
 }
 
@@ -26,6 +28,7 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
   className,
   sizes,
   alt,
+  priority,
   "data-testid": dataTestid,
 }) => {
   const initialImage = thumbnail || images?.[0]?.url
@@ -51,6 +54,7 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
         size={size}
         sizes={sizes}
         alt={alt}
+        priority={priority}
       />
     </Container>
   )
@@ -61,7 +65,10 @@ const ImageOrPlaceholder = ({
   size,
   sizes = DEFAULT_SIZES,
   alt = "Thumbnail",
-}: Pick<ThumbnailProps, "size" | "sizes" | "alt"> & { image?: string }) => {
+  priority,
+}: Pick<ThumbnailProps, "size" | "sizes" | "alt" | "priority"> & {
+  image?: string
+}) => {
   return image ? (
     <SafeImage
       src={image}
@@ -69,6 +76,7 @@ const ImageOrPlaceholder = ({
       className="absolute inset-0 object-cover object-center"
       draggable={false}
       quality={60}
+      priority={priority}
       sizes={sizes}
       placeholderSize={size === "small" ? 16 : 24}
     />

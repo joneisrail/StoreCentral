@@ -13,7 +13,18 @@ vi.mock("@modules/products/components/thumbnail", () => ({
   default: () => null,
 }))
 vi.mock("@modules/common/components/localized-client-link", () => ({
-  default: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+  default: ({
+    children,
+    href,
+    ...rest
+  }: {
+    children: React.ReactNode
+    href?: string
+  }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
 }))
 
 import CartDropdown from "./index"
@@ -112,5 +123,52 @@ describe("CartDropdown", () => {
     })
     expect(lines()).toHaveLength(1)
     expect(document.body.textContent).toContain(CHECKOUT_ERROR_MESSAGES.network)
+  })
+
+  it("does not nest a link inside a button (axe nested-interactive)", () => {
+    const { container } = render(<CartDropdown cart={cartWith([])} />)
+    expect(container.querySelector("button a, a button")).toBeNull()
+    const link = container.querySelector('[data-testid="nav-cart-link"]')
+    expect(link?.tagName).toBe("A")
+    expect(link?.getAttribute("href")).toBe("/cart")
+  })
+
+  it("keeps the cart link a 44px target that never wraps its label", () => {
+    const { container } = render(<CartDropdown cart={cartWith([])} />)
+    const cls = container.querySelector('[data-testid="nav-cart-link"]')
+      ?.className as string
+    expect(cls).toContain("min-h-[44px]")
+    expect(cls).toContain("whitespace-nowrap")
+    expect(cls).toContain("min-w-[44px]")
+  })
+
+  it("closes on Escape and returns focus to the cart link", async () => {
+    const { container } = render(<CartDropdown cart={cartWith([])} />)
+    openDrawer(container)
+    expect(document.querySelector('[data-testid="nav-cart-dropdown"]')).not.toBeNull()
+    const emptyAction = document.querySelector(
+      '[data-testid="nav-cart-dropdown"] a'
+    ) as HTMLElement
+    emptyAction.focus()
+    await act(async () => {
+      await userEvent.keyboard("{Escape}")
+      // let the 150ms leave transition finish
+      await new Promise((resolve) => setTimeout(resolve, 400))
+    })
+    expect(document.querySelector('[data-testid="nav-cart-dropdown"]')).toBeNull()
+    expect(document.activeElement).toBe(
+      container.querySelector('[data-testid="nav-cart-link"]')
+    )
+  })
+
+  it("does not open on keyboard focus of the cart link", async () => {
+    const { container } = render(<CartDropdown cart={cartWith([])} />)
+    await act(async () => {
+      await userEvent.tab()
+    })
+    expect(document.activeElement).toBe(
+      container.querySelector('[data-testid="nav-cart-link"]')
+    )
+    expect(document.querySelector('[data-testid="nav-cart-dropdown"]')).toBeNull()
   })
 })

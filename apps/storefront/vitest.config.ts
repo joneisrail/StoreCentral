@@ -17,7 +17,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.{ts,tsx}", "*.test.ts"],
+    include: ["src/**/*.test.{ts,tsx}", "*.test.ts", "scripts/**/*.test.ts"],
     server: {
       deps: {
         inline: [/@headlessui/, /@floating-ui/, /@react-aria/, /@react-stately/, /@tanstack\/react-virtual/],

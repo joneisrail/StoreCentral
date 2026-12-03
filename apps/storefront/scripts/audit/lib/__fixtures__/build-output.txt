@@ -1,0 +1,40 @@
+Route (app)                                                Size  First Load JS
+┌ ○ /_not-found                                           151 B         103 kB
+├ ƒ /[countryCode]                                      5.16 kB         117 kB
+├ ƒ /[countryCode]/account                              2.06 kB         112 kB
+├ ƒ /[countryCode]/account/addresses                    6.85 kB         136 kB
+├ ƒ /[countryCode]/account/forgot-password              1.12 kB         111 kB
+├ ƒ /[countryCode]/account/orders                       3.14 kB         122 kB
+├ ƒ /[countryCode]/account/orders/details/[id]          4.06 kB         122 kB
+├ ƒ /[countryCode]/account/profile                      7.25 kB         126 kB
+├ ƒ /[countryCode]/account/reset-password               1.07 kB         111 kB
+├ ƒ /[countryCode]/account/wishlist                     6.04 kB         121 kB
+├ ƒ /[countryCode]/cart                                   597 B         123 kB
+├ ƒ /[countryCode]/categories/[...category]               212 B         161 kB
+├ ƒ /[countryCode]/checkout                             23.1 kB         191 kB
+├ ƒ /[countryCode]/collections/[handle]                   211 B         161 kB
+├ ƒ /[countryCode]/design-system                        12.6 kB         163 kB
+├ ƒ /[countryCode]/fragrance                              280 B         107 kB
+├ ƒ /[countryCode]/fragrance/[family]                   2.67 kB         244 kB
+├ ƒ /[countryCode]/fragrance/finder                     3.27 kB         199 kB
+├ ƒ /[countryCode]/order/[id]/confirmed                 1.05 kB         116 kB
+├ ƒ /[countryCode]/order/[id]/transfer/[token]          2.46 kB         106 kB
+├ ƒ /[countryCode]/order/[id]/transfer/[token]/accept     151 B         103 kB
+├ ƒ /[countryCode]/order/[id]/transfer/[token]/decline    151 B         103 kB
+├ ƒ /[countryCode]/products/[handle]                    12.6 kB         161 kB
+├ ƒ /[countryCode]/search                               2.26 kB         244 kB
+├ ƒ /[countryCode]/store                                2.66 kB         244 kB
+├ ƒ /[countryCode]/verify-account                       2.67 kB         109 kB
+├ ƒ /api/payment-return                                   151 B         103 kB
+├ ○ /opengraph-image.jpg                                    0 B            0 B
+└ ○ /twitter-image.jpg                                      0 B            0 B
++ First Load JS shared by all                            103 kB
+  ├ chunks/1069-647fb92073be7a73.js                     46.7 kB
+  ├ chunks/e89043b0-c73dc91491e73382.js                 54.2 kB
+  └ other shared chunks (total)                         2.05 kB
+
+
+ƒ Middleware                                            33.1 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

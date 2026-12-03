@@ -2,7 +2,6 @@
 
 import {
   Popover,
-  PopoverButton,
   PopoverPanel,
   Transition,
 } from "@headlessui/react"
@@ -64,6 +63,24 @@ const CartDropdown = ({
   }, [activeTimer])
 
   const pathname = usePathname()
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  // Escape closes the drawer and hands focus back to the cart link, which
+  // stays the single trigger (Enter on it still navigates to /cart).
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key !== "Escape" || !cartDropdownOpen) {
+      return
+    }
+
+    if (activeTimer) {
+      clearTimeout(activeTimer)
+    }
+
+    close()
+    rootRef.current
+      ?.querySelector<HTMLElement>('[data-testid="nav-cart-link"]')
+      ?.focus()
+  }
 
   // open cart dropdown when modifying the cart items, but only if we're not on the cart page
   useEffect(() => {
@@ -75,18 +92,20 @@ const CartDropdown = ({
 
   return (
     <div
+      ref={rootRef}
       className="h-full z-50"
       onMouseEnter={openAndCancel}
       onMouseLeave={close}
+      onKeyDown={onKeyDown}
     >
       <Popover className="relative h-full">
-        <PopoverButton className="h-full">
-          <LocalizedClientLink
-            className="hover:text-charcoal"
-            href="/cart"
-            data-testid="nav-cart-link"
-          >{`Cart (${totalItems})`}</LocalizedClientLink>
-        </PopoverButton>
+        {/* A plain link, not a PopoverButton: a link nested in a button is
+            not valid interactive content. The panel is driven by hover. */}
+        <LocalizedClientLink
+          className="flex h-full min-h-[44px] min-w-[44px] items-center whitespace-nowrap hover:text-charcoal"
+          href="/cart"
+          data-testid="nav-cart-link"
+        >{`Cart (${totalItems})`}</LocalizedClientLink>
         <Transition
           show={cartDropdownOpen}
           as={Fragment}

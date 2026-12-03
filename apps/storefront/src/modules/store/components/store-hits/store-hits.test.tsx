@@ -5,9 +5,11 @@ import StoreHits from "./index"
 
 const setIndexUiState = vi.fn()
 let indexUiState: Record<string, unknown> = {}
+let hitItems: unknown[] = []
+const cardProps: Array<Record<string, unknown>> = []
 
 vi.mock("react-instantsearch", () => ({
-  useHits: () => ({ items: [] }),
+  useHits: () => ({ items: hitItems }),
   useInstantSearch: () => ({
     status: "idle",
     error: undefined,
@@ -19,7 +21,12 @@ vi.mock("@lib/hooks/use-search-settled", () => ({
   default: () => ({ isSearching: false, hasNoResultsYet: false }),
 }))
 vi.mock("./pagination", () => ({ default: () => null }))
-vi.mock("./catalog-card", () => ({ default: () => null }))
+vi.mock("./catalog-card", () => ({
+  default: (props: Record<string, unknown>) => {
+    cardProps.push(props)
+    return null
+  },
+}))
 vi.mock("@modules/skeletons/templates/skeleton-product-grid", () => ({
   default: () => null,
 }))
@@ -27,6 +34,8 @@ vi.mock("@modules/skeletons/templates/skeleton-product-grid", () => ({
 beforeEach(() => {
   setIndexUiState.mockReset()
   indexUiState = {}
+  hitItems = []
+  cardProps.length = 0
 })
 afterEach(cleanup)
 
@@ -67,5 +76,20 @@ describe("StoreHits empty state", () => {
     await userEvent.click(clear())
 
     expect(reset()({ page: 40 })).toEqual({})
+  })
+})
+
+describe("StoreHits above-the-fold images", () => {
+  it("marks only the first four cards as priority", () => {
+    hitItems = Array.from({ length: 12 }, (_, i) => ({
+      objectID: `p${i}`,
+      handle: `h${i}`,
+    }))
+    render(<StoreHits hitsPerPage={12} currencyCode="usd" />)
+
+    expect(cardProps.map((p) => Boolean(p.priority))).toEqual([
+      true, true, true, true,
+      false, false, false, false, false, false, false, false,
+    ])
   })
 })

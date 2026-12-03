@@ -45,7 +45,7 @@ export default async function Nav({ countryCode }: { countryCode: string }) {
           <div className="flex items-center h-full">
             <LocalizedClientLink
               href="/"
-              className="font-serif text-xl tracking-wide text-charcoal hover:text-gold-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
+              className="flex min-h-[44px] items-center font-serif text-xl tracking-wide text-charcoal hover:text-gold-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
               data-testid="nav-store-link"
             >
               {getStoreName()}
@@ -69,7 +69,7 @@ export default async function Nav({ countryCode }: { countryCode: string }) {
             <Suspense
               fallback={
                 <LocalizedClientLink
-                  className="hover:text-gold-deep flex items-center gap-2 min-h-[44px]"
+                  className="hover:text-gold-deep flex items-center gap-2 min-h-[44px] min-w-[44px] whitespace-nowrap"
                   href="/cart"
                   data-testid="nav-cart-link"
                 >

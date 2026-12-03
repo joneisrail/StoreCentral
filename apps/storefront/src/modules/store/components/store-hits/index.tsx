@@ -11,6 +11,9 @@ import CatalogCard from "./catalog-card"
 import SearchPagination from "./pagination"
 import type { CatalogView } from "./view-state"
 
+// Cards this far into the list are above the fold on the first paint.
+const PRIORITY_CARDS = 4
+
 type StoreHitsProps = {
   hitsPerPage: number
   currencyCode: string
@@ -93,13 +96,14 @@ const StoreHits = ({
           }
           data-testid="products-list"
         >
-          {items.map((hit) =>
+          {items.map((hit, index) =>
             hit.handle ? (
               <li key={hit.objectID}>
                 <CatalogCard
                   hit={hit}
                   currencyCode={currencyCode}
                   view={view}
+                  priority={index < PRIORITY_CARDS}
                 />
               </li>
             ) : null

@@ -53,6 +53,7 @@ const SafeImageInner = ({
       quality={quality}
       priority={priority}
       loading={priority ? undefined : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
       className={className ?? "object-cover"}
       draggable={draggable}
       onError={() => setError(true)}

@@ -63,3 +63,6 @@ Thumbs.db
 **/.DS_Store
 # Meilisearch dev binary and data (scripts/dev/meilisearch.ps1)
 .meilisearch/
+
+# Audit run output (apps/storefront/scripts/audit)
+apps/storefront/.audit/

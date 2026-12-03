@@ -182,3 +182,14 @@ describe("SearchResults", () => {
     expect(trackSearch).not.toHaveBeenCalled()
   })
 })
+
+describe("SearchResults toolbar at 320px", () => {
+  it("lets the sort and view controls wrap instead of overflowing the viewport", () => {
+    render(ui("rose"))
+    const group = document
+      .querySelector("[data-testid=view-toggle]")
+      ?.parentElement as HTMLElement
+    expect(group.className).toContain("flex-wrap")
+    expect(group.className).toContain("min-w-0")
+  })
+})
