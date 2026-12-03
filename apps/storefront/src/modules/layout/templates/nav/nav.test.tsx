@@ -48,6 +48,10 @@ describe("Nav header links", () => {
     expect(linkClass(await html(), "nav-store-link")).toContain("min-h-[44px]")
   })
 
+  it("renders the colour mode switch in the header", async () => {
+    expect(await html()).toContain('data-testid="mode-toggle"')
+  })
+
   it("keeps the Suspense fallback cart link a 44px target on one line", async () => {
     const cls = linkClass(await html(), "nav-cart-link")
     expect(cls).toContain("min-h-[44px]")

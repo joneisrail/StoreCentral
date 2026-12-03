@@ -6,6 +6,7 @@ import Drawer from "@modules/common/components/drawer"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { Text, clx } from "@modules/common/components/ui"
 import { useState } from "react"
+import ModeToggle from "../mode-toggle"
 import LanguageSelect from "../language-select"
 import { Locale } from "@lib/data/locales"
 
@@ -70,6 +71,9 @@ const SideMenu = ({ locales, currentLocale, storeName }: SideMenuProps) => {
               })}
             </ul>
             <div className="flex flex-col gap-y-6">
+              <div className="flex">
+                <ModeToggle className="justify-start" />
+              </div>
               {!!locales?.length && (
                 <div
                   className="flex justify-between"

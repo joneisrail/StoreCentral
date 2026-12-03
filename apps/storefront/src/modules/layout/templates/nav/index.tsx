@@ -9,6 +9,7 @@ import {
 } from "@lib/data/search-insights"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CartButton from "@modules/layout/components/cart-button"
+import ModeToggle from "@modules/layout/components/mode-toggle"
 import Search from "@modules/layout/components/search"
 import SideMenu from "@modules/layout/components/side-menu"
 import { getStoreName } from "@lib/util/store-name"
@@ -57,6 +58,7 @@ export default async function Nav({ countryCode }: { countryCode: string }) {
               currencyCode={region?.currency_code ?? ""}
               insights={searchInsights}
             />
+            <ModeToggle />
             <div className="hidden small:flex items-center gap-x-6 h-full">
               <LocalizedClientLink
                 className="hover:text-gold-deep flex items-center min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
