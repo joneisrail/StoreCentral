@@ -44,7 +44,6 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <input
             type={inputType}
             name={name}
-            id={inputId}
             placeholder=" "
             required={required}
             className="pt-4 pb-1 block w-full h-11 px-4 mt-0 bg-paper text-charcoal border rounded-base appearance-none border-line-strong hover:bg-ivory transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
