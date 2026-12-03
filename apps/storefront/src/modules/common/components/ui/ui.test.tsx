@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
 
 import { cleanup, render, userEvent } from "../../../../test/render"
@@ -20,11 +22,11 @@ describe("Button", () => {
     expect(new Set(classes).size).toBe(4)
   })
 
-  it("gold variant is charcoal text on gold fill", () => {
+  it("gold variant is on-gold text on gold fill", () => {
     const { container } = render(<Button variant="gold">Go</Button>)
     const cls = container.querySelector("button")!.className
     expect(cls).toContain("bg-gold")
-    expect(cls).toContain("text-charcoal")
+    expect(cls).toContain("text-on-gold")
   })
 
   it("isLoading disables and shows Loading...", () => {
@@ -73,17 +75,20 @@ describe("Checkbox", () => {
 })
 
 describe("Badge contrast", () => {
-  const hex: Record<string, string> = {
-    "bg-line": "#e6dfd3",
-    "bg-ivory": "#faf7f2",
-    "text-charcoal": "#1e1d1b",
-    "text-gold-deep": "#80651f",
-    "bg-green-100": "#dcfce7",
-    "text-green-700": "#15803d",
-    "bg-red-100": "#fee2e2",
-    "text-red-700": "#b91c1c",
-    "bg-orange-100": "#ffedd5",
-    "text-orange-700": "#c2410c",
+  // Token values come from tokens.css so both modes are checked.
+  const css = readFileSync(join(process.cwd(), "src/styles/tokens.css"), "utf8")
+  const palette = (selector: string) => {
+    const open = css.indexOf(selector + " {")
+    const body = css.slice(open, css.indexOf("}", open))
+    return Object.fromEntries(
+      Array.from(body.matchAll(/--sc-([a-z-]+):\s*(#[0-9a-fA-F]{6})/g)).map(
+        (m) => [m[1], m[2].toLowerCase()]
+      )
+    )
+  }
+  const modes = {
+    dark: palette(':root, html[data-mode="dark"]'),
+    light: palette('html[data-mode="light"]'),
   }
   const lum = (h: string) => {
     const c = [1, 3, 5]
@@ -96,14 +101,21 @@ describe("Badge contrast", () => {
     return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
   }
 
-  it.each(["green", "red", "blue", "orange", "grey", "purple"] as const)(
-    "%s badge text has at least 4.5:1 contrast",
-    (color) => {
-      const { container } = render(<Badge color={color}>x</Badge>)
-      const classes = container.querySelector("span")!.className.split(" ")
-      const bg = classes.find((c) => c.startsWith("bg-"))!
-      const fg = classes.find((c) => c.startsWith("text-") && c !== "text-xs")!
-      expect(ratio(hex[bg], hex[fg])).toBeGreaterThanOrEqual(4.5)
-    }
-  )
+  for (const mode of ["dark", "light"] as const) {
+    it.each(["green", "red", "blue", "orange", "grey", "purple"] as const)(
+      `%s badge text has at least 4.5:1 contrast in ${mode} mode`,
+      (color) => {
+        const { container } = render(<Badge color={color}>x</Badge>)
+        const classes = container.querySelector("span")!.className.split(" ")
+        const bg = classes.find((c) => c.startsWith("bg-"))!.slice(3)
+        const fg = classes
+          .find((c) => c.startsWith("text-") && c !== "text-xs")!
+          .slice(5)
+        const tokens = modes[mode]
+        expect(tokens[bg], bg).toBeDefined()
+        expect(tokens[fg], fg).toBeDefined()
+        expect(ratio(tokens[bg], tokens[fg])).toBeGreaterThanOrEqual(4.5)
+      }
+    )
+  }
 })

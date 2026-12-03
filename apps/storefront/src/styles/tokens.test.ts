@@ -157,8 +157,8 @@ describe("mode-independent on-photo token", () => {
     expect(block(LIGHT_SELECTOR)).not.toContain("--sc-on-photo")
   })
 
-  // White photo + overlay composites to #6d6c6a (4.58:1 with #f4efe6, text
-  // and large text pass); mid grey #808080 composites to #4b4a49 (7.5:1).
+  // White photo + overlay composites to #6d6c6b (4.58:1 with #f4efe6, so even
+  // small text passes); mid grey #808080 composites to #40403e (9.07:1).
   it("is >= 3 for large text over the overlay on a white photo", () => {
     expect(contrast(onPhoto as string, composite("#ffffff"))).toBeGreaterThanOrEqual(3)
   })

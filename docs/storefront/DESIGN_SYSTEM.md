@@ -25,30 +25,35 @@ The names describe roles, not brightness: `charcoal` is the text colour in both 
 
 - Dark is the default for every visitor, regardless of the device's light/dark preference. The header switch (and the menu) flips it.
 - The choice is stored in the `sc-mode` cookie (`dark` or `light`, one year, `SameSite=Lax`, no personal data). The root layout reads it on the server and sets `<html data-mode>`, so the first HTML is already in the right colours. Anything other than exactly `light` is dark (`src/lib/util/color-mode.ts`).
+- The root layout also puts the `dark` class on `<html>` in dark mode (the mode toggle flips it together with `data-mode`). Tailwind uses `darkMode: "class"`, and the Medusa UI preset emits `.dark { ... }` values for variables we do not map (`shadow-borders-*`, `shadow-elevation-*`, `bg-ui-bg-disabled` and similar). Without the class those keep their light values on a dark page, for example the unchecked checkout radio border disappeared. Our `html:root` mapping still wins over `.dark` by specificity. There are no `dark:` variants in the source.
 - `tokens.css` holds both palettes (`:root, html[data-mode="dark"]` and `html[data-mode="light"]`) plus the Medusa UI preset variable mapping on `html:root`. That selector is deliberate: the preset's own `:root` / `.dark` values come later in the built stylesheet and would otherwise win.
 - Fonts: Cormorant Garamond (300, 400, 400 italic) as `--font-serif`, Jost (400, 500) as `--font-sans`, both through `next/font/google`.
-- `src/styles/no-hardcoded-colors.test.ts` fails on literal white/black, grey/gray/neutral/zinc/slate/stone shades, hex and rgb()/hsl() colours in source. Use the tokens. The few allowed exceptions (scrims, decorative art, the swatch list) are listed with reasons at the top of that test.
+- `src/styles/no-hardcoded-colors.test.ts` fails on literal white/black, any Tailwind colour family with a numeric shade (red-500, violet-60 and so on), hex colours, rgb()/hsl()/hwb()/oklch()/lab() literals, and named colours in styles or arbitrary utilities. Comment and `href=` lines are skipped. Use the tokens. The few allowed exceptions (scrims, decorative art, the swatch list) are listed with reasons at the top of that test.
 - To audit one mode: `AUDIT_MODE=light` (or `dark`) with `npm run audit:a11y`.
 
 ### Contrast pairs
 
-Ratios are WCAG 2 contrast ratios computed from the hex values.
+Ratios are WCAG 2 contrast ratios computed from the hex values. Every row is asserted in `tokens.test.ts` for both modes (the Dark and Light columns), so a palette change that breaks a threshold fails the test suite.
 
-| Foreground | Background | Ratio | Use |
-| --- | --- | --- | --- |
-| `charcoal` | `ivory` | 15.76:1 | Body text |
-| `charcoal` | `paper` | 16.84:1 | Body text on cards |
-| `warm-grey` | `ivory` | 5.15:1 | Secondary text (AA) |
-| `warm-grey` | `paper` | 5.50:1 | Secondary text (AA) |
-| `gold-deep` | `ivory` | 5.17:1 | Accent text, links (AA) |
-| `gold-deep` | `paper` | 5.53:1 | Accent text, links (AA) |
-| `paper` | `gold-deep` | 5.53:1 | Text on a gold-deep fill |
-| `charcoal` | `gold` | 6.98:1 | Text on the gold button |
-| `line-strong` | `ivory` | 3.02:1 | Control borders (3:1 non-text) |
-| `line-strong` | `paper` | 3.23:1 | Control borders (3:1 non-text) |
-| `gold` | `ivory` | 2.26:1 | Fails AA. Never use for text |
+| Foreground | Background | Dark | Light | Required | Use |
+| --- | --- | --- | --- | --- | --- |
+| `charcoal` | `ivory` | 17.27:1 | 17.80:1 | 4.5 | Body text |
+| `charcoal` | `paper` | 16.07:1 | 18.88:1 | 4.5 | Body text on cards |
+| `warm-grey` | `ivory` | 7.91:1 | 5.37:1 | 4.5 | Secondary text |
+| `warm-grey` | `paper` | 7.36:1 | 5.70:1 | 4.5 | Secondary text on cards |
+| `gold-deep` | `ivory` | 11.25:1 | 5.69:1 | 4.5 | Accent text, links |
+| `gold-deep` | `paper` | 10.47:1 | 6.03:1 | 4.5 | Accent text on cards |
+| `error` | `ivory` | 7.15:1 | 5.93:1 | 4.5 | Error text |
+| `error` | `paper` | 6.65:1 | 6.29:1 | 4.5 | Error text on cards |
+| `success` | `ivory` | 11.35:1 | 6.72:1 | 4.5 | Success text |
+| `success` | `paper` | 10.56:1 | 7.13:1 | 4.5 | Success text on cards |
+| `on-gold` | `gold` | 8.64:1 | 5.72:1 | 4.5 | Text on the gold button |
+| `paper` | `gold-deep` | 10.47:1 | 6.03:1 | 4.5 | Hover text on a gold-deep fill (buttons) |
+| `line-strong` | `ivory` | 5.27:1 | 3.05:1 | 3 | Control borders (non-text UI) |
+| `line-strong` | `paper` | 4.90:1 | 3.23:1 | 3 | Control borders, unchecked radio ring |
+| `gold` | `ivory` | 8.64:1 | 3.11:1 | 3 | Decoration and fills. Not for text in light mode |
 
-`tokens.test.ts` asserts these thresholds, so a palette change that breaks AA fails the test suite.
+Text over a hero photo uses `on-photo` (`#f4efe6`) on a fixed `rgb(30 29 27 / 0.65)` overlay. The test composites the overlay over the worst photos: white gives `#6d6c6b` (4.58:1) and mid grey `#808080` gives `#40403e` (9.07:1), both at least 4.5.
 
 ## Components
 
@@ -59,7 +64,7 @@ Ratios are WCAG 2 contrast ratios computed from the hex values.
 - `primary`: charcoal fill, ivory text, gold-deep on hover.
 - `secondary`: paper fill, line-strong border.
 - `transparent`: no fill, line fill on hover.
-- `gold`: gold fill, charcoal text.
+- `gold`: gold fill, `on-gold` text.
 
 Also in the same module: `Input` (`label` prop), `Checkbox` (`label`, `id`), `Badge` (`color`: green, red, blue, orange, grey, purple), `Heading`, `Text`, `IconButton`.
 
@@ -114,19 +119,19 @@ dismiss(id)
 - Touch targets: interactive controls are at least 44px high on small screens (`min-h-[44px]`, relaxed with `lg:`).
 - Reduced motion: transitions and animations use `motion-safe:` or `motion-reduce:transition-none`, so they stop for users who prefer reduced motion.
 - Contrast: text meets WCAG AA (4.5:1); non-text UI such as control borders meets 3:1. Use only the pairs listed above.
-- Gold is never body text. `gold` (2.26:1 on ivory) is for fills only. For gold-coloured text use `gold-deep`.
+- Gold is never body text. `gold` (3.11:1 on ivory in light mode, below AA for text) is for fills only. For gold-coloured text use `gold-deep`.
 
 ## Tailwind limitation: no alpha modifiers on token colours
 
-Token colours are defined as `var(--sc-...)` strings, so Tailwind cannot inject an alpha channel. A class such as `bg-charcoal/40` generates nothing. Use an explicit arbitrary value instead, for example the drawer overlay uses:
+Token colours are defined as `var(--sc-...)` strings, so Tailwind cannot inject an alpha channel. A class such as `bg-charcoal/40` generates nothing. Use an explicit arbitrary value instead, for example the drawer, modal and search scrims use a black scrim (a charcoal one would lighten the near-black dark page):
 
 ```
-bg-[rgb(30_29_27/0.4)]
+bg-[rgb(0_0_0/0.6)]
 ```
 
 ## Adding a token
 
-1. Add `--sc-<name>: #rrggbb;` to BOTH palette blocks in `apps/storefront/src/styles/tokens.css` (`:root, html[data-mode="dark"]` and `html[data-mode="light"]`).
+1. Add `--sc-<name>: #rrggbb;` to BOTH palette blocks (a token that is the same in both modes, like `on-photo`, goes in the separate `:root` block instead) in `apps/storefront/src/styles/tokens.css` (`:root, html[data-mode="dark"]` and `html[data-mode="light"]`).
 2. Add `"<name>": "var(--sc-<name>)"` under `theme.extend.colors` in `apps/storefront/tailwind.config.js`.
 3. Add the hex check and any contrast assertions to `apps/storefront/src/styles/tokens.test.ts`.
 4. Add a swatch to the `swatches` (dark) and `lightSwatches` lists in `apps/storefront/src/app/[countryCode]/(main)/design-system/swatches.ts` and a row to the tables above. `swatches.test.ts` compares that list with `tokens.css` in both directions, so it fails if the swatch is forgotten or its hex differs.
