@@ -1,18 +1,22 @@
 import { getBaseURL } from "@lib/util/env"
 import { Metadata } from "next"
-import { Cormorant_Garamond, Inter } from "next/font/google"
+import { Cormorant_Garamond, Jost } from "next/font/google"
+import { cookies } from "next/headers"
+import { MODE_COOKIE, parseMode } from "@lib/util/color-mode"
 import { ToastProvider } from "@modules/common/components/toast"
 import "styles/globals.css"
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["300", "400"],
+  style: ["normal", "italic"],
   display: "swap",
   variable: "--font-serif",
 })
 
-const sans = Inter({
+const sans = Jost({
   subsets: ["latin"],
+  weight: ["400", "500"],
   display: "swap",
   variable: "--font-sans",
 })
@@ -21,11 +25,16 @@ export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
 }
 
-export default function RootLayout(props: { children: React.ReactNode }) {
+export default async function RootLayout(props: {
+  children: React.ReactNode
+}) {
+  const cookieStore = await cookies()
+  const mode = parseMode(cookieStore.get(MODE_COOKIE)?.value)
+
   return (
     <html
       lang="en"
-      data-mode="light"
+      data-mode={mode}
       className={`${serif.variable} ${sans.variable}`}
     >
       <body>
