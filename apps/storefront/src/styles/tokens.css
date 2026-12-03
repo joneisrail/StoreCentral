@@ -28,7 +28,7 @@ html[data-mode="light"] {
   --sc-gold-deep: #7a5f1c;
 }
 
-:root {
+html:root {
   --bg-base: var(--sc-paper);
   --bg-base-hover: var(--sc-ivory);
   --bg-base-pressed: var(--sc-line);

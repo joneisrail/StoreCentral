@@ -46,7 +46,7 @@ export default async function Nav({ countryCode }: { countryCode: string }) {
           <div className="flex items-center h-full">
             <LocalizedClientLink
               href="/"
-              className="flex min-h-[44px] items-center font-serif text-xl tracking-wide text-charcoal hover:text-gold-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center font-serif text-xl tracking-wide text-charcoal hover:text-gold-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
               data-testid="nav-store-link"
             >
               {getStoreName()}
@@ -61,7 +61,7 @@ export default async function Nav({ countryCode }: { countryCode: string }) {
             <ModeToggle />
             <div className="hidden small:flex items-center gap-x-6 h-full">
               <LocalizedClientLink
-                className="hover:text-gold-deep flex items-center min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
+                className="hover:text-gold-deep flex items-center justify-center min-h-[44px] min-w-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
                 href="/account"
                 data-testid="nav-account-link"
               >

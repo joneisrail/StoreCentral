@@ -105,3 +105,11 @@ describe("tokens.css palettes", () => {
     })
   }
 })
+
+describe("preset variable mapping", () => {
+  it("is declared on html:root so it beats the Medusa UI preset's own :root and .dark values regardless of stylesheet order", () => {
+    expect(css).toContain("html:root {")
+    expect(css).toMatch(/html:root \{[^}]*--fg-base:\s*var\(--sc-charcoal\)/)
+    expect(css).not.toMatch(/\n:root \{[^}]*--fg-base/)
+  })
+})
