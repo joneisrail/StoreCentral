@@ -6,18 +6,29 @@ Reference for the storefront design tokens, shared components and accessibility 
 
 ## Tokens
 
-Tokens are CSS custom properties defined in `apps/storefront/src/styles/tokens.css` and exposed as Tailwind colours in `apps/storefront/tailwind.config.js`. The palette is light mode only.
+Tokens are CSS custom properties defined in `apps/storefront/src/styles/tokens.css` and exposed as Tailwind colours in `apps/storefront/tailwind.config.js`. There are two palettes, dark (the default) and light, selected by `html[data-mode]` (see Colour mode below).
 
-| Token (Tailwind name) | CSS variable | Hex | Intended use |
-| --- | --- | --- | --- |
-| `ivory` | `--sc-ivory` | `#faf7f2` | Page background, hover fill |
-| `paper` | `--sc-paper` | `#ffffff` | Cards, inputs, panels |
-| `charcoal` | `--sc-charcoal` | `#1e1d1b` | Body text, headings, primary button fill |
-| `warm-grey` | `--sc-warm-grey` | `#6f685e` | Secondary text, placeholders |
-| `line` | `--sc-line` | `#e6dfd3` | Dividers, subtle borders, skeletons |
-| `line-strong` | `--sc-line-strong` | `#978e80` | Borders of form controls (non-text UI) |
-| `gold` | `--sc-gold` | `#c2a361` | Accent fill (gold button) |
-| `gold-deep` | `--sc-gold-deep` | `#80651f` | Focus ring, links, accent text |
+| Token (Tailwind name) | CSS variable | Dark (default) | Light | Intended use |
+| --- | --- | --- | --- | --- |
+| `ivory` | `--sc-ivory` | `#0b0a09` | `#faf8f4` | Page background, hover fill |
+| `paper` | `--sc-paper` | `#16140f` | `#ffffff` | Cards, inputs, panels, footer |
+| `charcoal` | `--sc-charcoal` | `#f4efe6` | `#111111` | Body text, headings, primary button fill |
+| `warm-grey` | `--sc-warm-grey` | `#aaa397` | `#6b665e` | Secondary text, placeholders |
+| `line` | `--sc-line` | `#2c2923` | `#e6dfd3` | Dividers, subtle borders, skeletons |
+| `line-strong` | `--sc-line-strong` | `#8a8377` | `#978e80` | Borders of form controls (non-text UI) |
+| `gold` | `--sc-gold` | `#c8a765` | `#a8894f` | Accent fill, decoration only (too faint for text in light) |
+| `gold-deep` | `--sc-gold-deep` | `#d9c18a` | `#7a5f1c` | Focus ring, links, accent text |
+
+The names describe roles, not brightness: `charcoal` is the text colour in both modes (light text on dark, dark text on light), and a "filled" button is `bg-charcoal text-ivory` in both. The dark values come from the owner's ai-fragrance WordPress theme; `gold-deep` is the text-safe gold in each mode.
+
+### Colour mode
+
+- Dark is the default for every visitor, regardless of the device's light/dark preference. The header switch (and the menu) flips it.
+- The choice is stored in the `sc-mode` cookie (`dark` or `light`, one year, `SameSite=Lax`, no personal data). The root layout reads it on the server and sets `<html data-mode>`, so the first HTML is already in the right colours. Anything other than exactly `light` is dark (`src/lib/util/color-mode.ts`).
+- `tokens.css` holds both palettes (`:root, html[data-mode="dark"]` and `html[data-mode="light"]`) plus the Medusa UI preset variable mapping on `html:root`. That selector is deliberate: the preset's own `:root` / `.dark` values come later in the built stylesheet and would otherwise win.
+- Fonts: Cormorant Garamond (300, 400, 400 italic) as `--font-serif`, Jost (400, 500) as `--font-sans`, both through `next/font/google`.
+- `src/styles/no-hardcoded-colors.test.ts` fails on literal white/black, grey/gray/neutral/zinc/slate/stone shades, hex and rgb()/hsl() colours in source. Use the tokens. The few allowed exceptions (scrims, decorative art, the swatch list) are listed with reasons at the top of that test.
+- To audit one mode: `AUDIT_MODE=light` (or `dark`) with `npm run audit:a11y`.
 
 ### Contrast pairs
 
@@ -115,10 +126,10 @@ bg-[rgb(30_29_27/0.4)]
 
 ## Adding a token
 
-1. Add `--sc-<name>: #rrggbb;` to `:root` in `apps/storefront/src/styles/tokens.css`.
+1. Add `--sc-<name>: #rrggbb;` to BOTH palette blocks in `apps/storefront/src/styles/tokens.css` (`:root, html[data-mode="dark"]` and `html[data-mode="light"]`).
 2. Add `"<name>": "var(--sc-<name>)"` under `theme.extend.colors` in `apps/storefront/tailwind.config.js`.
 3. Add the hex check and any contrast assertions to `apps/storefront/src/styles/tokens.test.ts`.
-4. Add a swatch to the `swatches` list in `apps/storefront/src/app/[countryCode]/(main)/design-system/swatches.ts` and a row to the tables above. `swatches.test.ts` compares that list with `tokens.css` in both directions, so it fails if the swatch is forgotten or its hex differs.
+4. Add a swatch to the `swatches` (dark) and `lightSwatches` lists in `apps/storefront/src/app/[countryCode]/(main)/design-system/swatches.ts` and a row to the tables above. `swatches.test.ts` compares that list with `tokens.css` in both directions, so it fails if the swatch is forgotten or its hex differs.
 
 ## Viewing the preview
 

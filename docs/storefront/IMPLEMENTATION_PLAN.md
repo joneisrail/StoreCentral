@@ -27,8 +27,9 @@ Date: 2026-11-25. Status: proposal, waiting for owner approval before Phase 1 (b
 | 9 | Customer experience | Code complete, browser-verified without email; see `ACCOUNTS.md` | Server-side wishlist with guest merge, owner-scoped order tracking, Resend password recovery (available only when `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `STOREFRONT_URL` are set), signed-out account routes show sign-in. **Reset email delivery and real tracking labels are not verified** (needs Resend keys and a shipped order). CI not verified |
 | 10 | Fragrance discovery | Code complete, browser-verified with temporary test tags; see `FRAGRANCE_DISCOVERY.md` | `/fragrance` hub, `/fragrance/[family]` pages and `/fragrance/finder` from owner-supplied `metadata.fragrance_family`; import by CSV scripts plus a scoped reindex. **No products are tagged yet**, so every family page shows its empty state and is noindex. Gender and notes facets with real data, a Redis event bus auto-indexing an import, and CI are not verified |
 | 11 | SEO and AI search | Partial (sitemap config file exists) | JSON-LD, canonical, brand and collection pages |
-| 12 | Performance and testing | Not started | Lighthouse, a11y, e2e; reports in `docs/` |
+| 12 | Performance and testing | Audit tooling and fixes done (`npm run audit`); performance report and SEO work skipped by the owner | Lighthouse mobile performance is below 90 on every page (main-thread JS); SEO below 95 until Phase 11. Results are in git-ignored `.audit/`, no `PERFORMANCE.md` written |
 | 13 | Production deployment | Dockerfile, compose, Caddy, CI exist | Meilisearch production hosting (compose service exists, unrun), CDN, monitoring, `docs/DEPLOYMENT.md` |
+| Theme | Redesign to the ai-fragrance dark editorial look (6 stages) | Stage 1 done: dark and light palettes, header switch, Cormorant Garamond and Jost, colour guard test | Stages 2 to 6 pending: header and mega menu, home sections, catalog cards and quick view, product page, remaining pages. Spec `docs/superpowers/specs/2026-12-04-storefront-theme-redesign-design.md` |
 
 ## Required dependencies (proposed)
 
