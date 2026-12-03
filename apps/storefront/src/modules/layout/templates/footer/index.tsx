@@ -14,21 +14,21 @@ export default async function Footer() {
   const storeName = getStoreName();
 
   return (
-    <footer className="w-full bg-charcoal text-ivory">
+    <footer className="w-full border-t border-line bg-paper text-charcoal">
       <div className="content-container flex flex-col w-full">
         <div className="flex flex-col gap-y-6 xsmall:flex-row items-start justify-between py-40">
           <div>
             <LocalizedClientLink
               href="/"
-              className="font-serif text-xl tracking-wide text-ivory inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
+              className="font-serif text-xl tracking-wide text-charcoal inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
             >
               {storeName}
             </LocalizedClientLink>
           </div>
           <div className="flex flex-col gap-y-2">
-            <span className="txt-small-plus text-ivory">Explore</span>
+            <span className="txt-small-plus text-charcoal">Explore</span>
             <LocalizedClientLink
-              className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
+              className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
               href="/fragrance"
               data-testid="footer-fragrance-link"
             >
@@ -38,7 +38,7 @@ export default async function Footer() {
           <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3">
             {productCategories && productCategories?.length > 0 && (
               <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus text-ivory">
+                <span className="txt-small-plus text-charcoal">
                   Categories
                 </span>
                 <ul
@@ -55,12 +55,12 @@ export default async function Footer() {
 
                     return (
                       <li
-                        className="flex flex-col gap-2 text-ivory txt-small"
+                        className="flex flex-col gap-2 text-charcoal txt-small"
                         key={c.id}
                       >
                         <LocalizedClientLink
                           className={clx(
-                            "inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory",
+                            "inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal",
                             children && "txt-small-plus"
                           )}
                           href={`/categories/${c.handle}`}
@@ -74,7 +74,7 @@ export default async function Footer() {
                               children.map((child) => (
                                 <li key={child.id}>
                                   <LocalizedClientLink
-                                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
+                                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
                                     href={`/categories/${child.handle}`}
                                     data-testid="category-link"
                                   >
@@ -92,12 +92,12 @@ export default async function Footer() {
             )}
             {collections && collections.length > 0 && (
               <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus text-ivory">
+                <span className="txt-small-plus text-charcoal">
                   Collections
                 </span>
                 <ul
                   className={clx(
-                    "grid grid-cols-1 gap-2 text-ivory txt-small",
+                    "grid grid-cols-1 gap-2 text-charcoal txt-small",
                     {
                       "grid-cols-2": (collections?.length || 0) > 3,
                     }
@@ -106,7 +106,7 @@ export default async function Footer() {
                   {collections?.slice(0, 6).map((c) => (
                     <li key={c.id}>
                       <LocalizedClientLink
-                        className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
+                        className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
                         href={`/collections/${c.handle}`}
                       >
                         {c.title}
@@ -118,7 +118,7 @@ export default async function Footer() {
             )}
           </div>
         </div>
-        <div className="flex w-full mb-16 justify-between text-ivory">
+        <div className="flex w-full mb-16 justify-between text-charcoal">
           <Text className="txt-compact-small">
             © {new Date().getFullYear()} {storeName}. All rights reserved.
           </Text>

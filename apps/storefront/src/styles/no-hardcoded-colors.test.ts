@@ -12,8 +12,8 @@ const ALLOWLIST: Record<string, string> = {
     "mode-independent charcoal scrim rgb(30 29 27/0.4); Tailwind cannot apply alpha to var colours",
   "modules/common/components/modal/index.tsx":
     "mode-independent charcoal scrim rgb(30 29 27/0.4); Tailwind cannot apply alpha to var colours",
-  "modules/home/components/announcement-bar/index.tsx":
-    "hover tint over the ivory-on-charcoal bar, alpha literal on a fixed-colour band",
+  "modules/layout/components/search/drawer.tsx":
+    "mode-independent charcoal scrim rgb(30 29 27/0.4); Tailwind cannot apply alpha to var colours",
   "modules/home/components/hero/hero-frame.tsx":
     "flat 0.65 charcoal overlay on photography, contrast documented in the file",
 }

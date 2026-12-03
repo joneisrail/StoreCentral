@@ -32,11 +32,11 @@ const AnnouncementBar = ({ text, href }: { text: string; href?: string }) => {
   }
 
   const focus =
-    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
+    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
 
   return (
     <div
-      className="relative bg-charcoal text-ivory"
+      className="relative border-b border-line bg-paper text-charcoal"
       data-testid="announcement-bar"
     >
       <div className="content-container flex items-center justify-center px-12 py-2 text-center text-sm font-sans">
@@ -55,7 +55,7 @@ const AnnouncementBar = ({ text, href }: { text: string; href?: string }) => {
         type="button"
         aria-label="Dismiss announcement"
         onClick={dismiss}
-        className={`absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center text-ivory transition-colors hover:bg-[rgb(250_247_242/0.15)] motion-reduce:transition-none ${focus}`}
+        className={`absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center text-charcoal transition-colors hover:bg-line motion-reduce:transition-none ${focus}`}
       >
         <svg
           aria-hidden="true"

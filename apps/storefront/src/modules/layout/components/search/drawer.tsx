@@ -47,7 +47,7 @@ const SearchDrawer = ({
         leaveTo="opacity-0"
       >
         <div className="fixed inset-0" aria-hidden="true">
-          <div className="h-full w-full bg-charcoal opacity-40" />
+          <div className="h-full w-full bg-[rgb(30_29_27/0.4)]" />
         </div>
       </TransitionChild>
 
