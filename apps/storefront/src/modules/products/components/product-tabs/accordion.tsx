@@ -88,7 +88,7 @@ Accordion.Item = Item
 
 const MorphingTrigger = () => {
   return (
-    <div className="text-charcoal hover:bg-line active:bg-line active:text-violet-60 focus:border-violet-60 disabled:text-warm-grey bg-transparent disabled:bg-transparent rounded-rounded group relative p-[6px]">
+    <div className="text-charcoal hover:bg-line active:bg-line active:text-gold-deep focus:border-gold-deep disabled:text-warm-grey bg-transparent disabled:bg-transparent rounded-rounded group relative p-[6px]">
       <div className="h-5 w-5">
         <span className="bg-charcoal rounded-circle group-radix-state-open:rotate-90 absolute inset-y-[31.75%] left-[48%] right-1/2 w-[1.5px] duration-300" />
         <span className="bg-charcoal rounded-circle group-radix-state-open:rotate-90 group-radix-state-open:left-1/2 group-radix-state-open:right-1/2 absolute inset-x-[31.75%] top-[48%] bottom-1/2 h-[1.5px] duration-300" />

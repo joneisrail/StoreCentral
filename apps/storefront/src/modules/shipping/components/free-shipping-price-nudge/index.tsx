@@ -177,7 +177,7 @@ function FreeShippingInline({
             className={clx(
               "bg-gradient-to-r from-warm-grey to-charcoal h-1 rounded-full max-w-full duration-500 ease-in-out",
               {
-                "from-green-400 to-green-500": price.target_reached,
+                "from-success to-success": price.target_reached,
               }
             )}
             style={{ width: `${price.remaining_percentage}%` }}
@@ -253,7 +253,7 @@ function FreeShippingPopup({
                 className={clx(
                   "bg-gradient-to-r from-warm-grey to-charcoal h-1.5 rounded-full max-w-full duration-500 ease-in-out",
                   {
-                    "from-green-400 to-green-500": price.target_reached,
+                    "from-success to-success": price.target_reached,
                   }
                 )}
                 style={{ width: `${price.remaining_percentage}%` }}
