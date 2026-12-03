@@ -17,17 +17,17 @@ export default async function TransferPage({
       <div className="flex flex-col gap-y-6">
         {success && (
           <>
-            <Heading level="h1" className="text-xl text-zinc-900">
+            <Heading level="h1" className="text-xl text-charcoal">
               Order transfered!
             </Heading>
-            <Text className="text-zinc-600">
+            <Text className="text-warm-grey">
               Order {id} has been successfully transfered to the new owner.
             </Text>
           </>
         )}
         {!success && (
           <>
-            <Text className="text-zinc-600">
+            <Text className="text-warm-grey">
               There was an error accepting the transfer. Please try again.
             </Text>
             {error && (

@@ -294,7 +294,7 @@ const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
       <tr
         ref={ref}
         className={clsx(
-          "border-b transition-colors hover:bg-line",
+          "border-b transition-colors hover:bg-ivory",
           className
         )}
         {...props}

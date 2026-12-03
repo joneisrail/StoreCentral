@@ -6,15 +6,32 @@ import { describe, expect, it } from "vitest"
 const ALLOWLIST: Record<string, string> = {
   "app/[countryCode]/(main)/design-system/swatches.ts":
     "documents the literal palette values shown on the design-system preview page",
+  "modules/order/components/transfer-image/index.tsx":
+    "decorative fixed-colour SVG illustration, not themed UI",
+  "modules/common/components/drawer/index.tsx":
+    "mode-independent charcoal scrim rgb(30 29 27/0.4); Tailwind cannot apply alpha to var colours",
+  "modules/common/components/modal/index.tsx":
+    "mode-independent charcoal scrim rgb(30 29 27/0.4); Tailwind cannot apply alpha to var colours",
+  "modules/home/components/announcement-bar/index.tsx":
+    "hover tint over the ivory-on-charcoal bar, alpha literal on a fixed-colour band",
+  "modules/home/components/hero/hero-frame.tsx":
+    "flat 0.65 charcoal overlay on photography, contrast documented in the file",
 }
 
 const SRC = join(__dirname, "..")
 const SKIP_FILES = new Set(["styles/tokens.css", "styles/tokens.test.ts"])
 
+const PREFIX =
+  "bg|text|border|ring|from|to|via|divide|placeholder|fill|stroke|outline|shadow|decoration|caret|accent"
 const PATTERNS: { name: string; re: RegExp }[] = [
-  { name: "white/black utility", re: /\b(bg|text|border|ring|from|to|via)-(white|black)\b/g },
-  { name: "grey/gray utility", re: /\b(bg|text|border)-gr[ae]y-\d+\b/g },
+  { name: "white/black utility", re: new RegExp(`\\b(${PREFIX})-(white|black)\\b`, "g") },
+  {
+    name: "palette utility",
+    re: new RegExp(`\\b(${PREFIX})-(grey|gray|neutral|zinc|slate|stone)-\\d+\\b`, "g"),
+  },
   { name: "hex colour", re: /#[0-9a-fA-F]{3,8}\b/g },
+  { name: "rgb/hsl literal", re: /\b(rgba?|hsla?)\(/g },
+  { name: "white/black attribute", re: /\b(fill|stroke|color)=["'](white|black)["']/g },
 ]
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -52,7 +69,7 @@ describe("no hard-coded colours", () => {
 
   it("keeps every allowlist reason non-empty", () => {
     for (const [file, reason] of Object.entries(ALLOWLIST)) {
-      expect(reason.length, file).toBeGreaterThan(10)
+      expect(reason.length, file).toBeGreaterThanOrEqual(20)
     }
   })
 })
