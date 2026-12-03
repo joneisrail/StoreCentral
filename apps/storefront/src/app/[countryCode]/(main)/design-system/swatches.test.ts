@@ -1,7 +1,7 @@
 import { readFileSync } from "fs"
 import path from "path"
 import { describe, expect, it } from "vitest"
-import { contrastRatio, lightSwatches, swatches } from "./swatches"
+import { contrastRatio, lightSwatches, onPhotoSwatch, swatches } from "./swatches"
 
 const css = readFileSync(
   path.join(process.cwd(), "src/styles/tokens.css"),
@@ -41,11 +41,16 @@ describe("design system swatches", () => {
       }
     })
 
-    it(`${label}: covers all eight tokens`, () => {
-      expect(tokens).toHaveLength(8)
-      expect(list).toHaveLength(8)
+    it(`${label}: covers all eleven mode tokens`, () => {
+      expect(tokens).toHaveLength(11)
+      expect(list).toHaveLength(11)
     })
   }
+
+  it("lists the mode-independent on-photo token declared outside the mode blocks", () => {
+    const match = css.match(/--sc-on-photo:\s*(#[0-9a-fA-F]{6})\s*;/)
+    expect(match?.[1].toLowerCase()).toBe(onPhotoSwatch.hex)
+  })
 
   it("computes contrast ratios", () => {
     expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5)

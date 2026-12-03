@@ -56,7 +56,7 @@ const DeleteButton = ({
         {children && <span>{children}</span>}
       </button>
       {error && (
-        <span role="alert" className="text-rose-700 text-small-regular">
+        <span role="alert" className="text-error text-small-regular">
           {error}
         </span>
       )}

@@ -28,6 +28,10 @@ module.exports = {
         "line-strong": "var(--sc-line-strong)",
         gold: "var(--sc-gold)",
         "gold-deep": "var(--sc-gold-deep)",
+        error: "var(--sc-error)",
+        success: "var(--sc-success)",
+        "on-gold": "var(--sc-on-gold)",
+        "on-photo": "var(--sc-on-photo)",
         grey: {
           0: "#FFFFFF",
           5: "#F9FAFB",

@@ -9,11 +9,11 @@ const ALLOWLIST: Record<string, string> = {
   "modules/order/components/transfer-image/index.tsx":
     "decorative fixed-colour SVG illustration, not themed UI",
   "modules/common/components/drawer/index.tsx":
-    "mode-independent charcoal scrim rgb(30 29 27/0.4); Tailwind cannot apply alpha to var colours",
+    "mode-independent charcoal scrim rgb(0 0 0/0.6); Tailwind cannot apply alpha to var colours",
   "modules/common/components/modal/index.tsx":
-    "mode-independent charcoal scrim rgb(30 29 27/0.4); Tailwind cannot apply alpha to var colours",
+    "mode-independent charcoal scrim rgb(0 0 0/0.6); Tailwind cannot apply alpha to var colours",
   "modules/layout/components/search/drawer.tsx":
-    "mode-independent charcoal scrim rgb(30 29 27/0.4); Tailwind cannot apply alpha to var colours",
+    "mode-independent charcoal scrim rgb(0 0 0/0.6); Tailwind cannot apply alpha to var colours",
   "modules/home/components/hero/hero-frame.tsx":
     "flat 0.65 charcoal overlay on photography, contrast documented in the file",
 }

@@ -1,8 +1,11 @@
 /*
  * Brand design tokens: dark (default) and light palettes.
  * html[data-mode] is set by the root layout from the sc-mode cookie; a page
- * with no attribute is dark. Loaded after Tailwind base so these values win
- * over the @medusajs/ui-preset variables of equal specificity.
+ * with no attribute is dark. The preset mapping below is declared on
+ * `html:root` (specificity 0,1,1) because the Medusa UI preset's own :root and
+ * .dark values come later in the built stylesheet and would otherwise win at
+ * equal specificity. The root layout also puts the `dark` class on <html> in
+ * dark mode so preset variables we do not map still take their dark values.
  */
 :root, html[data-mode="dark"] {
   color-scheme: dark;
@@ -14,6 +17,9 @@
   --sc-line-strong: #8a8377;
   --sc-gold: #c8a765;
   --sc-gold-deep: #d9c18a;
+  --sc-error: #f87171;
+  --sc-success: #4ade80;
+  --sc-on-gold: #0b0a09;
 }
 
 html[data-mode="light"] {
@@ -26,6 +32,14 @@ html[data-mode="light"] {
   --sc-line-strong: #978e80;
   --sc-gold: #a8894f;
   --sc-gold-deep: #7a5f1c;
+  --sc-error: #be123c;
+  --sc-success: #166534;
+  --sc-on-gold: #111111;
+}
+
+/* Mode-independent: text on a photograph sits over a fixed dark overlay. */
+:root {
+  --sc-on-photo: #f4efe6;
 }
 
 html:root {

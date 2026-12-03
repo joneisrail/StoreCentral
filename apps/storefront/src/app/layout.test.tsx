@@ -50,6 +50,14 @@ describe("RootLayout", () => {
     const el = await render()
     expect(el.type).toBe("html")
     expect(el.props.lang).toBe("en")
-    expect(el.props.className).toBe("serif-var sans-var")
+    expect(el.props.className).toBe("serif-var sans-var dark")
+  })
+
+  it("puts the dark class on html only in dark mode", async () => {
+    cookieGet.mockReturnValue(undefined)
+    expect((await render()).props.className.split(" ")).toContain("dark")
+    cookieGet.mockReturnValue({ name: "sc-mode", value: "light" })
+    expect((await render()).props.className.split(" ")).not.toContain("dark")
+    expect((await render()).props.className).toBe("serif-var sans-var")
   })
 })

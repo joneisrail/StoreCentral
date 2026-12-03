@@ -21,7 +21,7 @@ const CartTemplate = ({
         {notice && (
           <div
             role="alert"
-            className="pb-6 text-rose-700 text-small-regular"
+            className="pb-6 text-error text-small-regular"
             data-testid="cart-error"
           >
             {notice}

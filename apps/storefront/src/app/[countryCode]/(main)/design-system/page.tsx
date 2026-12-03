@@ -2,7 +2,7 @@ import { notFound } from "next/navigation"
 import { ProductCardView } from "@modules/products/components/product-preview"
 import DesignSystemDemos from "./demos"
 import { isPreviewEnabled } from "./gate"
-import { contrastRatio, lightSwatches, swatches } from "./swatches"
+import { contrastRatio, lightSwatches, onPhotoSwatch, swatches } from "./swatches"
 
 export const metadata = {
   title: "Design system",
@@ -41,6 +41,10 @@ export default function DesignSystemPage() {
       {[
         { label: "Colours: dark (default)", list: swatches },
         { label: "Colours: light", list: lightSwatches },
+        {
+          label: "Colours: both modes (on-photo, text over the hero photo)",
+          list: [onPhotoSwatch],
+        },
       ].map(({ label, list }) => (
         <section key={label} className="flex flex-col gap-4">
           <h2 className="font-serif text-2xl">{label}</h2>
@@ -57,12 +61,16 @@ export default function DesignSystemPage() {
                 <div className="p-3 text-sm">
                   <p className="font-medium">{s.name}</p>
                   <p className="text-warm-grey">{s.hex}</p>
-                  <p className="mt-1 text-warm-grey">
-                    On ivory {ratio(s.hex, list[0].hex)}:1
-                  </p>
-                  <p className="text-warm-grey">
-                    On paper {ratio(s.hex, list[1].hex)}:1
-                  </p>
+                  {list.length > 1 ? (
+                    <>
+                      <p className="mt-1 text-warm-grey">
+                        On ivory {ratio(s.hex, list[0].hex)}:1
+                      </p>
+                      <p className="text-warm-grey">
+                        On paper {ratio(s.hex, list[1].hex)}:1
+                      </p>
+                    </>
+                  ) : null}
                 </div>
               </li>
             ))}

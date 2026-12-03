@@ -51,7 +51,7 @@ export default function TransferRequestForm() {
         </form>
       </div>
       {!state.success && state.error && (
-        <Text role="alert" className="text-base-regular text-rose-700 text-right">
+        <Text role="alert" className="text-base-regular text-error text-right">
           {state.error}
         </Text>
       )}

@@ -15,12 +15,14 @@ describe("ModeToggle", () => {
   beforeEach(() => {
     clearCookie()
     document.documentElement.dataset.mode = "dark"
+    document.documentElement.classList.add("dark")
   })
 
   afterEach(() => {
     cleanup()
     vi.restoreAllMocks()
     delete document.documentElement.dataset.mode
+    document.documentElement.classList.remove("dark")
     clearCookie()
   })
 
@@ -45,6 +47,44 @@ describe("ModeToggle", () => {
     expect(document.documentElement.dataset.mode).toBe("dark")
     expect(button().getAttribute("aria-label")).toBe("Switch to light mode")
     expect(document.cookie).toContain("sc-mode=dark")
+  })
+
+  it("toggles the dark class on <html> together with the attribute", async () => {
+    render(<ModeToggle />)
+    expect(document.documentElement.classList.contains("dark")).toBe(true)
+    await userEvent.click(button())
+    expect(document.documentElement.classList.contains("dark")).toBe(false)
+    await userEvent.click(button())
+    expect(document.documentElement.classList.contains("dark")).toBe(true)
+  })
+
+  it("keeps two mounted toggles in sync", async () => {
+    render(
+      <>
+        <ModeToggle />
+        <ModeToggle />
+      </>
+    )
+    const all = () =>
+      Array.from(
+        document.querySelectorAll('[data-testid="mode-toggle"]')
+      ) as HTMLButtonElement[]
+    expect(all().map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Switch to light mode",
+      "Switch to light mode",
+    ])
+    await userEvent.click(all()[0])
+    await act(async () => {})
+    expect(all().map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Switch to dark mode",
+      "Switch to dark mode",
+    ])
+  })
+
+  it("renders dark on the server regardless of the document", async () => {
+    const { renderToString } = await import("react-dom/server")
+    document.documentElement.dataset.mode = "light"
+    expect(renderToString(<ModeToggle />)).toContain("Switch to light mode")
   })
 
   it("is a plain button with no aria-pressed and a 44px target", () => {

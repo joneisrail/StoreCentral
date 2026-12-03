@@ -39,12 +39,12 @@ const TransferActions = ({ id, token }: { id: string; token: string }) => {
   return (
     <div className="flex flex-col gap-y-4">
       {status?.accept === "success" && (
-        <Text className="text-emerald-500">
+        <Text className="text-success">
           Order transferred successfully!
         </Text>
       )}
       {status?.decline === "success" && (
-        <Text className="text-emerald-500">
+        <Text className="text-success">
           Order transfer declined successfully!
         </Text>
       )}
@@ -73,7 +73,7 @@ const TransferActions = ({ id, token }: { id: string; token: string }) => {
           </Button>
         </div>
       )}
-      {errorMessage && <Text className="text-rose-700">{errorMessage}</Text>}
+      {errorMessage && <Text className="text-error">{errorMessage}</Text>}
     </div>
   )
 }

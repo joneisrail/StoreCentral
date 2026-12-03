@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 
 import {
   modeCookieString,
@@ -12,19 +12,31 @@ import {
 const ring =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2"
 
-export default function ModeToggle({ className }: { className?: string }) {
-  // Initial render assumes dark so server and client markup match; the real
-  // mode (set on <html> by the root layout) is read in the effect.
-  const [mode, setMode] = useState<ColorMode>("dark")
+// The mode lives on <html data-mode>. Every toggle instance subscribes to that
+// attribute, so a click on one updates all of them.
+function subscribe(onChange: () => void): () => void {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-mode"],
+  })
+  return () => observer.disconnect()
+}
 
-  useEffect(() => {
-    setMode(parseMode(document.documentElement.dataset.mode))
-  }, [])
+const getSnapshot = (): ColorMode =>
+  parseMode(document.documentElement.dataset.mode)
+
+// Server and hydration render assume dark; the client snapshot takes over
+// right after hydration.
+const getServerSnapshot = (): ColorMode => "dark"
+
+export default function ModeToggle({ className }: { className?: string }) {
+  const mode = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
   const toggle = () => {
-    const next = otherMode(parseMode(document.documentElement.dataset.mode))
+    const next = otherMode(getSnapshot())
     document.documentElement.dataset.mode = next
-    setMode(next)
+    document.documentElement.classList.toggle("dark", next === "dark")
     try {
       document.cookie = modeCookieString(next, location.protocol === "https:")
     } catch {

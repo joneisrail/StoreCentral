@@ -35,7 +35,9 @@ export default async function RootLayout(props: {
     <html
       lang="en"
       data-mode={mode}
-      className={`${serif.variable} ${sans.variable}`}
+      className={`${serif.variable} ${sans.variable}${
+        mode === "dark" ? " dark" : ""
+      }`}
     >
       <body>
         <ToastProvider>

@@ -4,7 +4,7 @@ const ErrorMessage = ({ error, 'data-testid': dataTestid }: { error?: string | n
   }
 
   return (
-    <div role="alert" className="pt-2 text-rose-700 text-small-regular" data-testid={dataTestid}>
+    <div role="alert" className="pt-2 text-error text-small-regular" data-testid={dataTestid}>
       <span>{error}</span>
     </div>
   )

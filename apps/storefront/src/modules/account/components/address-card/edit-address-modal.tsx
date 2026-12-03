@@ -128,7 +128,7 @@ const EditAddress: React.FC<EditAddressProps> = ({
         {removeError && (
           <p
             role="alert"
-            className="text-rose-700 text-small-regular pt-2"
+            className="text-error text-small-regular pt-2"
             data-testid="address-remove-error"
           >
             {removeError}
@@ -228,7 +228,7 @@ const EditAddress: React.FC<EditAddressProps> = ({
             {!formState.ok && formState.error && (
               <div
                 role="alert"
-                className="text-rose-700 text-small-regular py-2"
+                className="text-error text-small-regular py-2"
                 data-testid="address-error"
               >
                 {formState.error}

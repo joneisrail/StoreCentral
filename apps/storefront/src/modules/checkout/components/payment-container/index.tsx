@@ -105,7 +105,7 @@ export const StripePaymentContainer = ({
           </div>
         ) : setupFailed ? (
           <Text
-            className="my-4 txt-medium text-rose-700"
+            className="my-4 txt-medium text-error"
             data-testid="payment-element-unavailable"
           >
             {CHECKOUT_ERROR_MESSAGES.payment_unavailable}

@@ -88,7 +88,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           variant === "transparent" &&
             "bg-transparent text-charcoal hover:bg-line",
           variant === "gold" &&
-            "bg-gold text-charcoal hover:bg-gold-deep hover:text-paper",
+            "bg-gold text-on-gold hover:bg-gold-deep hover:text-paper",
           size === "small" && "h-8 px-3 text-sm",
           size === "medium" && "h-10 px-4",
           size === "large" && "h-12 px-6 text-lg",
@@ -133,10 +133,10 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
         ref={ref}
         className={clsx(
           "inline-flex items-center rounded-full px-2 py-1 text-xs font-medium",
-          color === "green" && "bg-green-100 text-green-700",
-          color === "red" && "bg-red-100 text-red-700",
+          color === "green" && "bg-line text-success",
+          color === "red" && "bg-line text-error",
           color === "blue" && "bg-line text-charcoal",
-          color === "orange" && "bg-orange-100 text-orange-700",
+          color === "orange" && "bg-line text-gold-deep",
           color === "grey" && "bg-line text-charcoal",
           color === "purple" && "bg-ivory text-gold-deep border border-line",
           className

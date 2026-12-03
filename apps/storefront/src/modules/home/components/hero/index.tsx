@@ -9,7 +9,7 @@ const Hero = ({ content }: { content: HeroContent }) => {
 
   return (
     <HeroFrame image={image}>
-      <div className="relative z-10 flex h-full min-h-[inherit] w-full flex-col items-center justify-center gap-4 px-6 py-16 text-center text-charcoal group-data-[tone=light]:text-ivory">
+      <div className="relative z-10 flex h-full min-h-[inherit] w-full flex-col items-center justify-center gap-4 px-6 py-16 text-center text-charcoal group-data-[tone=light]:text-on-photo">
         {eyebrow ? (
           <Text
             as="span"
@@ -30,7 +30,7 @@ const Hero = ({ content }: { content: HeroContent }) => {
         {cta ? (
           <LocalizedClientLink
             href={cta.href}
-            className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-base bg-charcoal px-6 font-sans font-medium text-ivory transition-colors hover:bg-gold-deep hover:text-paper motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory group-data-[tone=light]:bg-ivory group-data-[tone=light]:text-charcoal group-data-[tone=light]:hover:bg-paper"
+            className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-base bg-charcoal px-6 font-sans font-medium text-ivory transition-colors hover:bg-gold-deep hover:text-paper motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory group-data-[tone=light]:bg-on-photo group-data-[tone=light]:text-on-gold group-data-[tone=light]:hover:bg-gold-deep group-data-[tone=light]:hover:text-paper"
           >
             {cta.label}
           </LocalizedClientLink>
