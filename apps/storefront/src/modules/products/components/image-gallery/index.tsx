@@ -15,7 +15,7 @@ const ImageGallery = ({ images, title }: ImageGalleryProps) => {
           return (
             <Container
               key={image.id}
-              className="relative aspect-[29/34] w-full overflow-hidden bg-paper"
+              className="relative aspect-[29/34] w-full overflow-hidden bg-paper border border-line"
               id={image.id}
             >
               {!!image.url && (

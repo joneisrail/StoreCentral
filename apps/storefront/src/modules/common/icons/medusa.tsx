@@ -4,7 +4,7 @@ import { IconProps } from "types/icon"
 
 const Medusa: React.FC<IconProps> = ({
   size: _size = "20",
-  color = "#9CA3AF",
+  color = "var(--sc-warm-grey)",
   ...attributes
 }) => {
   return (
