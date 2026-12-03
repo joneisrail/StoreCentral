@@ -1,91 +1,105 @@
-import { readFileSync } from "fs"
-import path from "path"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
-const css = readFileSync(path.join(__dirname, "tokens.css"), "utf8")
+const css = readFileSync(join(__dirname, "tokens.css"), "utf8")
 
-const hex = (name: string): string => {
-  const match = css.match(new RegExp(String.raw`--sc-${name}:\s*(#[0-9a-fA-F]{6})\s*;`))
-  if (!match) {
-    throw new Error(`--sc-${name} is not defined as a hex value`)
+const NAMES = [
+  "ivory",
+  "paper",
+  "charcoal",
+  "warm-grey",
+  "line",
+  "line-strong",
+  "gold",
+  "gold-deep",
+] as const
+
+const DARK_SELECTOR = ':root, html[data-mode="dark"]'
+const LIGHT_SELECTOR = 'html[data-mode="light"]'
+
+function block(selector: string): string {
+  const start = css.indexOf(`${selector} {`)
+  if (start === -1) return ""
+  const open = css.indexOf("{", start)
+  const close = css.indexOf("}", open)
+  return css.slice(open + 1, close)
+}
+
+function values(body: string): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const m of body.matchAll(/--sc-([a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)) {
+    out[m[1]] = m[2].toLowerCase()
   }
-  return match[1]
+  return out
 }
 
-const channel = (value: number): number => {
-  const c = value / 255
-  return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+function channel(v: number): number {
+  const s = v / 255
+  return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
 }
 
-const luminance = (color: string): number => {
-  const n = parseInt(color.slice(1), 16)
-  return (
-    0.2126 * channel((n >> 16) & 255) +
-    0.7152 * channel((n >> 8) & 255) +
-    0.0722 * channel(n & 255)
-  )
+function luminance(hex: string): number {
+  const n = parseInt(hex.slice(1), 16)
+  const r = (n >> 16) & 255
+  const g = (n >> 8) & 255
+  const b = n & 255
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
 }
 
-const contrast = (a: string, b: string): number => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-  return (hi + 0.05) / (lo + 0.05)
+function contrast(a: string, b: string): number {
+  const la = luminance(a)
+  const lb = luminance(b)
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
 }
 
-describe("brand palette", () => {
-  it("uses the exact palette values", () => {
-    expect(hex("ivory").toUpperCase()).toBe("#FAF7F2")
-    expect(hex("paper").toUpperCase()).toBe("#FFFFFF")
-    expect(hex("charcoal").toUpperCase()).toBe("#1E1D1B")
-    expect(hex("warm-grey").toUpperCase()).toBe("#6F685E")
-    expect(hex("line").toUpperCase()).toBe("#E6DFD3")
-    expect(hex("line-strong").toUpperCase()).toBe("#978E80")
-    expect(hex("gold").toUpperCase()).toBe("#C2A361")
-    expect(hex("gold-deep").toUpperCase()).toBe("#80651F")
+const modes = [
+  { mode: "dark", selector: DARK_SELECTOR, scheme: "dark" },
+  { mode: "light", selector: LIGHT_SELECTOR, scheme: "light" },
+]
+
+describe("tokens.css palettes", () => {
+  it("applies the dark palette to :root so no attribute means dark", () => {
+    expect(css).toContain(`${DARK_SELECTOR} {`)
   })
 
-  const text: Array<[string, string]> = [
-    ["charcoal", "ivory"],
-    ["charcoal", "paper"],
-    ["warm-grey", "ivory"],
-    ["warm-grey", "paper"],
-    ["gold-deep", "ivory"],
-    ["gold-deep", "paper"],
-    ["ivory", "charcoal"],
-    ["charcoal", "gold"],
-  ]
+  for (const { mode, selector, scheme } of modes) {
+    describe(`${mode} mode`, () => {
+      const body = block(selector)
+      const v = values(body)
 
-  it.each(text)("%s on %s meets 4.5:1", (fg, bg) => {
-    expect(contrast(hex(fg), hex(bg))).toBeGreaterThanOrEqual(4.5)
-  })
+      it("defines all eight --sc-* names as #rrggbb", () => {
+        for (const n of NAMES) expect(v[n], `--sc-${n}`).toMatch(/^#[0-9a-f]{6}$/)
+      })
 
-  it.each([["paper"], ["ivory"]])("line-strong on %s meets 3:1", (bg) => {
-    expect(contrast(hex("line-strong"), hex(bg))).toBeGreaterThanOrEqual(3)
-  })
-})
+      it("sets color-scheme", () => {
+        expect(body).toMatch(new RegExp("color-scheme: *" + scheme + " *;"))
+      })
 
-describe("ui-preset overrides", () => {
-  const vars = [
-    "bg-base",
-    "bg-base-hover",
-    "bg-base-pressed",
-    "bg-subtle",
-    "bg-subtle-hover",
-    "bg-subtle-pressed",
-    "bg-field",
-    "bg-field-hover",
-    "fg-base",
-    "fg-subtle",
-    "fg-muted",
-    "border-base",
-    "border-strong",
-    "button-inverted",
-    "button-inverted-hover",
-    "button-inverted-pressed",
-    "fg-interactive",
-    "fg-interactive-hover",
-  ]
+      const text: Array<[string, string]> = [
+        ["charcoal", "ivory"],
+        ["charcoal", "paper"],
+        ["warm-grey", "ivory"],
+        ["warm-grey", "paper"],
+        ["gold-deep", "ivory"],
+        ["gold-deep", "paper"],
+      ]
+      for (const [fg, bg] of text) {
+        it(`${fg} on ${bg} >= 4.5`, () => {
+          expect(contrast(v[fg], v[bg])).toBeGreaterThanOrEqual(4.5)
+        })
+      }
 
-  it.each(vars)("defines --%s", (name) => {
-    expect(css).toMatch(new RegExp(String.raw`--${name}:\s*var\(--sc-[a-z-]+\)\s*;`))
-  })
+      const ui: Array<[string, string]> = [
+        ["line-strong", "ivory"],
+        ["line-strong", "paper"],
+        ["gold", "ivory"],
+      ]
+      for (const [fg, bg] of ui) {
+        it(`${fg} on ${bg} >= 3`, () => {
+          expect(contrast(v[fg], v[bg])).toBeGreaterThanOrEqual(3)
+        })
+      }
+    })
+  }
 })

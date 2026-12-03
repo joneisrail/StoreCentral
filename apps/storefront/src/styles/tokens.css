@@ -1,18 +1,34 @@
 /*
- * Brand design tokens (light mode only).
- * Loaded after Tailwind base so these :root values win over the
- * @medusajs/ui-preset variables of equal specificity.
+ * Brand design tokens: dark (default) and light palettes.
+ * html[data-mode] is set by the root layout from the sc-mode cookie; a page
+ * with no attribute is dark. Loaded after Tailwind base so these values win
+ * over the @medusajs/ui-preset variables of equal specificity.
  */
-:root {
-  --sc-ivory: #faf7f2;
+:root, html[data-mode="dark"] {
+  color-scheme: dark;
+  --sc-ivory: #0b0a09;
+  --sc-paper: #16140f;
+  --sc-charcoal: #f4efe6;
+  --sc-warm-grey: #aaa397;
+  --sc-line: #2c2923;
+  --sc-line-strong: #8a8377;
+  --sc-gold: #c8a765;
+  --sc-gold-deep: #d9c18a;
+}
+
+html[data-mode="light"] {
+  color-scheme: light;
+  --sc-ivory: #faf8f4;
   --sc-paper: #ffffff;
-  --sc-charcoal: #1e1d1b;
-  --sc-warm-grey: #6f685e;
+  --sc-charcoal: #111111;
+  --sc-warm-grey: #6b665e;
   --sc-line: #e6dfd3;
   --sc-line-strong: #978e80;
-  --sc-gold: #c2a361;
-  --sc-gold-deep: #80651f;
+  --sc-gold: #a8894f;
+  --sc-gold-deep: #7a5f1c;
+}
 
+:root {
   --bg-base: var(--sc-paper);
   --bg-base-hover: var(--sc-ivory);
   --bg-base-pressed: var(--sc-line);
