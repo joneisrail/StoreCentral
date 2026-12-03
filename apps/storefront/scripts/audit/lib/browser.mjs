@@ -50,12 +50,26 @@ export async function launchBrowser(config) {
 }
 
 /**
+ * The storefront remembers the colour mode in the `sc-mode` cookie (dark when absent). AUDIT_MODE=light|dark
+ * pins it for a run; anything else leaves the cookie off so the storefront default applies.
+ * @param {string | undefined} mode
+ * @param {string} baseUrl
+ * @returns {{ name: string, value: string, url: string } | null}
+ */
+export function modeCookie(mode, baseUrl) {
+  if (mode !== "light" && mode !== "dark") return null
+  return { name: "sc-mode", value: mode, url: new URL(baseUrl).origin }
+}
+
+/**
  * A fresh page in its own context (own cookies and storage) at a fixed viewport, device scale factor 1.
  * @param {any} browser
  * @param {{ width: number, height?: number }} size
  */
 export async function newPage(browser, { width, height = 900 }) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 })
+  const cookie = modeCookie(process.env.AUDIT_MODE, process.env.AUDIT_BASE_URL || "http://localhost:8000/us")
+  if (cookie) await context.addCookies([cookie])
   const page = await context.newPage()
   return page
 }
