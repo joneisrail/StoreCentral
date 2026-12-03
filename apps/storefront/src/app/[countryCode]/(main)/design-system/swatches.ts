@@ -1,16 +1,28 @@
 export type Swatch = { name: string; hex: string }
 
 // Must match src/styles/tokens.css. swatches.test.ts fails if a token is
-// added, removed or changed there without updating this list.
+// added, removed or changed there without updating these lists.
+// `swatches` is the dark palette (the default mode); `lightSwatches` the light one.
 export const swatches: Swatch[] = [
-  { name: "ivory", hex: "#faf7f2" },
+  { name: "ivory", hex: "#0b0a09" },
+  { name: "paper", hex: "#16140f" },
+  { name: "charcoal", hex: "#f4efe6" },
+  { name: "warm-grey", hex: "#aaa397" },
+  { name: "line", hex: "#2c2923" },
+  { name: "line-strong", hex: "#8a8377" },
+  { name: "gold", hex: "#c8a765" },
+  { name: "gold-deep", hex: "#d9c18a" },
+]
+
+export const lightSwatches: Swatch[] = [
+  { name: "ivory", hex: "#faf8f4" },
   { name: "paper", hex: "#ffffff" },
-  { name: "charcoal", hex: "#1e1d1b" },
-  { name: "warm-grey", hex: "#6f685e" },
+  { name: "charcoal", hex: "#111111" },
+  { name: "warm-grey", hex: "#6b665e" },
   { name: "line", hex: "#e6dfd3" },
   { name: "line-strong", hex: "#978e80" },
-  { name: "gold", hex: "#c2a361" },
-  { name: "gold-deep", hex: "#80651f" },
+  { name: "gold", hex: "#a8894f" },
+  { name: "gold-deep", hex: "#7a5f1c" },
 ]
 
 const channel = (value: number): number => {

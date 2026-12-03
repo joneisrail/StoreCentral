@@ -28,7 +28,9 @@ function block(selector: string): string {
 
 function values(body: string): Record<string, string> {
   const out: Record<string, string> = {}
-  for (const m of body.matchAll(/--sc-([a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)) {
+  for (const m of Array.from(
+    body.matchAll(/--sc-([a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)
+  )) {
     out[m[1]] = m[2].toLowerCase()
   }
   return out
