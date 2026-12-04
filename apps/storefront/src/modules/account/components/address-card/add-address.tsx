@@ -131,7 +131,7 @@ const AddAddress = ({
               <Input
                 label="Phone"
                 name="phone"
-                autoComplete="phone"
+                autoComplete="tel"
                 data-testid="phone-input"
               />
             </div>

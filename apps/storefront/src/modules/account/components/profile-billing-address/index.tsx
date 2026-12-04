@@ -133,7 +133,7 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
             label="Phone"
             name="phone"
             type="phone"
-            autoComplete="phone"
+            autoComplete="tel"
             required
             defaultValue={billingAddress?.phone ?? customer?.phone ?? ""}
             data-testid="billing-phone-input"
@@ -175,6 +175,7 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
           />
           <NativeSelect
             name="country_code"
+            aria-label="Country"
             defaultValue={billingAddress?.country_code || undefined}
             required
             data-testid="billing-country-code-select"

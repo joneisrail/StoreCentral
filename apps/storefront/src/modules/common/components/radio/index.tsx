@@ -1,12 +1,9 @@
 const Radio = ({ checked, 'data-testid': dataTestId }: { checked: boolean, 'data-testid'?: string }) => {
   return (
     <>
-      <button
-        type="button"
-        role="radio"
-        aria-checked={checked}
+      {/* Decorative: the enclosing Radio/RadioGroup option is the control, so this must not be an interactive element nested inside it. */}
+      <span
         aria-hidden="true"
-        tabIndex={-1}
         data-state={checked ? "checked" : "unchecked"}
         className="group relative flex h-5 w-5 min-h-[44px] min-w-[44px] items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
         data-testid={dataTestId || 'radio-button'}
@@ -21,7 +18,7 @@ const Radio = ({ checked, 'data-testid': dataTestId }: { checked: boolean, 'data
             </span>
           )}
         </div>
-      </button>
+      </span>
     </>
   )
 }
