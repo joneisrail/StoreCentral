@@ -58,7 +58,7 @@ export default async function Nav({ countryCode }: { countryCode: string }) {
           <div className="flex h-full min-w-0 items-center justify-center">
             <LocalizedClientLink
               href="/"
-              className="flex min-h-[44px] min-w-0 items-center justify-center small:gap-3 font-serif text-base tracking-normal text-charcoal small:min-w-[44px] small:text-xl small:tracking-widest hover:text-gold-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
+              className="flex min-h-[44px] min-w-0 items-center justify-center text-charcoal small:min-w-[44px] hover:text-gold-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
               data-testid="nav-store-link"
             >
               <Image
@@ -70,9 +70,9 @@ export default async function Nav({ countryCode }: { countryCode: string }) {
                 priority
                 className="h-10 w-auto shrink-0 small:h-12"
               />
-              {/* Below 1024px the logo stands alone; the name stays in the
-                  DOM as the link's accessible name. */}
-              <span className="sr-only small:not-sr-only small:block min-w-0 truncate whitespace-nowrap">
+              {/* The logo stands alone; the name stays in the DOM, visually
+                  hidden, as the link's accessible name. */}
+              <span className="sr-only min-w-0 truncate whitespace-nowrap">
                 {getStoreName()}
               </span>
             </LocalizedClientLink>

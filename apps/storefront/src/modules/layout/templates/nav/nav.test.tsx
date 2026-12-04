@@ -137,13 +137,10 @@ describe("Nav header links", () => {
     expect(inner?.className).toContain("truncate")
     expect(inner?.className).toContain("min-w-0")
     expect(inner?.textContent).toBe("Store")
-    expect(word).toContain("tracking-normal")
-    expect(word).toContain("small:tracking-widest")
-    expect(word).not.toMatch(/(^| )tracking-widest/)
     expect(markup).toContain('data-testid="mode-toggle"')
   })
 
-  it("shows the logo beside the store name and keeps the name as the link's accessible name", async () => {
+  it("shows the logo alone and keeps the store name visually hidden as the link's accessible name", async () => {
     const doc = new DOMParser().parseFromString(await html(), "text/html")
     const link = doc.querySelector('[data-testid="nav-store-link"]')
     const img = link?.querySelector("img")
@@ -151,6 +148,10 @@ describe("Nav header links", () => {
     // Decorative: the name text supplies the accessible name.
     expect(img?.getAttribute("alt")).toBe("")
     expect(link?.textContent).toBe("Store")
-    expect(link?.querySelectorAll("span")).toHaveLength(1)
+    const spans = link?.querySelectorAll("span") ?? []
+    expect(spans).toHaveLength(1)
+    // Never shown beside the logo, at any width.
+    expect(spans[0].className).toContain("sr-only")
+    expect(spans[0].className).not.toContain("not-sr-only")
   })
 })

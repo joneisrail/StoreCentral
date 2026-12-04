@@ -21,7 +21,7 @@ export default async function Footer() {
           <div>
             <LocalizedClientLink
               href="/"
-              className="font-serif text-xl tracking-wide text-charcoal inline-flex min-h-[44px] items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal group"
+              className="text-charcoal inline-flex min-h-[44px] items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
               data-testid="footer-store-link"
             >
               <Image
@@ -32,9 +32,7 @@ export default async function Footer() {
                 sizes="74px"
                 className="h-12 w-auto shrink-0"
               />
-              <span className="underline-offset-4 group-hover:underline">
-                {storeName}
-              </span>
+              <span className="sr-only">{storeName}</span>
             </LocalizedClientLink>
           </div>
           <div className="flex flex-col gap-y-2">
