@@ -4,6 +4,7 @@ import { Text, clx } from "@modules/common/components/ui";
 import { footerCategories } from "@lib/util/footer-categories";
 import { getStoreName } from "@lib/util/store-name";
 
+import Image from "next/image";
 import LocalizedClientLink from "@modules/common/components/localized-client-link";
 
 export default async function Footer() {
@@ -20,9 +21,20 @@ export default async function Footer() {
           <div>
             <LocalizedClientLink
               href="/"
-              className="font-serif text-xl tracking-wide text-charcoal inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
+              className="font-serif text-xl tracking-wide text-charcoal inline-flex min-h-[44px] items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal group"
+              data-testid="footer-store-link"
             >
-              {storeName}
+              <Image
+                src="/brand/logo-gold.png"
+                alt=""
+                width={480}
+                height={313}
+                sizes="74px"
+                className="h-12 w-auto shrink-0"
+              />
+              <span className="underline-offset-4 group-hover:underline">
+                {storeName}
+              </span>
             </LocalizedClientLink>
           </div>
           <div className="flex flex-col gap-y-2">

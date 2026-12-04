@@ -20,6 +20,12 @@ vi.mock("@lib/data/search-insights", () => ({
   getPopularSearches: async () => null,
   getTrendingProducts: async () => null,
 }))
+vi.mock("next/image", () => ({
+  default: ({ src, alt, priority: _p, ...rest }: Record<string, unknown>) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src as string} alt={alt as string} {...rest} />
+  ),
+}))
 vi.mock("@lib/util/store-name", () => ({ getStoreName: () => "Store" }))
 vi.mock("@modules/common/components/localized-client-link", () => ({
   default: ({
@@ -135,5 +141,16 @@ describe("Nav header links", () => {
     expect(word).toContain("small:tracking-widest")
     expect(word).not.toMatch(/(^| )tracking-widest/)
     expect(markup).toContain('data-testid="mode-toggle"')
+  })
+
+  it("shows the logo beside the store name and keeps the name as the link's accessible name", async () => {
+    const doc = new DOMParser().parseFromString(await html(), "text/html")
+    const link = doc.querySelector('[data-testid="nav-store-link"]')
+    const img = link?.querySelector("img")
+    expect(img?.getAttribute("src")).toBe("/brand/logo-gold.png")
+    // Decorative: the name text supplies the accessible name.
+    expect(img?.getAttribute("alt")).toBe("")
+    expect(link?.textContent).toBe("Store")
+    expect(link?.querySelectorAll("span")).toHaveLength(1)
   })
 })
