@@ -54,6 +54,10 @@ describe("ProductSection", () => {
       (a) => a.textContent?.includes("View all")
     )
     expect(link?.getAttribute("href")).toBe("/store")
+    expect(container.querySelector('[data-testid="section-hairline"]')).not.toBeNull()
+    expect(
+      container.querySelectorAll('[data-testid="product-rail"] > li')
+    ).toHaveLength(2)
   })
 
   it("clamps long titles", () => {
