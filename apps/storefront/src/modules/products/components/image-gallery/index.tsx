@@ -26,7 +26,7 @@ const ImageGallery = ({ images, title }: ImageGalleryProps) => {
   const current = total > 0 ? images[index] : undefined
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-4">
+    <div className="mx-auto flex w-full min-w-0 max-w-xl flex-col gap-4 small:max-w-none">
       <div
         data-testid="gallery-main"
         className="relative aspect-[4/5] w-full overflow-hidden rounded-soft border border-line bg-paper"
@@ -37,7 +37,7 @@ const ImageGallery = ({ images, title }: ImageGalleryProps) => {
             priority={index === 0}
             className="object-cover"
             alt={`${title} image ${index + 1} of ${total}`}
-            sizes="(min-width: 1024px) 50vw, 100vw"
+            sizes="(min-width: 1024px) 50vw, (min-width: 576px) 576px, 100vw"
           />
         ) : (
           <Placeholder size={40} />
@@ -53,7 +53,7 @@ const ImageGallery = ({ images, title }: ImageGalleryProps) => {
                 aria-label={`Show image ${i + 1} of ${total}`}
                 aria-current={i === index ? "true" : undefined}
                 onClick={() => setSelected(i)}
-                className={`relative h-16 w-16 shrink-0 snap-start overflow-hidden rounded-soft border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory ${
+                className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-soft border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory ${
                   i === index ? "border-charcoal" : "border-line-strong"
                 }`}
               >
