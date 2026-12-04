@@ -32,7 +32,7 @@ Product sections, in the order defined:
 | 7 | Arabic fragrances | collection handle `arabic` |
 | 8 | Niche fragrances | collection handle `niche` |
 
-Each section loads up to 8 products with `*variants.calculated_price` for the visitor's region. The "View all" link goes to `/collections/<handle>` for collection sections and to `/store` for New arrivals. The grid is 2 columns on small screens and 4 from `lg`.
+Each section loads up to 8 products with `*variants.calculated_price` for the visitor's region. The "View all" link goes to `/collections/<handle>` for collection sections and to `/store` for New arrivals. Below 1024px each section is a horizontal swipe row (cards 70% of the width, 45% from 512px, 30% from 768px); from 1024px it is a 4-column grid.
 
 ## Owner setup in Medusa Admin
 
@@ -51,8 +51,9 @@ Tile link shape: both category tiles and brand tiles link to `/categories/<handl
 
 - `description`: page meta description.
 - `announcement`: `null` for none, or `{ text, href? }`. With `href` the whole text is a link (localized path such as `/store`).
-- `hero`: `{ headline, eyebrow?, subheadline?, cta?: { label, href }, image?: { src, alt } }`. `headline` is required. The image is rendered with `next/image` (fill, priority) under a flat 0.65 charcoal overlay with light text. If the image fails to load, the hero falls back to the gradient with dark text. A local file under `public/` or an image on a host in `images.remotePatterns` is served through the optimiser; any other host loads directly, unoptimised (see `docs/storefront/IMAGES.md`).
-- `promos`: array of `{ id, title, href, ctaLabel, text?, image?: { src, alt } }`. Shown as a two-column grid from `small`. `id` must be unique.
+- `hero`: `{ headline, eyebrow?, subheadline?, cta?: { label, href }, secondaryCta?: { label, href }, image?: { src, alt } }`. `secondaryCta` shows as an outlined button next to `cta`. `headline` is required. The image is rendered with `next/image` (fill, priority) under a flat 0.65 charcoal overlay with light text. If the image fails to load, the hero falls back to the gradient with dark text. A local file under `public/` or an image on a host in `images.remotePatterns` is served through the optimiser; any other host loads directly, unoptimised (see `docs/storefront/IMAGES.md`).
+- `statement`: `null` for none, or `{ text, attribution? }`. A centred serif quote between two hairlines, shown between Shop by brand and Shop by category.
+- `promos`: array of `{ id, title, href, ctaLabel, text?, image?: { src, alt } }`. One promo is centred, three promos sit in three columns from `small`, any other count is two columns (an odd last card spans both). `id` must be unique.
 - `editorial`: array of `{ id, title, text, href?, linkLabel?, image?: { src, alt } }`. The link label defaults to "Read more". `id` must be unique.
 
 Promo and editorial images use `SafeImage` (lazy, through the optimiser, placeholder on error). The same host rule as the tiles applies: images from hosts the optimiser does not serve load directly and unoptimised; set `NEXT_PUBLIC_IMAGE_ORIGIN` or import them into the backend file store to optimise them.
@@ -64,7 +65,17 @@ announcement: { text: "Free shipping over $75", href: "/store" },
 promos: [
   { id: "oud", title: "Oud edit", href: "/collections/arabic", ctaLabel: "Shop oud" },
 ],
+hero: {
+  headline: "Discover your signature scent",
+  cta: { label: "Shop all", href: "/store" },
+  secondaryCta: { label: "Shop by brand", href: "/categories/brands" },
+},
+statement: { text: "Scent is the quietest kind of memory.", attribution: "The House" },
 ```
+
+## Duplicate brand names
+
+Brands come from the child categories of `brands`, and the storefront shows each category as it is. If the catalogue has near-duplicates (for example "Al Haramain" and "Al haramain") they both appear in the ribbon and the brand tiles. The storefront does not merge them. Fix it in Medusa Admin: open the duplicate category, move its products into the one you keep, then delete the empty duplicate.
 
 ## Newsletter
 
@@ -91,7 +102,7 @@ Then create a collection with that handle in Medusa Admin. `kind: "latest"` is o
 - A product list request fails: that section returns an empty list and renders nothing.
 - Category request fails: the category grid or brand strip renders nothing.
 - The data functions in `src/lib/data/homepage.ts` catch their errors and do not throw, so a Medusa outage does not produce an error page for the homepage.
-- The categories, brands and product sections each sit in their own `Suspense` boundary. The fallbacks are a tile skeleton for categories, a six-tile brand skeleton for brands, and a single product-section skeleton for the whole product block (the real block has one section per entry in `PRODUCT_SECTIONS`, so it can grow past that fallback). Promos, editorial and newsletter are not suspended. Category and brand fetches do not wait on region or collections.
+- The ribbon, the product block, Shop by brand, Shop by category and the family section each sit in their own `Suspense` boundary, and each product section has its own boundary inside the block. Fallbacks: a ribbon skeleton, a product-section skeleton (a snap row below 1024px, a 4x2 grid from there, sized like the real section), a six-tile brand skeleton, a tile skeleton for categories and a family-tile skeleton. The ribbon and Shop by brand share one brand lookup per request; if it fails both render nothing. The statement, promos, editorial and newsletter are not suspended. Category and brand fetches do not wait on region or collections.
 - The reveal-on-scroll animation (`reveal`) fails open: no `IntersectionObserver` or reduced motion means content shows immediately, and anything still hidden after 3 seconds is shown.
 
 ## Deliberately not done
