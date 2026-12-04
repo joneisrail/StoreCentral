@@ -14,7 +14,7 @@ export default async function Footer() {
   const storeName = getStoreName();
 
   return (
-    <footer className="w-full border-t border-line bg-paper text-charcoal">
+    <footer data-site-footer className="w-full border-t border-line bg-paper text-charcoal">
       <div className="content-container flex flex-col w-full">
         <div className="flex flex-col gap-y-6 xsmall:flex-row items-start justify-between py-40">
           <div>

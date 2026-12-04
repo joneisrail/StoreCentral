@@ -8,12 +8,12 @@ export const useFooterInView = () => {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    const footer = document.querySelector("footer")
+    const footer = document.querySelector("[data-site-footer]")
     if (!footer || typeof IntersectionObserver === "undefined") {
       return
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      setVisible(entry.isIntersecting)
+    const observer = new IntersectionObserver((entries) => {
+      setVisible(entries[entries.length - 1].isIntersecting)
     })
     observer.observe(footer)
     return () => observer.disconnect()
