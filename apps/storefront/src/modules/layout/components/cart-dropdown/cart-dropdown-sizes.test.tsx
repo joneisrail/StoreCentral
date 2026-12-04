@@ -18,7 +18,12 @@ vi.mock("@modules/common/components/line-item-price", () => ({
   default: () => null,
 }))
 vi.mock("@modules/common/components/localized-client-link", () => ({
-  default: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+  default: ({
+    children,
+    ...rest
+  }: {
+    children: React.ReactNode
+  }) => <a {...rest}>{children}</a>,
 }))
 
 import CartDropdown from "./index"
@@ -51,5 +56,32 @@ describe("CartDropdown thumbnail", () => {
     expect(
       document.querySelector('[data-testid="thumb"]')?.getAttribute("data-sizes")
     ).toBe("96px")
+  })
+
+  it("hides the image link from assistive tech and the tab order", () => {
+    const cart = {
+      id: "c",
+      subtotal: 10,
+      currency_code: "usd",
+      items: [
+        {
+          id: "i",
+          title: "T",
+          product_handle: "t",
+          thumbnail: "/t.jpg",
+          quantity: 1,
+          created_at: new Date().toISOString(),
+        },
+      ],
+    }
+    const { container } = render(<CartDropdown cart={cart as never} />)
+    act(() => {
+      container.firstElementChild?.dispatchEvent(
+        new MouseEvent("mouseover", { bubbles: true })
+      )
+    })
+    const link = document.querySelector('[data-testid="thumb"]')?.closest("a")
+    expect(link?.getAttribute("aria-hidden")).toBe("true")
+    expect(link?.getAttribute("tabindex")).toBe("-1")
   })
 })

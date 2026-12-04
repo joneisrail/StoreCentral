@@ -12,13 +12,13 @@ type ItemsTemplateProps = {
 const ItemsTemplate = ({ cart }: ItemsTemplateProps) => {
   const items = cart?.items
   return (
-    <div>
+    <div className="min-w-0">
       {/* Below `small` the table has a fixed layout: these header widths set
           the thumbnail, quantity and total columns, the title takes the rest
           and wraps, and the Price column is hidden, so the cart fits 390px. */}
       <Table className="table-fixed small:table-auto" data-testid="cart-items-table">
         <Table.Header className="border-t-0 [&_tr]:border-line">
-          <Table.Row className="text-warm-grey text-sm hover:bg-transparent">
+          <Table.Row className="text-warm-grey text-sm">
             <Table.HeaderCell className="!pl-0 pr-2 small:pr-4 w-12 small:w-auto">
               Item
             </Table.HeaderCell>

@@ -8,10 +8,10 @@ vi.mock("@lib/data/checkout-actions", () => ({
   applyPromotionAction: vi.fn(),
   removePromotionAction: vi.fn(),
 }))
-vi.mock("@modules/products/components/thumbnail", () => ({
-  default: (props: { alt?: string }) => (
-    <div data-testid="thumb" data-alt={props.alt ?? "(default)"} />
-  ),
+// The real Thumbnail runs; only the image element is replaced.
+vi.mock("@modules/common/components/safe-image", () => ({
+  // eslint-disable-next-line @next/next/no-img-element
+  default: ({ alt }: { alt?: string }) => <img data-testid="thumb" alt={alt} />,
 }))
 vi.mock("@modules/common/components/localized-client-link", () => ({
   default: ({
@@ -40,6 +40,7 @@ const line = {
   title: "50 ml",
   product_title: "Oud Wood",
   product_handle: "oud-wood",
+  thumbnail: "/t.jpg",
   quantity: 2,
   unit_price: 100,
   total: 200,
@@ -97,12 +98,13 @@ describe("cart page structure", () => {
     ).toBe("Remove item")
   })
 
-  it("keeps the thumbnail alt behaviour (default alt, link to the product)", () => {
+  it("names the thumbnail link after the product", () => {
     render(<CartTemplate cart={cart} customer={{ id: "c" } as never} />)
-    expect(q("thumb")?.getAttribute("data-alt")).toBe("(default)")
-    expect(q("thumb")?.closest("a")?.getAttribute("href")).toBe(
-      "/products/oud-wood"
-    )
+    const img = q("thumb") as HTMLImageElement
+    expect(img.getAttribute("alt")).toBe("Oud Wood")
+    const link = img.closest("a")
+    expect(link?.getAttribute("href")).toBe("/products/oud-wood")
+    expect(link?.getAttribute("aria-hidden")).toBeNull()
   })
 
   it("lays out two columns from small with a sticky, top-aligned summary", () => {

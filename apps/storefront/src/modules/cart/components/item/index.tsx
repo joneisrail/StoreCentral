@@ -55,7 +55,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
   )
 
   return (
-    <Table.Row className="w-full border-line align-top hover:bg-transparent" data-testid="product-row">
+    <Table.Row className="w-full border-line align-top" data-testid="product-row">
       <Table.Cell
         className={clx("!pl-0 p-4 align-top", {
           "w-24": type === "preview",
@@ -74,6 +74,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
             images={item.variant?.product?.images}
             size="square"
             sizes="96px"
+            alt={item.product_title ?? item.title}
           />
         </LocalizedClientLink>
       </Table.Cell>

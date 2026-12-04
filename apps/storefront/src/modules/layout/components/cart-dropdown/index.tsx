@@ -157,6 +157,8 @@ const CartDropdown = ({
                       >
                         <LocalizedClientLink
                           href={`/products/${item.product_handle}`}
+                          aria-hidden="true"
+                          tabIndex={-1}
                           className="block w-24 self-start rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
                         >
                           <Thumbnail
@@ -164,6 +166,7 @@ const CartDropdown = ({
                             images={item.variant?.product?.images}
                             size="square"
                             sizes="96px"
+                            alt=""
                           />
                         </LocalizedClientLink>
                         <div className="flex flex-col justify-between flex-1">

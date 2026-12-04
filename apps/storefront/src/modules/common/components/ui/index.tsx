@@ -180,7 +180,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       <button
         ref={ref}
         className={clsx(
-          "inline-flex items-center justify-center rounded-base p-2 min-h-[44px] min-w-[44px] text-charcoal hover:bg-line transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
+          "inline-flex items-center justify-center rounded-soft p-2 min-h-[44px] min-w-[44px] text-charcoal hover:bg-line transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
           className
         )}
         {...props}
@@ -294,7 +294,7 @@ const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
       <tr
         ref={ref}
         className={clsx(
-          "border-b transition-colors hover:bg-ivory",
+          "border-b",
           className
         )}
         {...props}

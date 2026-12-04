@@ -42,7 +42,7 @@ const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
           onFocus={() => innerRef.current?.focus()}
           onBlur={() => innerRef.current?.blur()}
           className={clx(
-            "relative flex items-center text-base-regular border border-line-strong bg-paper text-charcoal rounded-base hover:bg-ivory min-h-[44px] focus-within:ring-2 focus-within:ring-gold-deep focus-within:ring-offset-2 focus-within:ring-offset-ivory",
+            "relative flex items-center text-base-regular border border-line-strong bg-paper text-charcoal rounded-soft hover:bg-ivory min-h-[44px] focus-within:ring-2 focus-within:ring-gold-deep focus-within:ring-offset-2 focus-within:ring-offset-ivory",
             className,
             {
               "text-warm-grey": isPlaceholder,

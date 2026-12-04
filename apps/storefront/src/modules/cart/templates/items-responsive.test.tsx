@@ -84,7 +84,7 @@ describe("cart items at phone widths", () => {
 
   it("lets the items panel shrink inside the grid", () => {
     render(<CartTemplate cart={cart} customer={{ id: "cus_1" } as never} />)
-    const panel = q("cart-items-table").closest("[data-testid=cart-items-column]")
+    const panel = q("cart-items-table").parentElement
     expect(classes(panel)).toEqual(
       expect.arrayContaining(["min-w-0"])
     )
