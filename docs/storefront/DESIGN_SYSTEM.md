@@ -66,6 +66,8 @@ Text over a hero photo uses `on-photo` (`#f4efe6`) on a fixed `rgb(30 29 27 / 0.
 - `transparent`: no fill, line fill on hover.
 - `gold`: gold fill, `on-gold` text.
 
+Shape and size contract (theme stage 6): every Button has a 2px radius (`rounded-soft`) and a 44px minimum height at ALL widths, for every `size`. Do not add `h-11`, `lg:min-h-0` or a radius class on a Button; a call site that needs something else is a sign the component is wrong. `IconButton` follows the same rule.
+
 Also in the same module: `Input` (`label` prop), `Checkbox` (`label`, `id`), `Badge` (`color`: green, red, blue, orange, grey, purple), `Heading`, `Text`, `IconButton`.
 
 ### Skeleton
@@ -168,6 +170,28 @@ Theme stage 5. Content and Medusa setup are in [PRODUCT_PAGE.md](./PRODUCT_PAGE.
 - Reviews: `SectionHeader` (with `id` for `aria-labelledby`), rating summary, list, form or sign-in link. Its loading placeholder is 208px tall (the loaded empty state is 201 to 209px).
 - Related products and Recently viewed: `ProductRail` (swipe row below 1024px, 4-column grid above) under a `SectionHeader`. The related skeleton has 8 cards without footers, so its height is within 40px of the loaded section at 320, 390, 768 and 1280 (two rows from 1024px).
 
+## Stage 6 pages: cart, checkout, account, fragrance, errors
+
+Theme stage 6 restyled the remaining pages with the same tokens and no layout rework. With it the six-stage redesign (stages 1 to 6) is complete.
+
+- Form controls: `Input`, `NativeSelect`, `Checkbox` and the delivery radios use `line-strong` borders, `rounded-soft`, a 44px height and the gold-deep focus ring. The decorative dot inside a delivery or payment radio is a non-interactive `span` (a button nested in the radio option fails axe `nested-interactive`). Country selects carry `aria-label="Country"`; autocomplete uses `tel`, never `phone`.
+- Cart (`/cart`) and the header cart dropdown: serif `h1`, line-bordered item table (stacked on mobile), a summary panel with the discount code and a primary "Go to checkout" button; the empty state is a centred serif message with a "Continue shopping" link.
+- Checkout: serif `h1`, numbered step cards (a check mark once a step is done), shipping and billing address fields in one column below 480px and two columns from 480px, delivery options as bordered radio rows, an order-summary panel. The checkout header has no colour-mode toggle; the page still follows the `sc-mode` cookie and the document mode.
+- Stripe card form (`payment-wrapper/stripe-appearance.ts`, `buildStripeAppearance`): the Stripe `appearance` is built from the CSS variables at runtime (no colour literals in source). `StripeWrapper` keys `Elements` by `clientSecret` only, so a mode change never remounts the form (typed data is kept); the appearance is pushed with `elements.update` and changes live. Without Stripe keys the payment step shows the `payment-unavailable` message.
+- Account: the signed-out card (sign in, register, forgot password) is a centred bordered card; the nav column only exists when signed in, so the card is centred on the page. Signed in: a 240px nav column from 1024px (a back link on mobile) and serif headings; the overview shows profile completeness, saved addresses and recent orders. Orders list, order detail, addresses, profile and wishlist use the same line-bordered blocks. The order status badge uses the `Badge` colours with AA contrast in both modes.
+- Fragrance hub (`/fragrance`), family pages and the finder (`/fragrance/finder`): serif `h1` with a short gold rule, bordered family tiles, toggle chips for family, match mode and gender, an "In stock only" checkbox. The finder has no submit button. Until the catalogue is tagged (see FRAGRANCE_DISCOVERY.md) tiles read "No products tagged yet".
+- Error pages: `StatusPage` (`@modules/common/components/status-page`) is the shared body of the 404 and error pages (`title`, `message`, optional `children` actions, `role="alert"` for errors). It centres a serif heading, a gold rule, one neutral line and, by default, Shop and Home links styled like Buttons (`PRIMARY_LINK`, `SECONDARY_LINK`). It is used by the store, checkout and root `not-found`, `error.tsx` and `global-error.tsx`.
+- Site pages content key: the contact, privacy, terms and customer-service links come from `src/lib/content/site-pages.ts` (`sitePages`, `getSitePageHref`). All four are `null`, so no link to a page that does not exist is rendered (register, account, order pages). Setting a key to a path turns the link on; see [SITE_PAGES.md](./SITE_PAGES.md).
+
+Known gaps after stage 6:
+
+- The real Stripe card form has not been seen in a browser (no keys on the dev machine); only the unit tests for `buildStripeAppearance` and the wrapper keying cover it.
+- An order detail page with a real order and the order status badge were not seen (no order can be placed without Stripe).
+- The error and global-error pages were not triggered live.
+- Mobile cart rows are tight at 390px (small thumbnail, wrapped title); the edit-address card and modal headings still use the shared semibold `Heading`.
+- The sign-up sentence still names a Privacy Policy and Terms of Use that do not exist (plain text until those pages are built).
+- Intermittently the first Add to cart click on a product page does nothing and a second click works (seen 3 times in about 20 runs; not specific to stage 6).
+
 ## Deferred from the spec
 
 - ProductCardView brand line: rendered from stage 4 on catalog cards (the search hit's brand). Home rails and the product page rails do not pass a brand yet.
@@ -177,7 +201,7 @@ Theme stage 5. Content and Medusa setup are in [PRODUCT_PAGE.md](./PRODUCT_PAGE.
 ## Accessibility rules
 
 - Focus ring: every interactive element shows a `gold-deep` ring or outline on `focus-visible`, with a 2px width and an offset.
-- Touch targets: interactive controls are at least 44px high on small screens (`min-h-[44px]`, relaxed with `lg:`). In the catalog listing (toolbar, pagination, card footer controls, option buttons) targets stay 44px at all widths.
+- Touch targets: interactive controls are at least 44px high on small screens (`min-h-[44px]`; Buttons keep 44px at every width). In the catalog listing (toolbar, pagination, card footer controls, option buttons) targets stay 44px at all widths.
 - Reduced motion: transitions and animations use `motion-safe:` or `motion-reduce:transition-none`, so they stop for users who prefer reduced motion.
 - Contrast: text meets WCAG AA (4.5:1); non-text UI such as control borders meets 3:1. Use only the pairs listed above.
 - Gold is never body text. `gold` (3.11:1 on ivory in light mode, below AA for text) is for fills only. For gold-coloured text use `gold-deep`.
