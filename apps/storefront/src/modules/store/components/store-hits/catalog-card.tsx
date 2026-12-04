@@ -30,6 +30,7 @@ const CatalogCard = ({
       title={title}
       href={href}
       thumbnail={hit.thumbnail}
+      brand={hit.brand?.[0]}
       layout={view}
       priority={priority}
       badges={getBadges(hit, currencyCode)}

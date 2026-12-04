@@ -73,6 +73,17 @@ describe("CatalogCard", () => {
     expect(document.querySelector("[data-testid=wishlist-stub]")).not.toBeNull()
   })
 
+  it("shows the first brand and omits the line when there is none", () => {
+    const withBrand = { ...hit, brand: ["Lattafa", "Other"] } as CatalogHit
+    render(<CatalogCard hit={withBrand} currencyCode="usd" view="grid" />)
+    expect(
+      document.querySelector("[data-testid=product-brand]")?.textContent
+    ).toBe("Lattafa")
+    cleanup()
+    render(<CatalogCard hit={hit} currencyCode="usd" view="grid" />)
+    expect(document.querySelector("[data-testid=product-brand]")).toBeNull()
+  })
+
   it("passes stock and variant through to quick add", () => {
     render(<CatalogCard hit={hit} currencyCode="usd" view="grid" />)
 

@@ -29,10 +29,19 @@ export type ProductCardViewProps = {
   actions?: ReactNode
   /** Rendered below the text, outside the card link (e.g. quick add). */
   footer?: ReactNode
+  /** Brand name shown above the title; ignored when blank. */
+  brand?: string | null
   layout?: "grid" | "list"
   /** Load the image eagerly with high fetch priority (above the fold). */
   priority?: boolean
 }
+
+const badgeTone = (badge: string) =>
+  badge === "Sale"
+    ? "text-gold-deep"
+    : badge === "Sold out"
+      ? "text-warm-grey"
+      : "text-charcoal"
 
 export function ProductCardView({
   title,
@@ -43,13 +52,15 @@ export function ProductCardView({
   badges,
   actions,
   footer,
+  brand,
   layout = "grid",
   priority = false,
 }: ProductCardViewProps) {
   const isList = layout === "list"
+  const brandName = brand?.trim()
 
   return (
-    <div className="relative min-w-0">
+    <div className="group/card relative min-w-0">
       <LocalizedClientLink
         href={href}
         className="group block min-w-0 rounded-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
@@ -64,6 +75,7 @@ export function ProductCardView({
               size="full"
               alt=""
               priority={priority}
+              className="motion-safe:[&_img]:transition-transform motion-safe:[&_img]:duration-300 motion-safe:group-hover:[&_img]:scale-[1.03]"
               sizes={isList ? LIST_SIZES : GRID_SIZES}
               data-testid="product-thumbnail"
             />
@@ -76,7 +88,7 @@ export function ProductCardView({
                   <span
                     key={badge}
                     data-testid="product-badge"
-                    className="rounded-soft border border-line bg-paper px-2 py-0.5 text-xs text-charcoal"
+                    className={`rounded-soft border border-line bg-paper px-2 py-0.5 text-xs ${badgeTone(badge)}`}
                   >
                     {badge}
                   </span>
@@ -91,6 +103,14 @@ export function ProductCardView({
                 : "mt-4 flex min-w-0 flex-col gap-y-1"
             }
           >
+            {brandName && (
+              <p
+                data-testid="product-brand"
+                className="truncate text-xs uppercase tracking-[0.18em] text-warm-grey"
+              >
+                {brandName}
+              </p>
+            )}
             <p
               className="line-clamp-2 break-words font-serif text-base text-charcoal"
               data-testid="product-title"
@@ -120,7 +140,11 @@ export function ProductCardView({
       {footer && (
         <div
           data-testid="product-footer"
-          className={isList ? "mt-2 sm:ml-[calc(40%+1rem)]" : "mt-2"}
+          className={
+            isList
+              ? "mt-2 sm:ml-[calc(40%+1rem)]"
+              : "mt-2 motion-safe:transition-opacity small:opacity-0 small:group-hover/card:opacity-100 small:focus-within:opacity-100"
+          }
         >
           {footer}
         </div>

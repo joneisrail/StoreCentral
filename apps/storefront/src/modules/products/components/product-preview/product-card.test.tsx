@@ -78,7 +78,68 @@ describe("ProductCardView", () => {
     const original = container.querySelector('[data-testid="original-price"]')
     expect(original?.textContent).toBe("$10.00")
     expect(original?.className).toContain("line-through")
-    expect(container.querySelector('[data-testid="price"]')?.textContent).toBe("$8.00")
+    const price = container.querySelector('[data-testid="price"]')
+    expect(price?.textContent).toBe("$8.00")
+    expect(price?.className).toContain("text-charcoal")
+  })
+
+  it("renders a trimmed brand line above the title", () => {
+    const { container } = render(
+      <ProductCardView title="Khamrah" href="/p" brand="  Lattafa " />
+    )
+    const brand = container.querySelector('[data-testid="product-brand"]')
+    const title = container.querySelector('[data-testid="product-title"]')
+    expect(brand?.textContent).toBe("Lattafa")
+    expect(brand?.className).toContain("truncate")
+    expect(
+      brand!.compareDocumentPosition(title!) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+  })
+
+  it("renders no brand element when brand is blank, null or missing", () => {
+    for (const brand of ["", "   ", null, undefined]) {
+      const { container } = render(
+        <ProductCardView title="T" href="/p" brand={brand} />
+      )
+      expect(container.querySelector('[data-testid="product-brand"]')).toBeNull()
+      cleanup()
+    }
+  })
+
+  it("keeps the footer in the DOM, revealed by opacity only on desktop grid", () => {
+    const { container } = render(
+      <ProductCardView
+        title="T"
+        href="/p"
+        footer={<button type="button">Add</button>}
+      />
+    )
+    const footer = container.querySelector('[data-testid="product-footer"]')!
+    expect(footer.querySelector("button")?.textContent).toBe("Add")
+    const cls = footer.className.split(/\s+/)
+    expect(cls).toContain("small:opacity-0")
+    expect(cls).toContain("small:group-hover/card:opacity-100")
+    expect(cls).toContain("small:focus-within:opacity-100")
+    expect(cls).not.toContain("hidden")
+    expect(cls).not.toContain("invisible")
+    expect(container.firstElementChild?.className.split(/\s+/)).toContain(
+      "group/card"
+    )
+  })
+
+  it("keeps the footer always visible in the list layout", () => {
+    const { container } = render(
+      <ProductCardView
+        title="T"
+        href="/p"
+        layout="list"
+        footer={<button type="button">Add</button>}
+      />
+    )
+    const footer = container.querySelector('[data-testid="product-footer"]')!
+    expect(footer.className).not.toContain("opacity-0")
+    expect(footer.className).not.toContain("hidden")
+    expect(footer.className).not.toContain("invisible")
   })
 
   it("links to href", () => {
@@ -93,7 +154,17 @@ describe("ProductCardView", () => {
     const badges = container.querySelectorAll('[data-testid="product-badge"]')
     expect(Array.from(badges).map((b) => b.textContent)).toEqual(["Sale", "New"])
     expect(badges[0].className).toContain("bg-paper")
-    expect(badges[0].className).toContain("text-charcoal")
+    expect(badges[0].className).toContain("text-gold-deep")
+    expect(badges[1].className).toContain("text-charcoal")
+  })
+
+  it("mutes the Sold out badge", () => {
+    const { container } = render(
+      <ProductCardView title="T" href="/p" badges={["Sold out"]} />
+    )
+    expect(
+      container.querySelector('[data-testid="product-badge"]')?.className
+    ).toContain("text-warm-grey")
   })
 
   it("renders actions outside the link and keeps the link free of buttons", () => {

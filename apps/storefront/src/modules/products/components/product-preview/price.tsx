@@ -13,6 +13,9 @@ export function PriceLabels({
 
   return (
     <div className="flex flex-wrap items-baseline gap-x-2">
+      <span className="text-charcoal" data-testid="price">
+        {priceLabel}
+      </span>
       {originalPriceLabel && (
         <span
           className="text-warm-grey line-through"
@@ -21,12 +24,6 @@ export function PriceLabels({
           {originalPriceLabel}
         </span>
       )}
-      <span
-        className={originalPriceLabel ? "text-gold-deep" : "text-charcoal"}
-        data-testid="price"
-      >
-        {priceLabel}
-      </span>
     </div>
   )
 }
