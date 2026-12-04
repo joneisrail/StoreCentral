@@ -107,6 +107,22 @@ dismiss(id)
 
 `@modules/products/components/product-preview` (named export). A presentational card with no data fetching. Props: `title`, `href`, `thumbnail?` (string or null; a placeholder renders when empty), `priceLabel?`, `originalPriceLabel?` (shows the sale price treatment when set). Titles clamp to two lines. The default export, `ProductPreview`, maps a Medusa product to this view.
 
+More props: `brand?` (a small uppercase warm-grey line above the title, truncated to one line and not rendered when blank), `badges?` (pills over the image corner, never nowrap-wrapped and stopped short of the actions), `actions?` (a 44px stack inset over the image corner, outside the card link: the wishlist heart, with the quick-view eye below it on catalog cards), `footer?` (below the text, outside the link: quick add), `layout?` (`grid` or `list`) and `priority?` (eager image for the first four cards).
+
+Revealed action rule (grid layout only): from 1024px, on devices that can hover, the footer action and the quick-view eye are hidden (opacity 0) until the card is hovered (`group-hover/card`) or something inside them has keyboard focus (`focus-within`). The hide itself is gated with the nested media query `small:[@media(hover:hover)]:opacity-0`, so touch devices (no hover, including a touch laptop reporting `hover: none`) and everything below 1024px always show both. The list layout always shows the footer. Hidden controls stay in the tab order and appear when focused. Tab from the card link reaches the heart, then the eye, then the footer button.
+
+Catalog cards (`store/components/store-hits/catalog-card.tsx`) use the first `brand` value of the search hit. The size line from the spec is not shown: the hit carries no size data (sizes appear inside quick view).
+
+### Quick view
+
+`store/components/quick-view` is a dialog opened by the eye button on a catalog card (only for in-stock hits). It loads the product through the server action `getQuickViewProduct` (`src/lib/data/quick-view.ts`) the first time it opens for a handle, then shows the image, brand, title, option picker (when the product has more than one variant), price, availability, an Add to cart button and a View full details link. Add to cart uses `addLineAction`, then refreshes the router so the header and bottom-bar cart badges update, closes the dialog and shows a success toast (the toast sits behind the dialog, so a failed add is also shown inline as an alert and the dialog stays open). A failed load shows an error with Try again and the details link. Escape closes it and focus returns to the eye button. The body scrolls inside the dialog on short screens.
+
+### Listing (`/store`)
+
+The toolbar is a search box, a result count, a sort select and a grid/list toggle (44px buttons). Applied filters show as removable chips with a Clear all link. Brand is the filter group; In stock and On sale are toggles. Below 1024px the filters and sort open in a drawer behind a Filters (n) button; the selected sort is the ivory/charcoal underlined label. Pagination is a numbered list (first pages, an ellipsis, the last page). A result set with no hits shows a serif message and a Clear filters button that resets the query, filters and page but keeps the sort. State lives in the URL (`query`, `page`, `sortBy`, `view`, `refinementList`, `toggle`). The results area has a viewport-high minimum (`ReserveResultsSpace`) so the footer does not jump while hits load.
+
+Known gaps: the `/categories/<handle>` and `/collections/<handle>` pages still use the earlier `store/components/pagination` and `refinement-list` components (`ui-*` classes, plain bullet-style sort list) and have not been restyled to the stage 4 look. In quick view, option values that are sold out are not marked (only the selected variant's availability is shown), because the product payload carries no per-value stock flag.
+
 ## Header and navigation
 
 Theme stage 2. The links come from one model, `buildNavModel` in `src/lib/util/nav-model.ts`, built from the category list, so the header, mega menu and drawer cannot drift apart.
@@ -139,7 +155,7 @@ Section order, top to bottom: announcement bar, hero, brand ribbon, product rail
 
 ## Deferred from the spec
 
-- ProductCardView brand line: the spec's placeholder brand line is not rendered. There is no brand data yet; it returns with the catalog phases.
+- ProductCardView brand line: rendered from stage 4 on catalog cards (the search hit's brand). Home rails and the product page rails do not pass a brand yet.
 - Hover image swap on product cards: deferred until a second image exists (multi-image catalog). Cards show the single thumbnail.
 - Footer focus ring: the footer sits on the charcoal surface and uses an ivory focus outline, because gold-deep on charcoal is only about 2.97:1.
 
