@@ -2,7 +2,7 @@ import { Suspense } from "react"
 
 import { listLocales } from "@lib/data/locales"
 import { getLocale } from "@lib/data/locale-actions"
-import { listCategories } from "@lib/data/categories"
+import { listTopLevelCategories } from "@lib/data/categories"
 import { getRegion } from "@lib/data/regions"
 import {
   getPopularSearches,
@@ -28,7 +28,7 @@ export default async function Nav({ countryCode }: { countryCode: string }) {
     // Only prices in search results need it; a failure must not break the nav.
     getRegion(countryCode).catch(() => null),
     // The menu degrades to plain links without categories.
-    listCategories().catch(() => null),
+    listTopLevelCategories().catch(() => null),
   ])
   const model = buildNavModel(categories)
   // Not awaited: the search overlay shows these sections once they arrive,

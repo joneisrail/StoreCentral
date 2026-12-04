@@ -87,53 +87,66 @@ export default function MegaMenu({ model }: { model: NavModel }) {
     </li>
   )
 
+  const hasShopColumn = model.shopCategories.length > 0
+
+  const shopAll = (
+    <LocalizedClientLink
+      href="/store"
+      onClick={close}
+      className={`font-serif text-lg ${linkClass}`}
+    >
+      Shop all
+    </LocalizedClientLink>
+  )
+
   const panel = (
     <div
       id={panelId}
       data-testid="mega-menu-panel"
       className="absolute inset-x-0 top-full z-40 border-b border-line bg-paper text-charcoal motion-safe:animate-menu-in"
     >
-      <div className="content-container grid max-h-[70vh] gap-8 overflow-y-auto py-8 md:grid-cols-[1fr_2fr]">
-        <div>
-          <LocalizedClientLink
-            href="/store"
-            onClick={close}
-            className={`font-serif text-lg ${linkClass}`}
-          >
-            Shop all
-          </LocalizedClientLink>
-          <ul className="mt-2">
-            {model.shopCategories.map((cat) => (
-              <li key={cat.href} className="mb-3">
-                <LocalizedClientLink
-                  href={cat.href}
-                  onClick={close}
-                  className={`font-medium ${linkClass}`}
-                >
-                  {cat.label}
-                </LocalizedClientLink>
-                {cat.children.length > 0 && (
-                  <ul>
-                    {cat.children.map((child) => (
-                      <li key={child.href}>
-                        <LocalizedClientLink
-                          href={child.href}
-                          onClick={close}
-                          className={`text-warm-grey ${linkClass}`}
-                        >
-                          {child.label}
-                        </LocalizedClientLink>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div
+        className={`content-container grid max-h-[70vh] gap-8 overflow-y-auto py-8 ${
+          hasShopColumn ? "grid-cols-[1fr_2fr]" : ""
+        }`}
+      >
+        {hasShopColumn && (
+          <div>
+            {shopAll}
+            <ul className="mt-2">
+              {model.shopCategories.map((cat) => (
+                <li key={cat.href} className="mb-3">
+                  <LocalizedClientLink
+                    href={cat.href}
+                    onClick={close}
+                    className={`font-medium ${linkClass}`}
+                  >
+                    {cat.label}
+                  </LocalizedClientLink>
+                  {cat.children.length > 0 && (
+                    <ul>
+                      {cat.children.map((child) => (
+                        <li key={child.href}>
+                          <LocalizedClientLink
+                            href={child.href}
+                            onClick={close}
+                            className={`text-warm-grey ${linkClass}`}
+                          >
+                            {child.label}
+                          </LocalizedClientLink>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {model.brandGroups.length > 0 && (
           <div>
-            <ul className="gap-x-6 sm:columns-2 lg:columns-3">
+            {!hasShopColumn && shopAll}
+            <ul className="gap-x-6 columns-3">
               {model.brandGroups.map((group) => (
                 <li key={group.letter} className="mb-3">
                   <p className="break-after-avoid font-serif text-sm text-gold-deep">

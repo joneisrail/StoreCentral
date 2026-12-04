@@ -29,22 +29,33 @@ const isNamed = (c: Category | null | undefined): c is Category =>
   Boolean(c?.handle?.trim() && c?.name?.trim())
 
 const toLink = (c: Category): NavLink => ({
-  label: c.name,
-  href: `/categories/${c.handle}`,
+  label: c.name.trim(),
+  href: `/categories/${c.handle.trim()}`,
 })
 
 const groupLetter = (name: string) => {
-  const first = name.trim().charAt(0).toUpperCase()
+  // "Élan" -> "E": strip combining marks before looking at the first letter.
+  const first = name
+    .trim()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .charAt(0)
+    .toUpperCase()
 
   return /^[A-Z]$/.test(first) ? first : "#"
 }
+
+// Letters in order, with the non-letter group last.
+const compareLetters = (a: string, b: string) =>
+  a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b)
 
 /**
  * The links the header, mega menu and mobile drawer share, built from the
  * category list (requested with `*category_children, *parent_category`).
  */
 export function buildNavModel(
-  categories: HttpTypes.StoreProductCategory[] | null | undefined
+  categories: HttpTypes.StoreProductCategory[] | null | undefined,
+  maxBrands: number = MAX_MENU_BRANDS
 ): NavModel {
   const valid = (categories ?? []).filter(isNamed)
   const brands = valid.find(
@@ -59,22 +70,44 @@ export function buildNavModel(
       .map(toLink),
   }))
 
-  const sorted = (brands?.category_children ?? [])
+  // Group every named brand by letter (sorted within a group), then pick one
+  // per letter in letter order, round-robin, until the cap: a plain A-Z cut
+  // would only ever show the A brands.
+  const byLetter = new Map<string, NavLink[]>()
+
+  for (const brand of (brands?.category_children ?? [])
     .filter(isNamed)
-    .sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }))
-    .slice(0, MAX_MENU_BRANDS)
-
-  const groups = new Map<string, NavLink[]>()
-
-  for (const brand of sorted) {
+    .sort((a, b) =>
+      a.name.localeCompare(b.name, "en", { sensitivity: "base" })
+    )) {
     const letter = groupLetter(brand.name)
 
-    groups.set(letter, [...(groups.get(letter) ?? []), toLink(brand)])
+    byLetter.set(letter, [...(byLetter.get(letter) ?? []), toLink(brand)])
+  }
+
+  const letters = Array.from(byLetter.keys()).sort(compareLetters)
+  const groups = new Map<string, NavLink[]>()
+  let picked = 0
+
+  for (let round = 0; picked < maxBrands; round++) {
+    let added = false
+
+    for (const letter of letters) {
+      const brand = byLetter.get(letter)?.[round]
+
+      if (!brand || picked >= maxBrands) continue
+
+      groups.set(letter, [...(groups.get(letter) ?? []), brand])
+      picked++
+      added = true
+    }
+
+    if (!added) break
   }
 
   // Letters in order, with the non-letter group last.
   const brandGroups = Array.from(groups.entries())
-    .sort(([a], [b]) => (a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b)))
+    .sort(([a], [b]) => compareLetters(a, b))
     .map(([letter, links]) => ({ letter, brands: links }))
 
   return {

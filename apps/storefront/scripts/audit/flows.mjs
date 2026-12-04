@@ -87,9 +87,9 @@ export async function run(ctx) {
       if (!(await button.isVisible().catch(() => false)) || !(await button.isEnabled().catch(() => false))) continue
       await button.click()
       product.handle = handle
-      // the header cart link shows the new count once the action has finished
+      // the header cart badge shows the new count once the action has finished
       await page.waitForFunction(
-        () => /\(\s*[1-9]/.test(document.querySelector('[data-testid="nav-cart-link"]')?.textContent ?? ""),
+        () => Number(document.querySelector('[data-testid="nav-cart-count"]')?.textContent?.trim()) >= 1,
         undefined,
         { timeout: STEP_TIMEOUT_MS }
       )

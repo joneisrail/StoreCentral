@@ -6,7 +6,7 @@ import { MAX_MENU_BRANDS, buildNavModel } from "./nav-model"
 type Cat = HttpTypes.StoreProductCategory
 
 const cat = (handle: string, over: Partial<Cat> = {}) =>
-  ({ id: handle, name: handle, handle, ...over }) as Cat
+  ({ id: handle, name: handle, handle, ...over } as Cat)
 
 const brandsTree = (names: string[]) => {
   const parent = cat("brands", { name: "Brands" })
@@ -111,17 +111,73 @@ describe("buildNavModel", () => {
     ])
   })
 
-  it("keeps the first MAX_MENU_BRANDS brands after sorting", () => {
+  it("spreads the cap across letters instead of cutting A-Z", () => {
+    const names = [
+      ...Array.from({ length: 10 }, (_, i) => `A${String(i).padStart(2, "0")}`),
+      "B1",
+      "B2",
+      "B3",
+      "Z1",
+    ]
+    const model = buildNavModel([brandsTree(names)], 6)
+    const flat = model.brandGroups.flatMap((g) => g.brands)
+
+    expect(flat).toHaveLength(6)
+    expect(model.brandGroups.map((g) => g.letter)).toEqual(["A", "B", "Z"])
+    expect(model.brandGroups.map((g) => g.brands.length)).toEqual([3, 2, 1])
+    expect(model.brandGroups[0].brands.map((b) => b.label)).toEqual([
+      "A00",
+      "A01",
+      "A02",
+    ])
+  })
+
+  it("never exceeds MAX_MENU_BRANDS and keeps # last when spreading", () => {
     const names = Array.from(
       { length: 200 },
       (_, i) => `Brand ${String(i).padStart(3, "0")}`
-    ).reverse()
+    ).concat(["9 Lives", "Zed"])
     const model = buildNavModel([brandsTree(names)])
     const flat = model.brandGroups.flatMap((g) => g.brands)
 
     expect(flat).toHaveLength(MAX_MENU_BRANDS)
-    expect(flat[0].label).toBe("Brand 000")
-    expect(flat[MAX_MENU_BRANDS - 1].label).toBe("Brand 035")
+    expect(model.brandGroups.map((g) => g.letter)).toEqual(["B", "Z", "#"])
+  })
+
+  it("skips a shop category child with an empty handle", () => {
+    const body = cat("body-care", {
+      name: "Body Care",
+      category_children: [
+        cat("", { name: "No handle" }),
+        cat("lotions", { name: "Lotions" }),
+      ],
+    })
+    const model = buildNavModel([body])
+
+    expect(model.shopCategories[0].children).toEqual([
+      { label: "Lotions", href: "/categories/lotions" },
+    ])
+  })
+
+  it("groups accented names under their base letter", () => {
+    const model = buildNavModel([brandsTree(["Élan", "Etro", "Zed"])])
+
+    expect(model.brandGroups.map((g) => g.letter)).toEqual(["E", "Z"])
+    expect(model.brandGroups[0].brands.map((b) => b.label)).toEqual([
+      "Élan",
+      "Etro",
+    ])
+  })
+
+  it("trims names and handles in links", () => {
+    const parent = cat("brands", {
+      category_children: [cat(" dior ", { name: "  Dior " })],
+    })
+    const model = buildNavModel([parent])
+
+    expect(model.brandGroups[0].brands).toEqual([
+      { label: "Dior", href: "/categories/dior" },
+    ])
   })
 
   it("skips categories with a missing or empty handle or name", () => {

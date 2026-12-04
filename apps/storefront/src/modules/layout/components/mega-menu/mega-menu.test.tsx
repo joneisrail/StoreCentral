@@ -98,6 +98,26 @@ describe("MegaMenu", () => {
     expect(panel()!.textContent).toContain("All brands")
   })
 
+  it("omits the shop column and puts Shop all above the brands without categories", async () => {
+    render(<MegaMenu model={{ ...full, shopCategories: [] }} />)
+    await userEvent.click(trigger()!)
+    expect(hrefs()).toEqual([
+      "/store",
+      "/categories/armaf",
+      "/categories/lattafa",
+      "/categories/brands",
+    ])
+    const grid = panel()!.firstElementChild as HTMLElement
+    expect(grid.className).not.toContain("grid-cols")
+    expect(grid.children).toHaveLength(1)
+  })
+
+  it("uses no responsive prefixes inside the panel", async () => {
+    render(<MegaMenu model={full} />)
+    await userEvent.click(trigger()!)
+    expect(panel()!.innerHTML).not.toMatch(/(sm|md|lg):/)
+  })
+
   it("opens with Enter", async () => {
     render(<MegaMenu model={full} />)
     trigger()!.focus()
