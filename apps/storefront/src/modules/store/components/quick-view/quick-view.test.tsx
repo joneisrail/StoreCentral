@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { StrictMode } from "react"
 import { act, cleanup, render, userEvent } from "../../../../test/render"
 import { ToastProvider } from "@modules/common/components/toast"
 import QuickView from "./index"
@@ -319,5 +320,67 @@ describe("QuickView", () => {
     await mountOpen()
     expect(optionButtons()).toHaveLength(0)
     expect(addButton().disabled).toBe(false)
+  })
+
+  const inlineError = () =>
+    document.querySelector("[data-testid=quick-view-add-error]")
+
+  it("shows a failed add inline as an alert and clears it on a new choice", async () => {
+    addToCart.mockResolvedValue({ ok: false, error: "Out of stock now" })
+    await mountOpen()
+    await act(async () => {
+      await userEvent.click(optionButtons()[0])
+    })
+    await act(async () => {
+      await userEvent.click(addButton())
+    })
+    expect(inlineError()?.getAttribute("role")).toBe("alert")
+    expect(inlineError()?.textContent).toBe("Out of stock now")
+    await act(async () => {
+      await userEvent.click(optionButtons()[1])
+    })
+    expect(inlineError()).toBeNull()
+  })
+
+  it("shows a thrown add inline too", async () => {
+    addToCart.mockImplementation(() => Promise.reject(new Error("boom")))
+    await mountOpen()
+    await act(async () => {
+      await userEvent.click(optionButtons()[0])
+    })
+    await act(async () => {
+      await userEvent.click(addButton())
+    })
+    expect(inlineError()?.getAttribute("role")).toBe("alert")
+    expect(inlineError()?.textContent).not.toContain("boom")
+    expect(inlineError()?.textContent?.length).toBeGreaterThan(0)
+  })
+
+  it("loads under StrictMode instead of hanging on Loading", async () => {
+    await act(async () => {
+      render(<StrictMode>{ui()}</StrictMode>)
+    })
+    expect(
+      document.querySelector("[data-testid=quick-view-title]")?.textContent
+    ).toBe("Oud Royal")
+    expect(document.querySelector("[data-testid=quick-view-loading]")).toBeNull()
+  })
+
+  it("retries a failed load", async () => {
+    getQuickViewProduct.mockResolvedValueOnce({
+      ok: false,
+      error: "We couldn't load this product.",
+    })
+    await mountOpen()
+    expect(document.querySelector("[data-testid=quick-view-error]")).not.toBeNull()
+    await act(async () => {
+      await userEvent.click(
+        document.querySelector("[data-testid=quick-view-retry]") as HTMLElement
+      )
+    })
+    expect(getQuickViewProduct).toHaveBeenCalledTimes(2)
+    expect(
+      document.querySelector("[data-testid=quick-view-title]")?.textContent
+    ).toBe("Oud Royal")
   })
 })

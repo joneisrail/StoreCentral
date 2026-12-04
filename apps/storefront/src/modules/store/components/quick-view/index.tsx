@@ -48,6 +48,8 @@ const QuickView = ({
   const [load, setLoad] = useState<LoadState>({ status: "idle" })
   const [options, setOptions] = useState<OptionSelection>({})
   const [adding, setAdding] = useState(false)
+  const [addError, setAddError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const requestId = useRef(0)
   const startedFor = useRef<string | null>(null)
   const addInFlight = useRef(false)
@@ -58,6 +60,8 @@ const QuickView = ({
     return () => {
       mounted.current = false
       requestId.current += 1
+      // StrictMode re-runs effects after this cleanup: let the load start again.
+      startedFor.current = null
     }
   }, [])
 
@@ -71,6 +75,7 @@ const QuickView = ({
     const id = ++requestId.current
     setLoad({ status: "loading", handle })
     setOptions({})
+    setAddError(null)
     const apply = (next: LoadState) => {
       if (mounted.current && id === requestId.current) {
         setLoad(next)
@@ -85,7 +90,7 @@ const QuickView = ({
         )
       )
       .catch(() => apply({ status: "error", handle, message: LOAD_ERROR }))
-  }, [open, handle, countryCode])
+  }, [open, handle, countryCode, reloadKey])
 
   // State from an earlier handle must never render for this one.
   const current = load.status !== "idle" && load.handle === handle ? load : null
@@ -105,6 +110,7 @@ const QuickView = ({
     }
     addInFlight.current = true
     setAdding(true)
+    setAddError(null)
     try {
       const result = await addLineAction({
         variantId: selectedVariant.id,
@@ -116,6 +122,8 @@ const QuickView = ({
         router.refresh()
         onClose()
       } else {
+        // The toast sits behind the dialog, so the error is also shown inline.
+        setAddError(result.error)
         toast({
           title: "Couldn't add to cart",
           description: result.error,
@@ -123,6 +131,7 @@ const QuickView = ({
         })
       }
     } catch {
+      setAddError(CHECKOUT_ERROR_MESSAGES.unknown)
       toast({
         title: "Couldn't add to cart",
         description: CHECKOUT_ERROR_MESSAGES.unknown,
@@ -134,6 +143,11 @@ const QuickView = ({
         setAdding(false)
       }
     }
+  }
+
+  const retry = () => {
+    startedFor.current = null
+    setReloadKey((k) => k + 1)
   }
 
   const detailsLink = (
@@ -151,7 +165,7 @@ const QuickView = ({
   return (
     <Modal isOpen={open} close={onClose} size="large" data-testid="quick-view">
       <Modal.Title>{title}</Modal.Title>
-      <div className="mt-4 max-h-[calc(75vh-6rem)] overflow-y-auto">
+      <div className="mt-4 max-h-[calc(75dvh-6rem)] overflow-y-auto">
         {!current || current.status === "loading" ? (
           <p
             aria-busy="true"
@@ -168,7 +182,18 @@ const QuickView = ({
             className="flex flex-col items-start gap-y-2 py-4"
           >
             <p className="text-sm text-charcoal">{current.message}</p>
-            {detailsLink}
+            <div className="flex flex-wrap items-center gap-x-4">
+              <Button
+                type="button"
+                variant="secondary"
+                className="min-h-[44px]"
+                onClick={retry}
+                data-testid="quick-view-retry"
+              >
+                Try again
+              </Button>
+              {detailsLink}
+            </div>
           </div>
         ) : product ? (
           <div className="grid gap-6 small:grid-cols-2">
@@ -204,7 +229,10 @@ const QuickView = ({
                     option={option}
                     current={options[option.id]}
                     updateOption={(optionId, value) =>
+                      {
+                      setAddError(null)
                       setOptions((prev) => ({ ...prev, [optionId]: value }))
+                    }
                     }
                     title={option.title ?? ""}
                     data-testid="quick-view-options"
@@ -220,6 +248,16 @@ const QuickView = ({
                   className="text-sm text-charcoal"
                 >
                   {availabilityLabel(availability)}
+                </p>
+              )}
+
+              {addError && (
+                <p
+                  role="alert"
+                  data-testid="quick-view-add-error"
+                  className="text-sm text-charcoal"
+                >
+                  {addError}
                 </p>
               )}
 
