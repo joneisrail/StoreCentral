@@ -124,7 +124,13 @@ describe("Nav header links", () => {
     expect(row).toContain("small:flex")
     const word = linkClass(markup, "nav-store-link")
     expect(word).toContain("min-w-0")
-    expect(word).toContain("truncate")
+    // text-overflow does not apply to a flex container, so the ellipsis
+    // lives on an inner block span.
+    expect(word).not.toContain("truncate")
+    const inner = doc.querySelector('[data-testid="nav-store-link"] > span')
+    expect(inner?.className).toContain("truncate")
+    expect(inner?.className).toContain("min-w-0")
+    expect(inner?.textContent).toBe("Store")
     expect(word).toContain("tracking-normal")
     expect(word).toContain("small:tracking-widest")
     expect(word).not.toMatch(/(^| )tracking-widest/)
