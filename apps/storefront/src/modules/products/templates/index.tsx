@@ -78,7 +78,7 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
         reviews={reviews}
         currencyCode={region?.currency_code ?? null}
       />
-      <div className="content-container py-8 pb-24 small:py-12 small:pb-0" data-testid="product-container">
+      <div className="content-container py-8 small:py-12" data-testid="product-container">
         <div className="grid grid-cols-1 gap-y-8 small:grid-cols-2 small:items-start small:gap-x-12">
           <div className="w-full min-w-0">
             <ImageGallery images={images} title={product.title ?? ""} />
@@ -135,7 +135,10 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
           <RelatedProducts product={product} countryCode={countryCode} />
         </Suspense>
       </div>
-      <div className="content-container mb-16 small:mb-32">
+      <div
+        className="content-container mb-16 pb-36 small:mb-32 small:pb-0"
+        data-testid="recently-viewed-container"
+      >
         <RecentlyViewed productId={product.id} countryCode={countryCode} />
       </div>
     </>

@@ -130,4 +130,24 @@ describe("ProductTemplate", () => {
     ).toBeTruthy()
     expect(container.querySelectorAll("h1")).toHaveLength(1)
   })
+
+  it("pads the last wrapper below small so the mobile bar never covers content", () => {
+    const { container } = render(
+      <ProductTemplate
+        product={{ id: "p9", title: "X", handle: "x" } as HttpTypes.StoreProduct}
+        region={region}
+        countryCode="us"
+        images={[]}
+        brand={null}
+        brandHref={null}
+        reviews={null}
+      />
+    )
+    const last = container.querySelector(
+      '[data-testid="recently-viewed-container"]'
+    )
+    expect(last?.className).toContain("pb-36")
+    expect(last?.className).toContain("small:pb-0")
+    expect(last?.nextElementSibling).toBeNull()
+  })
 })

@@ -80,18 +80,12 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                 <div className="flex items-end gap-x-2 text-charcoal">
                   {selectedPrice.price_type === "sale" && (
                     <p>
-                      <span className="line-through text-small-regular">
+                      <span className="line-through text-small-regular text-warm-grey">
                         {selectedPrice.original_price}
                       </span>
                     </p>
                   )}
-                  <span
-                    className={clx({
-                      "text-charcoal": selectedPrice.price_type === "sale",
-                    })}
-                  >
-                    {selectedPrice.calculated_price}
-                  </span>
+                  <span>{selectedPrice.calculated_price}</span>
                 </div>
               ) : (
                 <div></div>
@@ -164,7 +158,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                   <div className="w-full flex justify-end pr-6">
                     <button
                       onClick={close}
-                      className="bg-paper border border-line w-12 h-12 rounded-full text-ui-fg-base flex justify-center items-center"
+                      className="bg-paper border border-line w-12 h-12 rounded-full text-charcoal flex justify-center items-center"
                       data-testid="close-modal-button"
                     >
                       <X />
