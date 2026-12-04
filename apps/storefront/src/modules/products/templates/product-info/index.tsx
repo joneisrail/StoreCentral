@@ -1,5 +1,4 @@
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Text } from "@modules/common/components/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { ReactNode } from "react"
 
@@ -18,12 +17,12 @@ export const ProductDescription = ({
   product: HttpTypes.StoreProduct
 }) =>
   product.description ? (
-    <Text
-      className="text-base text-charcoal whitespace-pre-line"
+    <p
+      className="max-w-prose whitespace-pre-line border-t border-line pt-6 font-sans text-base text-charcoal"
       data-testid="product-description"
     >
       {product.description}
-    </Text>
+    </p>
   ) : null
 
 const ProductInfo = ({
@@ -35,31 +34,30 @@ const ProductInfo = ({
 }: ProductInfoProps) => {
   return (
     <div id="product-info">
-      <div className="flex flex-col gap-y-4">
+      <div className="flex flex-col gap-y-3">
         {brand &&
           (brandHref ? (
             <LocalizedClientLink
               href={brandHref}
-              className="text-sm uppercase tracking-widest text-warm-grey hover:text-charcoal"
+              className="w-fit text-xs uppercase tracking-[0.18em] text-gold-deep hover:underline small:text-sm"
               data-testid="product-brand"
             >
               {brand}
             </LocalizedClientLink>
           ) : (
             <span
-              className="text-sm uppercase tracking-widest text-warm-grey"
+              className="w-fit text-xs uppercase tracking-[0.18em] text-gold-deep small:text-sm"
               data-testid="product-brand"
             >
               {brand}
             </span>
           ))}
-        <Heading
-          level="h1"
-          className="font-serif text-3xl leading-10 text-charcoal"
+        <h1
+          className="font-serif text-4xl font-light leading-[1.05] text-charcoal small:text-5xl"
           data-testid="product-title"
         >
           {product.title}
-        </Heading>
+        </h1>
 
         {summary}
 

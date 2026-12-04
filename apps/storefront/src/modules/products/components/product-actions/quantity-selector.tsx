@@ -25,7 +25,7 @@ const QuantitySelector = ({ value, onChange, max }: QuantitySelectorProps) => {
 
   return (
     <div
-      className="inline-flex items-center rounded-base border border-line-strong bg-paper"
+      className="inline-flex items-center rounded-soft border border-line-strong bg-paper"
       data-testid="quantity-selector"
     >
       <button

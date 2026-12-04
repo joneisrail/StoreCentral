@@ -1,5 +1,3 @@
-import { clx } from "@modules/common/components/ui"
-
 import { getProductPrice } from "@lib/util/get-product-price"
 import { HttpTypes } from "@medusajs/types"
 
@@ -18,15 +16,13 @@ export default function ProductPrice({
   const selectedPrice = variant ? variantPrice : cheapestPrice
 
   if (!selectedPrice) {
-    return <div className="block w-32 h-9 bg-line animate-pulse" />
+    return <div className="block h-9 w-32 bg-line animate-pulse" />
   }
 
   return (
-    <div className="flex flex-col text-ui-fg-base">
+    <div className="flex flex-col gap-y-1 text-charcoal">
       <span
-        className={clx("text-xl-semi", {
-          "text-ui-fg-interactive": selectedPrice.price_type === "sale",
-        })}
+        className="font-serif text-3xl text-charcoal"
       >
         {!variant && "From "}
         <span
@@ -38,17 +34,17 @@ export default function ProductPrice({
       </span>
       {selectedPrice.price_type === "sale" && (
         <>
-          <p>
-            <span className="text-ui-fg-subtle">Original: </span>
+          <p className="text-sm text-warm-grey">
+            <span>Original: </span>
             <span
-              className="line-through"
+              className="line-through text-warm-grey"
               data-testid="original-product-price"
               data-value={selectedPrice.original_price_number}
             >
               {selectedPrice.original_price}
             </span>
           </p>
-          <span className="text-ui-fg-interactive">
+          <span className="text-sm text-gold-deep">
             -{selectedPrice.percentage_diff}%
           </span>
         </>

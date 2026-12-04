@@ -45,4 +45,39 @@ describe("ProductInfo", () => {
     expect(container.querySelector('[data-testid="sum"]')).not.toBeNull()
     expect(container.textContent).toContain("Warm and sweet")
   })
+
+  it("renders the title as an h1 that is light, not semibold", () => {
+    const { container } = render(
+      <ProductInfo product={product} brand={null} brandHref={null} />
+    )
+    const h1 = container.querySelector("h1")
+    expect(h1?.getAttribute("data-testid")).toBe("product-title")
+    expect(h1?.className).toContain("font-light")
+    expect(h1?.className).not.toContain("font-semibold")
+  })
+
+  it("renders the brand as a span with the test id when unlinked", () => {
+    const { container } = render(
+      <ProductInfo product={product} brand="Lattafa" brandHref={null} />
+    )
+    const el = container.querySelector('[data-testid="product-brand"]')
+    expect(el?.tagName).toBe("SPAN")
+    const linked = render(
+      <ProductInfo product={product} brand="Lattafa" brandHref="/b/l" />
+    ).container.querySelector('[data-testid="product-brand"]')
+    expect(linked?.tagName).toBe("A")
+  })
+
+  it("renders no description element without a description", () => {
+    const { container } = render(
+      <ProductInfo
+        product={{ ...product, description: null } as HttpTypes.StoreProduct}
+        brand={null}
+        brandHref={null}
+      />
+    )
+    expect(
+      container.querySelector('[data-testid="product-description"]')
+    ).toBeNull()
+  })
 })

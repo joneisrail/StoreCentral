@@ -146,7 +146,7 @@ export default function ProductActions({
 
   return (
     <>
-      <div className="flex flex-col gap-y-2" ref={actionsRef}>
+      <div className="flex flex-col gap-y-4 border-t border-line pt-6" ref={actionsRef}>
         <div>
           {(product.variants?.length ?? 0) > 1 && (
             <div className="flex flex-col gap-y-4">
@@ -172,7 +172,7 @@ export default function ProductActions({
         <ProductPrice product={product} variant={selectedVariant} />
 
         {selectedVariant && (
-          <div className="flex flex-col gap-y-1 text-sm text-charcoal">
+          <div className="flex flex-col gap-y-1 text-sm text-warm-grey">
             <p data-testid="availability">{availabilityLabel(availability)}</p>
             {selectedVariant.sku && (
               <p className="text-warm-grey" data-testid="product-sku">
@@ -200,7 +200,7 @@ export default function ProductActions({
               !isValidVariant
             }
             variant="primary"
-            className="h-11 min-h-[44px] flex-1"
+            className="h-11 min-h-[44px] flex-1 !rounded-soft"
             isLoading={isAdding}
             data-testid="add-product-button"
           >
