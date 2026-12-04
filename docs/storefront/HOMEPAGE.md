@@ -4,7 +4,7 @@ How the storefront homepage (`apps/storefront`, route `src/app/[countryCode]/(ma
 
 ## Section map
 
-Page order, top to bottom. The announcement bar sits above the nav in `layout.tsx`; the rest is in `page.tsx` and `modules/home/templates/home-sections.tsx`.
+Page order, top to bottom. This table predates theme stage 3: the current order and the empty-section rule are in the Home page section of [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md). Stage 3 also added a brand ribbon under the hero, a `statement` key and `hero.secondaryCta`. The announcement bar sits above the nav in `layout.tsx`; the rest is in `page.tsx` and `modules/home/templates/home-sections.tsx`.
 
 | # | Section | Data source | Hides when |
 | --- | --- | --- | --- |

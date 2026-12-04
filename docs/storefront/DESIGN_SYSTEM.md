@@ -121,6 +121,21 @@ Theme stage 2. The links come from one model, `buildNavModel` in `src/lib/util/n
 - Tokens used: `ivory`, `paper`, `charcoal`, `warm-grey`, `gold-deep`, `line`, `line-strong`, `rounded-soft`, `font-serif`, `font-sans`. No hard-coded colours (`no-hardcoded-colors.test.ts`).
 - Rule: Men, Women, Unisex and Offers are not in the navigation until the catalogue has real data behind them (gender and offers metadata). Do not add placeholder links for them.
 
+## Home page
+
+Theme stage 3. Content and Medusa setup are in [HOMEPAGE.md](./HOMEPAGE.md); this is the layout contract.
+
+Section order, top to bottom: announcement bar, hero, brand ribbon, product rails (Best sellers, New arrivals, Trending, and the other collection sections, in `PRODUCT_SECTIONS` order), Shop by brand, statement, Shop by category, Shop by fragrance family, promo banners, editorial blocks, newsletter.
+
+- Empty-section rule: a section whose data is missing renders nothing at all, with no heading, no hairline and no spacing. This covers a missing collection, no brands or categories, no fragrance tags (the family section needs at least one family with products), `statement: null`, empty `promos` or `editorial`, and an unset newsletter URL. Only the hero is always present. Each lookup sits in its own Suspense, so one failing lookup hides only its own section.
+- `SectionHeader` (title, optional "View all" link, short gold hairline under the title) opens every section except the hero.
+- Hero: `hero.image` is optional. With an image the text switches to the on-photo palette over a flat 0.65 charcoal overlay (data-tone `light`, same in dark and light mode); without one it is a gradient with the normal palette. `hero.secondaryCta` (`{ label, href }`) renders a ghost button beside the primary one. If the image fails to load the hero falls back to the gradient.
+- `statement` in `homepageContent`: `{ text, attribution? }` or `null`. A centred serif quote between hairlines.
+- Brand ribbon: a marquee of up to 12 brand links under the hero, 40s per loop. The list is rendered twice (the copy is `aria-hidden` with `tabindex=-1`) and the track moves by -50%, so the loop has no gap; each copy is at least 100vw wide. It pauses on hover and while any link has keyboard focus. With fewer than 3 brands it is a static centred row. Under `prefers-reduced-motion: reduce` the copy is hidden and the list is static and wraps, so every brand link stays reachable.
+- Product rails (`ProductRail`): a horizontal scroll-snap row below 1024px (70% wide cards, `scroll-px-1` so the first card's focus ring is not clipped) and a 4-column grid from 1024px (`small`/`lg`, both 1024px).
+- Family section: up to the families that have products, 2 columns below 1024px and 4 from there.
+- Newsletter, promos and editorial use the hairline card style (`border-line`, `rounded-soft`); no hard-coded colours.
+
 ## Deferred from the spec
 
 - ProductCardView brand line: the spec's placeholder brand line is not rendered. There is no brand data yet; it returns with the catalog phases.
