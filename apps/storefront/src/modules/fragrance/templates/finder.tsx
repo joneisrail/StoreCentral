@@ -125,7 +125,9 @@ const NotesGroup = ({
       data-testid="finder-notes"
       className="focus:outline-none"
     >
-      <legend className="mb-3 font-serif text-xl font-light text-charcoal">Notes</legend>
+      <legend className="mb-3 font-serif text-xl font-light text-charcoal">
+        Notes
+      </legend>
       <div className="flex flex-wrap gap-2">
         {labels.map((note) => {
           const pressed = state.notes.includes(note)

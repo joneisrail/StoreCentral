@@ -28,7 +28,13 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0, fontFamily: "system-ui, sans-serif" }}>
+      <body
+        style={{
+          margin: 0,
+          fontFamily: "system-ui, sans-serif",
+          colorScheme: "light dark",
+        }}
+      >
         <div
           role="alert"
           style={{

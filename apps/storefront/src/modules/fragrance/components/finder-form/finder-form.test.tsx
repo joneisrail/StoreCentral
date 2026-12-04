@@ -9,7 +9,7 @@ import FinderForm from "./index"
 afterEach(cleanup)
 
 describe("finder form", () => {
-  it("keeps its labelled controls and a 44px Show results submit button", () => {
+  it("keeps its labelled controls and no submit button, so Enter cannot reload", () => {
     const { container } = render(
       <FinderForm state={EMPTY_FINDER_STATE} onChange={vi.fn()} />
     )
@@ -23,11 +23,12 @@ describe("finder form", () => {
     ) as HTMLInputElement
     expect(checkbox.closest("label")?.textContent).toBe("In stock only")
 
-    const submit = container.querySelector(
-      "button[type='submit']"
-    ) as HTMLButtonElement
-    expect(submit.textContent).toBe("Show results")
-    expect(submit.className).toContain("min-h-[44px]")
+    expect(container.querySelector("button[type='submit']")).toBeNull()
+    expect(container.querySelector("input[type='submit']")).toBeNull()
+    const form = container.querySelector("form") as HTMLFormElement
+    const submitted = new Event("submit", { bubbles: true, cancelable: true })
+    form.dispatchEvent(submitted)
+    expect(submitted.defaultPrevented).toBe(true)
     expect(container.querySelectorAll("[data-testid^='finder-family-']")).toHaveLength(12)
   })
 })

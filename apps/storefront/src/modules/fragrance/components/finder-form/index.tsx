@@ -3,7 +3,6 @@
 import type { ReactNode } from "react"
 
 import { FRAGRANCE_FAMILIES } from "@lib/fragrance-families"
-import { Button } from "@modules/common/components/ui"
 import {
   FINDER_GENDERS,
   type FinderMatch,
@@ -85,7 +84,9 @@ const FinderForm = ({ state, onChange, children }: FinderFormProps) => (
     </fieldset>
 
     <fieldset>
-      <legend className="mb-3 font-serif text-xl font-light text-charcoal">Gender</legend>
+      <legend className="mb-3 font-serif text-xl font-light text-charcoal">
+        Gender
+      </legend>
       <div className="flex flex-wrap gap-2" data-testid="finder-genders">
         {FINDER_GENDERS.map((gender) => {
           const pressed = state.genders.includes(gender)
@@ -119,10 +120,6 @@ const FinderForm = ({ state, onChange, children }: FinderFormProps) => (
     </label>
 
     {children}
-
-    <Button type="submit" className="w-full">
-      Show results
-    </Button>
   </form>
 )
 

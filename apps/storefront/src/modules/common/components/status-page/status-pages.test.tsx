@@ -69,7 +69,10 @@ describe("error pages", () => {
     vi.spyOn(console, "error").mockImplementation(() => {})
     const reset = vi.fn()
     const { container } = render(
-      <MainError error={Object.assign(new Error("secret detail"), { digest: "d1" })} reset={reset} />
+      <MainError
+        error={Object.assign(new Error("secret detail"), { digest: "d1" })}
+        reset={reset}
+      />
     )
     expect(container.querySelectorAll("h1")).toHaveLength(1)
     expect(container.textContent).not.toContain("secret detail")
@@ -80,5 +83,4 @@ describe("error pages", () => {
     expect(reset).toHaveBeenCalledTimes(1)
     expect(hrefs(container)).toEqual(["/"])
   })
-
 })
