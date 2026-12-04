@@ -70,7 +70,7 @@ const FilterDrawer = ({
         }
       >
         <div className="mt-6 flex-1">
-          <div className="flex flex-col gap-12">
+          <div className="flex flex-col gap-8">
             <SortProducts currencyCode={currencyCode} />
             <StoreRefinements currencyCode={currencyCode} hideFamily={hideFamily} />
           </div>

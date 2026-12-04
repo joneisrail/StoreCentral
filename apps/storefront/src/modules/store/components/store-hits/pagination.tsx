@@ -25,11 +25,11 @@ const SearchPagination = () => {
         disabled={current}
         onClick={() => refine(page)}
         className={clx(
-          "inline-flex h-11 min-w-[44px] items-center justify-center rounded-soft px-2 text-base lg:h-9 lg:min-w-[36px]",
+          "inline-flex h-11 min-w-[44px] items-center justify-center rounded-soft border px-2 text-base",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
           current
-            ? "border border-charcoal bg-charcoal text-paper"
-            : "text-warm-grey hover:bg-paper hover:text-charcoal"
+            ? "border-charcoal bg-charcoal text-paper"
+            : "border-line-strong bg-paper text-charcoal hover:bg-ivory"
         )}
       >
         {page + 1}
@@ -41,7 +41,7 @@ const SearchPagination = () => {
     <span
       key={key}
       aria-hidden="true"
-      className="inline-flex h-11 cursor-default items-center px-1 text-warm-grey lg:h-9"
+      className="inline-flex h-11 cursor-default items-center px-1 text-warm-grey"
     >
       ...
     </span>

@@ -98,3 +98,18 @@ describe("StoreTemplate toolbar at 320px", () => {
     expect(group.className).toContain("min-w-0")
   })
 })
+
+describe("StoreTemplate toolbar landmarks", () => {
+  it("renders a serif light h1 and a hairline toolbar with a polite result count", () => {
+    render(<StoreTemplate currencyCode="usd" />)
+    const h1 = document.querySelector("h1") as HTMLElement
+    expect(h1.className).toContain("font-serif")
+    expect(h1.className).toContain("font-light")
+
+    const count = document.querySelector("[data-testid=result-count]") as HTMLElement
+    expect(count.getAttribute("aria-live")).toBe("polite")
+    expect(count.textContent).toBe("5 products")
+    expect(count.parentElement?.className).toContain("border-y")
+    expect(count.parentElement?.className).toContain("border-line")
+  })
+})

@@ -13,7 +13,7 @@ const INITIAL_LIMIT = 20
 const SHOW_MORE_LIMIT = 200
 
 const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2"
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
 
 const RefinementGroup = ({ attribute, title }: RefinementGroupProps) => {
   const [query, setQuery] = useState("")
@@ -48,8 +48,8 @@ const RefinementGroup = ({ attribute, title }: RefinementGroupProps) => {
   }
 
   return (
-    <fieldset className="m-0 flex min-w-0 flex-col gap-y-3 border-0 p-0">
-      <legend className="mb-3 p-0 txt-compact-small-plus text-warm-grey">
+    <fieldset className="m-0 flex min-w-0 flex-col gap-y-3 border-0 border-t border-line p-0 pt-4">
+      <legend className="mb-1 p-0 text-xs font-medium uppercase tracking-widest text-gold-deep">
         {title}
       </legend>
       {showSearch && (
@@ -60,16 +60,16 @@ const RefinementGroup = ({ attribute, title }: RefinementGroupProps) => {
           aria-label={`Search ${title}`}
           placeholder={`Search ${title.toLowerCase()}`}
           className={clsx(
-            "mr-6 min-h-[44px] rounded-soft border border-line bg-paper px-3 text-sm text-charcoal lg:min-h-0 lg:py-1.5",
+            "mr-6 min-h-[44px] rounded-soft border border-line-strong bg-paper px-3 text-sm text-charcoal",
             FOCUS_RING
           )}
           data-testid={`refinement-search-${attribute}`}
         />
       )}
-      <ul className="flex flex-col gap-y-2 pr-6">
+      <ul className="flex flex-col pr-6">
         {items.map((item) => (
           <li key={item.value}>
-            <label className="flex cursor-pointer items-start gap-x-2">
+            <label className="flex min-h-[44px] cursor-pointer items-center gap-x-2">
               <input
                 type="checkbox"
                 checked={item.isRefined}
@@ -77,7 +77,7 @@ const RefinementGroup = ({ attribute, title }: RefinementGroupProps) => {
                   refine(item.value)
                   handleSearch("")
                 }}
-                className="mt-1 shrink-0 accent-gold-deep"
+                className="h-4 w-4 shrink-0 accent-gold-deep"
                 data-testid={`refinement-${attribute}`}
               />
               <span
@@ -101,7 +101,7 @@ const RefinementGroup = ({ attribute, title }: RefinementGroupProps) => {
           onClick={toggleShowMore}
           aria-expanded={isShowingMore}
           className={clsx(
-            "min-h-[44px] self-start rounded-soft px-1 text-left txt-compact-small-plus text-charcoal underline underline-offset-2 hover:text-gold-deep lg:min-h-0",
+            "min-h-[44px] self-start rounded-soft px-1 text-left txt-compact-small-plus text-charcoal underline underline-offset-2 hover:text-gold-deep",
             FOCUS_RING
           )}
           data-testid={`refinement-show-more-${attribute}`}

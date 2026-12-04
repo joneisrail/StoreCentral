@@ -134,12 +134,13 @@ const StoreTemplate = ({
 
   return (
     <div className="py-6 content-container" data-testid="category-container">
-      <div
-        className={
-          lockedFilter ? "mb-8 font-serif text-3xl text-charcoal" : "mb-8 text-2xl-semi"
-        }
-      >
-        <h1 data-testid="store-page-title">{heading ?? "All products"}</h1>
+      <div className="mb-8">
+        <h1
+          className="font-serif text-3xl font-light text-charcoal small:text-4xl"
+          data-testid="store-page-title"
+        >
+          {heading ?? "All products"}
+        </h1>
       </div>
 
       <ReserveResultsSpace>
@@ -170,7 +171,7 @@ const StoreTemplate = ({
                 currencyCode={currencyCode}
                 excludedAttributes={lockedAttribute ? [lockedAttribute] : undefined}
               />
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-line py-3">
                 <ResultCount />
                 <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-4 gap-y-2">
                   <SortSelect currencyCode={currencyCode} />

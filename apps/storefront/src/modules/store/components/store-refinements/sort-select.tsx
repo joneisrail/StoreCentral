@@ -16,7 +16,7 @@ const SortSelect = ({ currencyCode }: { currencyCode: string }) => {
         aria-label="Sort by"
         value={currentRefinement}
         onChange={(event) => refine(event.target.value)}
-        className="h-11 min-w-0 rounded-soft border border-line-strong bg-paper px-3 text-sm text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory lg:h-9"
+        className="h-11 min-w-0 rounded-soft border border-line-strong bg-paper px-3 text-sm text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
         data-testid="sort-select"
       >
         {items.map((item) => (

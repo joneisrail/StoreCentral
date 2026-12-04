@@ -50,13 +50,14 @@ const reset = () => {
 }
 
 describe("StoreHits empty state", () => {
-  it("shows the message and a Clear all that drops filters, query and page", async () => {
+  it("shows the message and a Clear filters that drops filters, query and page", async () => {
     indexUiState = { query: "zzz", page: 9 }
     render(<StoreHits hitsPerPage={12} currencyCode="usd" />)
 
     expect(document.querySelector("[data-testid=no-products]")?.textContent).toBe(
       "No products matched these filters."
     )
+    expect(clear().textContent).toBe("Clear filters")
     await userEvent.click(clear())
 
     expect(

@@ -19,15 +19,15 @@ const AvailabilityToggle = () => {
   }
 
   return (
-    <label className="flex min-h-[44px] cursor-pointer items-center gap-x-2 lg:min-h-0">
+    <label className="flex min-h-[44px] cursor-pointer items-center gap-x-2 border-t border-line pt-1">
       <input
         type="checkbox"
         checked={value.isRefined}
         onChange={() => refine(value)}
-        className="shrink-0 accent-gold-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2"
+        className="h-4 w-4 shrink-0 accent-gold-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
         data-testid="in-stock-toggle"
       />
-      <span className="txt-compact-small-plus text-warm-grey">
+      <span className="text-sm text-charcoal">
         In stock only
       </span>
       {typeof value.count === "number" && (

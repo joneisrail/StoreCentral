@@ -114,13 +114,13 @@ const CurrentRefinements = ({
   return (
     <div className="mb-4 flex flex-col gap-y-3" data-testid="current-refinements">
       <div className="flex items-center justify-between gap-x-2">
-        <span className="text-sm text-warm-grey">
+        <span className="text-xs font-medium uppercase tracking-widest text-gold-deep">
           Applied filters
         </span>
         {canClearAll && (
           <button
             onClick={clearAll}
-            className="inline-flex min-h-[44px] items-center text-sm font-medium text-charcoal underline underline-offset-2 lg:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+            className="inline-flex min-h-[44px] items-center text-sm font-medium text-charcoal underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
             data-testid="clear-refinements"
           >
             Clear all
@@ -141,11 +141,11 @@ const CurrentRefinements = ({
               <button
                 onClick={() => refine(refinement)}
                 aria-label={`Remove filter ${label}`}
-                className="border border-line-strong bg-paper text-charcoal text-sm min-h-[44px] lg:min-h-0 lg:h-8 rounded-soft px-3 flex items-center gap-x-1.5 transition-colors motion-reduce:transition-none hover:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+                className="border border-line-strong bg-paper text-charcoal text-sm min-h-[44px] rounded-full px-4 flex items-center gap-x-1.5 transition-colors motion-reduce:transition-none hover:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
                 data-testid="remove-refinement"
               >
                 {label}
-                <XMarkMini className="text-warm-grey" />
+                <XMarkMini aria-hidden="true" className="text-warm-grey" />
               </button>
             </li>
           )

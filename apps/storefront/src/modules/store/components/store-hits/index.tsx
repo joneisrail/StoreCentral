@@ -75,16 +75,19 @@ const StoreHits = ({
         <SkeletonProductGrid numberOfProducts={hitsPerPage} />
       ) : !items.length ? (
         <div className="flex flex-col items-center gap-4 py-16 text-center">
-          <Text className="text-warm-grey" data-testid="no-products">
+          <Text
+            className="font-serif text-2xl font-light text-charcoal"
+            data-testid="no-products"
+          >
             No products matched these filters.
           </Text>
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex min-h-[44px] items-center rounded-soft border border-line-strong bg-paper px-4 text-sm font-medium text-charcoal hover:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory lg:min-h-0 lg:h-9"
+            className="inline-flex min-h-[44px] items-center rounded-soft border border-line-strong bg-paper px-4 text-sm font-medium text-charcoal hover:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
             data-testid="no-products-clear"
           >
-            Clear all
+            Clear filters
           </button>
         </div>
       ) : (

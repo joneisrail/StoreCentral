@@ -22,7 +22,7 @@ const StoreRefinements = ({
   hideFamily?: boolean
 }) => {
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-8">
       <RefinementGroup attribute={BRAND_ATTRIBUTE} title="Brand" />
       <RefinementGroup attribute={CATEGORY_ATTRIBUTE} title="Category" />
       <RefinementGroup attribute={GENDER_ATTRIBUTE} title="Gender" />

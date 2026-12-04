@@ -79,7 +79,7 @@ const OptionRefinements = () => {
             .filter((title) => !openTitles.includes(title))
         )
       }
-      className="flex flex-col gap-y-3 pr-6"
+      className="flex flex-col pr-6"
     >
       {groups.map((group) => {
         const isOpen = !closedGroups.includes(group.title)
@@ -91,21 +91,21 @@ const OptionRefinements = () => {
           <Accordion.Item
             key={group.title}
             value={group.title}
-            className="overflow-hidden"
+            className="overflow-hidden border-t border-line"
           >
             <Accordion.Header>
-              <Accordion.Trigger className="flex w-full items-center justify-between py-3 text-left">
+              <Accordion.Trigger className="flex min-h-[44px] w-full items-center justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory">
                 <div className="flex items-center gap-2">
-                  <span className="txt-compact-small-plus text-ui-fg-base">
+                  <span className="text-xs font-medium uppercase tracking-widest text-gold-deep">
                     {group.title}
                   </span>
-                  <span className="txt-compact-small-plus text-ui-fg-muted">
+                  <span className="text-xs text-warm-grey">
                     ({selectedCount})
                   </span>
                 </div>
                 <span
                   className={clsx(
-                    "flex h-7 w-7 items-center justify-center text-ui-fg-muted transition-transform duration-150",
+                    "flex h-7 w-7 items-center justify-center text-warm-grey motion-safe:transition-transform motion-safe:duration-150",
                     { "rotate-180": isOpen }
                   )}
                 >
@@ -121,18 +121,21 @@ const OptionRefinements = () => {
                     onClick={() => refine(value.value)}
                     aria-pressed={value.isRefined}
                     className={clsx(
-                      "border-ui-border-base border text-small-regular h-10 rounded-rounded px-3 flex items-center gap-x-1.5 transition-colors duration-150",
+                      "border text-small-regular min-h-[44px] rounded-soft px-3 flex items-center gap-x-1.5 motion-safe:transition-colors motion-safe:duration-150",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
                       {
-                        "border-ui-border-interactive text-ui-fg-base":
+                        "border-charcoal bg-charcoal text-paper":
                           value.isRefined,
-                        "text-ui-fg-muted hover:text-ui-fg-base":
+                        "border-line-strong bg-paper text-charcoal hover:bg-ivory":
                           !value.isRefined,
                       }
                     )}
                     data-testid="option-refinement"
                   >
                     {value.label}
-                    <span className="text-ui-fg-muted">({value.count})</span>
+                    <span className={value.isRefined ? "text-paper" : "text-warm-grey"}>
+                      ({value.count})
+                    </span>
                   </button>
                 ))}
               </div>

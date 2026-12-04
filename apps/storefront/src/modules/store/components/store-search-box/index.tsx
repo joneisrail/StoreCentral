@@ -40,8 +40,8 @@ const StoreSearchBox = () => {
   }
 
   return (
-    <div className="mb-6 flex items-center gap-x-3 border-b border-ui-border-base">
-      <MagnifyingGlass className="shrink-0 text-ui-fg-muted" />
+    <div className="mb-6 flex min-h-[44px] items-center gap-x-3 rounded-soft border border-line-strong bg-paper px-3 focus-within:ring-2 focus-within:ring-gold-deep focus-within:ring-offset-2 focus-within:ring-offset-ivory">
+      <MagnifyingGlass aria-hidden="true" className="shrink-0 text-warm-grey" />
       <input
         type="search"
         value={inputValue}
@@ -51,7 +51,7 @@ const StoreSearchBox = () => {
         }}
         placeholder="Search products"
         aria-label="Search products"
-        className="txt-medium w-full bg-transparent py-3 text-ui-fg-base outline-none placeholder:text-ui-fg-muted [&::-webkit-search-cancel-button]:hidden"
+        className="txt-medium min-h-[44px] w-full bg-transparent py-2 text-charcoal outline-none placeholder:text-warm-grey [&::-webkit-search-cancel-button]:hidden"
         data-testid="store-search-input"
       />
       {inputValue && (
@@ -59,10 +59,10 @@ const StoreSearchBox = () => {
           type="button"
           onClick={clear}
           aria-label="Clear search"
-          className="shrink-0 text-ui-fg-muted hover:text-ui-fg-base"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-soft text-warm-grey hover:text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep"
           data-testid="store-search-clear"
         >
-          <XMarkMini />
+          <XMarkMini aria-hidden="true" />
         </button>
       )}
     </div>

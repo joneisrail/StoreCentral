@@ -55,7 +55,7 @@ const ViewToggle = ({ view, onChange, hrefFor }: ViewToggleProps) => (
     {VIEWS.map((option) => {
       const active = option === view
       const className = clsx(
-        "inline-flex h-11 w-11 items-center justify-center rounded-soft border transition-colors motion-reduce:transition-none lg:h-9 lg:w-9",
+        "inline-flex h-11 w-11 items-center justify-center rounded-soft border motion-safe:transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
         active
           ? "border-charcoal bg-charcoal text-paper"
