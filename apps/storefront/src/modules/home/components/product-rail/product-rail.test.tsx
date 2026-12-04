@@ -28,6 +28,8 @@ describe("ProductRail", () => {
     const cls = container.querySelector("ul")?.className ?? ""
     expect(cls).toContain("overflow-x-auto")
     expect(cls).toContain("snap-x")
-    expect(cls).toContain("lg:grid-cols-4")
+    expect(cls).toContain("small:grid-cols-4")
+    // small and lg are both 1024px: mixing them lets CSS order pick the winner
+    expect(cls).not.toMatch(/(^|\s)lg:/)
   })
 })
