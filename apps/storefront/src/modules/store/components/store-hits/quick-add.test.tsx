@@ -171,4 +171,11 @@ describe("QuickAdd", () => {
     expect(document.body.textContent).not.toContain("Added to cart")
     expect(refresh).not.toHaveBeenCalled()
   })
+
+  it("keeps the Choose options link a 44px target at every width", () => {
+    setup({ singleVariantId: null })
+    const cls = document.querySelector("a")?.className ?? ""
+    expect(cls).toContain("min-h-[44px]")
+    expect(cls).not.toMatch(/lg:min-h|h-8/)
+  })
 })
