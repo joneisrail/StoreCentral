@@ -61,7 +61,7 @@ const SearchDrawer = ({
         leaveTo="opacity-0"
       >
         <DialogPanel
-          className="fixed inset-0 flex flex-col bg-ivory min-[768px]:inset-x-0 min-[768px]:bottom-auto min-[768px]:top-20 min-[768px]:mx-auto min-[768px]:max-h-[min(40rem,calc(100vh-7rem))] min-[768px]:w-[42rem] min-[768px]:max-w-[calc(100vw-2rem)] min-[768px]:rounded-soft min-[768px]:border min-[768px]:border-line-strong min-[768px]:shadow-elevation-modal"
+          className="fixed inset-0 flex flex-col bg-ivory min-[768px]:inset-x-0 min-[768px]:bottom-auto min-[768px]:top-20 min-[768px]:mx-auto min-[768px]:max-h-[min(40rem,calc(100vh-7rem))] min-[768px]:w-[42rem] min-[768px]:max-w-[calc(100vw-2rem)] min-[768px]:rounded-soft min-[768px]:border min-[768px]:border-line min-[768px]:shadow-elevation-modal"
           data-testid="search-drawer"
         >
           <DialogTitle className="sr-only">Search</DialogTitle>

@@ -173,7 +173,7 @@ const SearchOverlay = ({
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKeyDown}
           placeholder="Search fragrances, brands, notes"
-          className="min-w-0 flex-1 bg-transparent py-4 font-sans text-base text-charcoal outline-none placeholder:text-warm-grey"
+          className="min-w-0 flex-1 bg-transparent py-4 font-serif text-lg text-charcoal outline-none placeholder:text-warm-grey"
           data-testid="search-input"
         />
         <button
@@ -191,7 +191,7 @@ const SearchOverlay = ({
         {mode === "loading" && (
           <p
             role="status"
-            className="px-4 py-6 text-center text-warm-grey"
+            className="px-4 py-6 text-center font-serif text-lg text-warm-grey"
             data-testid="search-loading"
           >
             Searching&hellip;
@@ -209,7 +209,7 @@ const SearchOverlay = ({
         {mode === "empty" && (
           <p
             role="status"
-            className="px-4 py-6 text-center text-warm-grey"
+            className="px-4 py-6 text-center font-serif text-lg text-warm-grey"
             data-testid="search-no-results"
           >
             No results for “{typed}”. Try another spelling or a brand name.

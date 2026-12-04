@@ -36,10 +36,10 @@ const AnnouncementBar = ({ text, href }: { text: string; href?: string }) => {
 
   return (
     <div
-      className="relative border-b border-line bg-paper text-charcoal"
+      className="relative border-b border-line bg-paper text-gold-deep"
       data-testid="announcement-bar"
     >
-      <div className="content-container flex items-center justify-center px-12 py-2 text-center text-sm font-sans">
+      <div className="content-container flex items-center justify-center px-12 py-2 text-center font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-gold-deep">
         {href ? (
           <LocalizedClientLink
             href={href}
@@ -55,7 +55,7 @@ const AnnouncementBar = ({ text, href }: { text: string; href?: string }) => {
         type="button"
         aria-label="Dismiss announcement"
         onClick={dismiss}
-        className={`absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center text-charcoal transition-colors hover:bg-line motion-reduce:transition-none ${focus}`}
+        className={`absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center text-gold-deep transition-colors hover:bg-line motion-reduce:transition-none ${focus}`}
       >
         <svg
           aria-hidden="true"
