@@ -280,7 +280,6 @@ const Shipping: React.FC<ShippingProps> = ({
                       <Radio
                         key={option.id}
                         value={option.id}
-                        aria-label={option.name}
                         data-testid="delivery-option-radio"
                         disabled={isDisabled}
                         className={clx(
@@ -353,7 +352,6 @@ const Shipping: React.FC<ShippingProps> = ({
                         <Radio
                           key={option.id}
                           value={option.id}
-                          aria-label={option.name}
                           disabled={option.insufficient_inventory}
                           data-testid="delivery-option-radio"
                           className={clx(

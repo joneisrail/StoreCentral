@@ -61,17 +61,21 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe("Shipping step", () => {
-  it("exposes each delivery option as a labelled radio row", () => {
+  it("exposes each delivery option as a radio row named by its content", () => {
     render(<Shipping cart={cart} availableShippingMethods={options} />)
     const rows = Array.from(
       document.querySelectorAll('[data-testid="delivery-option-radio"]')
     )
     expect(rows).toHaveLength(2)
-    const names = rows.map((row) => {
+    rows.forEach((row) => {
       expect(row.getAttribute("role")).toBe("radio")
-      return row.getAttribute("aria-label")
+      // No aria-label override: the name comes from the name and the price.
+      expect(row.hasAttribute("aria-label")).toBe(false)
     })
-    expect(names).toEqual(["Standard", "Express"])
+    expect(rows[0].textContent).toContain("Standard")
+    expect(rows[0].textContent).toContain("$500.00")
+    expect(rows[1].textContent).toContain("Express")
+    expect(rows[1].textContent).toContain("$1,500.00")
     expect(rows[0].getAttribute("aria-checked")).toBe("true")
     expect(rows[0].className).toContain("border-gold-deep")
     expect(rows[1].className).toContain("border-line-strong")

@@ -29,7 +29,10 @@ export function buildStripeAppearance(
       variables[key] = trimmed
     }
   }
-  variables.fontFamily = read("--font-sans")?.trim() || FALLBACK_FONT
+  // next/font family names do not exist inside Stripe's iframe, so always
+  // end with a generic family.
+  const font = read("--font-sans")?.trim()
+  variables.fontFamily = font ? `${font}, ${FALLBACK_FONT}` : FALLBACK_FONT
   variables.borderRadius = "2px"
 
   return {

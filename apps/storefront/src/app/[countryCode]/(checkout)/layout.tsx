@@ -11,7 +11,7 @@ export default function CheckoutLayout({
   return (
     <div className="w-full bg-paper relative small:min-h-screen">
       <div className="h-16 bg-paper border-b border-line">
-        <nav className="flex h-full items-center content-container justify-between">
+        <nav aria-label="Checkout" className="flex h-full items-center content-container justify-between">
           <LocalizedClientLink
             href="/cart"
             className="text-small-semi text-charcoal flex min-h-[44px] items-center gap-x-2 uppercase flex-1 basis-0 hover:text-gold-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"

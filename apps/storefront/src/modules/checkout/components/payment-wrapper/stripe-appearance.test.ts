@@ -22,7 +22,7 @@ describe("buildStripeAppearance", () => {
       colorBackground: "paper-value",
       colorText: "charcoal-value",
       colorDanger: "error-value",
-      fontFamily: "Inter, sans-serif",
+      fontFamily: "Inter, sans-serif, system-ui, sans-serif",
       borderRadius: "2px",
     })
   })
@@ -40,6 +40,16 @@ describe("buildStripeAppearance", () => {
     const variables = buildStripeAppearance(() => "", "light").variables!
     expect(variables.fontFamily).toBe("system-ui, sans-serif")
     expect(Object.keys(variables).sort()).toEqual(["borderRadius", "fontFamily"])
+  })
+
+  it("appends a generic fallback to hashed next/font family names", () => {
+    const hashed = "'__Jost_abc', '__Jost_Fallback_abc'"
+    const { fontFamily } = buildStripeAppearance(
+      (name) => (name === "--font-sans" ? hashed : read(name)),
+      "dark"
+    ).variables!
+    expect(fontFamily!.startsWith(hashed)).toBe(true)
+    expect(fontFamily!.endsWith("system-ui, sans-serif")).toBe(true)
   })
 
   it("never returns undefined or empty values", () => {
