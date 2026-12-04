@@ -54,6 +54,9 @@ describe("ProductReviews", () => {
     const ui = await ProductReviews({ productId: "p1" })
     const { container } = render(<>{ui}</>)
     expect(container.textContent).toContain("4 out of 5, 1 review")
+    expect(
+      container.querySelector("[class*='-mt-4'][class*='mb-8']")
+    ).not.toBeNull()
     expect(container.querySelector("h3")?.textContent).toBe("Lovely")
   })
 })

@@ -15,7 +15,11 @@ const ProductReviews = async ({ productId }: { productId: string }) => {
     <section aria-labelledby="reviews-heading" className="flex flex-col gap-6">
       <div>
         <SectionHeader id="reviews-heading" title="Customer reviews" />
-        {page && <ReviewSummary average={page.average} count={page.count} />}
+        {page && <ReviewSummary
+            average={page.average}
+            count={page.count}
+            className="-mt-4 mb-8"
+          />}
       </div>
       {page ? (
         <>

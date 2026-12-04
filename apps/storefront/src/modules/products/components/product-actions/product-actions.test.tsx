@@ -59,6 +59,15 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
+describe("ProductActions options", () => {
+  it("renders no options wrapper for a single-variant product", () => {
+    setup()
+    expect(
+      document.querySelector('[data-testid="product-options-wrapper"]')
+    ).toBeNull()
+  })
+})
+
 describe("ProductActions add to cart", () => {
   it("adds through addLineAction", async () => {
     h.addLineAction.mockResolvedValue({ ok: true })

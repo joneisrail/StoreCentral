@@ -83,7 +83,11 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
       <div className="content-container py-8 small:py-12" data-testid="product-container">
         <div className="grid grid-cols-1 gap-y-8 small:grid-cols-2 small:items-start small:gap-x-12">
           <div className="w-full min-w-0">
-            <ImageGallery images={images} title={product.title ?? ""} />
+            <ImageGallery
+              key={images.map((i) => i.id).join(",")}
+              images={images}
+              title={product.title ?? ""}
+            />
           </div>
           <div className="flex min-w-0 flex-col gap-y-8 small:sticky small:top-[calc(72px+1.5rem)]">
             <ProductInfo

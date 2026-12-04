@@ -21,4 +21,17 @@ describe("ReviewSummary", () => {
     expect(container.textContent).toContain("5 out of 5, 1 review")
     expect(container.textContent).not.toContain("1 reviews")
   })
+
+  it("has no outer margins by default and merges className", () => {
+    const plain = render(<ReviewSummary average={4} count={2} />).container
+    const root = plain.firstElementChild as HTMLElement
+    expect(root.className).not.toContain("-mt-4")
+    expect(root.className).not.toContain("mb-8")
+    cleanup()
+    const withClass = render(
+      <ReviewSummary average={4} count={2} className="-mt-4 mb-8" />
+    ).container.firstElementChild as HTMLElement
+    expect(withClass.className).toContain("-mt-4")
+    expect(withClass.className).toContain("mb-8")
+  })
 })

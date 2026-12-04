@@ -149,8 +149,8 @@ export default function ProductActions({
   return (
     <>
       <div className="flex flex-col gap-y-4 border-t border-line pt-6" ref={actionsRef}>
-        <div>
-          {(product.variants?.length ?? 0) > 1 && (
+        {(product.variants?.length ?? 0) > 1 && (
+          <div data-testid="product-options-wrapper">
             <div className="flex flex-col gap-y-4">
               {(product.options || []).map((option) => {
                 return (
@@ -168,8 +168,8 @@ export default function ProductActions({
               })}
               <Divider />
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         <ProductPrice product={product} variant={selectedVariant} />
 
