@@ -60,6 +60,12 @@ export const productPageContent = {
 }
 ```
 
+## Footer
+
+The site footer has a trust line (above the link columns), then Shop, Brands (only when the brands category exists), Fragrance and Account columns, plus Categories and Collections when the store has them. It links only to pages that exist; there are no About, Contact or policy links because those pages do not exist.
+
+The trust line is owner supplied. Edit `footerContent.trustItems` in `apps/storefront/src/lib/content/footer.ts` and redeploy. Entries are plain strings; blanks are dropped and at most 4 are shown (2 columns on phones, 4 from 1024px). An empty list hides the row. The defaults come from the WordPress theme footer: "100% Authentic Fragrances", "Multiple International Brands", "Secure Payments", "Fast Delivery". The owner must confirm each claim is true for the whole catalogue before launch; the same line appears on every page.
+
 ## Owner setup
 
 ### Product metadata

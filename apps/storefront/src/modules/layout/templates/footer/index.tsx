@@ -1,27 +1,129 @@
 import { listCategories } from "@lib/data/categories";
 import { listCollections } from "@lib/data/collections";
-import { Text, clx } from "@modules/common/components/ui";
+import { fetchFamilyCounts } from "@lib/data/fragrance-counts";
+import { FRAGRANCE_FAMILIES, familyHref } from "@lib/fragrance-families";
+import { getFooterTrustItems } from "@lib/content/footer";
 import { footerCategories } from "@lib/util/footer-categories";
+import { buildNavModel, type NavLink } from "@lib/util/nav-model";
 import { getStoreName } from "@lib/util/store-name";
+import { Text } from "@modules/common/components/ui";
 
 import Image from "next/image";
 import LocalizedClientLink from "@modules/common/components/localized-client-link";
+
+const MAX_FAMILY_LINKS = 6;
+
+const linkClass =
+  "inline-flex min-h-[44px] items-center text-charcoal underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep";
+
+function Column({
+  title,
+  links,
+  testId,
+}: {
+  title: string;
+  links: NavLink[];
+  testId: string;
+}) {
+  if (links.length === 0) return null;
+
+  return (
+    <div className="border-t border-line pt-4" data-testid={testId}>
+      <h2 className="txt-compact-xsmall-plus mb-2 uppercase tracking-widest text-gold-deep">
+        {title}
+      </h2>
+      <ul className="flex flex-col">
+        {links.map((l) => (
+          <li key={`${l.href}-${l.label}`}>
+            <LocalizedClientLink href={l.href} className={linkClass}>
+              {l.label}
+            </LocalizedClientLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default async function Footer() {
   const { collections } = await listCollections({
     fields: "*products",
   });
-  const productCategories = footerCategories(await listCategories());
+  const allCategories = await listCategories();
+  const productCategories = footerCategories(allCategories);
+  const nav = buildNavModel(allCategories);
   const storeName = getStoreName();
+  const trustItems = getFooterTrustItems();
+
+  const newArrivals = nav.primary.find((l) => l.label === "New Arrivals");
+  const shopLinks: NavLink[] = [{ label: "Shop all", href: "/store" }];
+  if (newArrivals) shopLinks.push({ label: "New arrivals", href: newArrivals.href });
+  // buildNavModel falls back to /store when there is no brands category.
+  if (nav.brandsHref !== "/store") {
+    shopLinks.push({ label: "Brands", href: nav.brandsHref });
+  }
+
+  const fragranceLinks: NavLink[] = [
+    { label: "Fragrance families", href: "/fragrance" },
+    { label: "Fragrance finder", href: "/fragrance/finder" },
+  ];
+  const familyCounts = await fetchFamilyCounts();
+  if (familyCounts.ok) {
+    FRAGRANCE_FAMILIES.filter((f) => (familyCounts.counts[f.label] ?? 0) > 0)
+      .slice(0, MAX_FAMILY_LINKS)
+      .forEach((f) =>
+        fragranceLinks.push({ label: f.label, href: familyHref(f.slug) })
+      );
+  }
+
+  const accountLinks: NavLink[] = [
+    { label: "My account", href: "/account" },
+    { label: "Orders", href: "/account/orders" },
+    { label: "Wishlist", href: "/account/wishlist" },
+    { label: "Cart", href: "/cart" },
+  ];
+
+  const categoryLinks: NavLink[] = [];
+  for (const c of productCategories ?? []) {
+    categoryLinks.push({ label: c.name, href: `/categories/${c.handle}` });
+    for (const child of c.category_children ?? []) {
+      categoryLinks.push({
+        label: child.name,
+        href: `/categories/${child.handle}`,
+      });
+    }
+  }
+
+  const collectionLinks: NavLink[] = (collections ?? [])
+    .slice(0, 6)
+    .map((c) => ({ label: c.title, href: `/collections/${c.handle}` }));
 
   return (
-    <footer data-site-footer className="w-full border-t border-line bg-paper text-charcoal">
-      <div className="content-container flex flex-col w-full">
-        <div className="flex flex-col gap-y-6 xsmall:flex-row items-start justify-between py-40">
-          <div>
+    <footer
+      data-site-footer
+      className="w-full border-t border-line bg-paper text-charcoal"
+    >
+      <div className="content-container flex w-full flex-col">
+        {trustItems.length > 0 && (
+          <ul
+            className="grid grid-cols-2 gap-x-8 gap-y-4 border-y border-line py-6 small:grid-cols-4"
+            data-testid="footer-trust"
+          >
+            {trustItems.map((item) => (
+              <li
+                key={item}
+                className="txt-compact-xsmall-plus uppercase tracking-widest text-warm-grey"
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-col gap-10 py-12 small:flex-row small:gap-16 small:py-16">
+          <div className="shrink-0">
             <LocalizedClientLink
               href="/"
-              className="text-charcoal inline-flex min-h-[44px] items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
+              className="inline-flex min-h-[44px] items-center text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
               data-testid="footer-store-link"
             >
               <Image
@@ -35,100 +137,31 @@ export default async function Footer() {
               <span className="sr-only">{storeName}</span>
             </LocalizedClientLink>
           </div>
-          <div className="flex flex-col gap-y-2">
-            <span className="txt-small-plus text-charcoal">Explore</span>
-            <LocalizedClientLink
-              className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
-              href="/fragrance"
-              data-testid="footer-fragrance-link"
-            >
-              Fragrance
-            </LocalizedClientLink>
-          </div>
-          <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3">
-            {productCategories && productCategories?.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus text-charcoal">
-                  Categories
-                </span>
-                <ul
-                  className="grid grid-cols-1 gap-2"
-                  data-testid="footer-categories"
-                >
-                  {productCategories.map((c) => {
-                    const children =
-                      c.category_children?.map((child) => ({
-                        name: child.name,
-                        handle: child.handle,
-                        id: child.id,
-                      })) || null;
-
-                    return (
-                      <li
-                        className="flex flex-col gap-2 text-charcoal txt-small"
-                        key={c.id}
-                      >
-                        <LocalizedClientLink
-                          className={clx(
-                            "inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal",
-                            children && "txt-small-plus"
-                          )}
-                          href={`/categories/${c.handle}`}
-                          data-testid="category-link"
-                        >
-                          {c.name}
-                        </LocalizedClientLink>
-                        {children && (
-                          <ul className="grid grid-cols-1 ml-3 gap-2">
-                            {children &&
-                              children.map((child) => (
-                                <li key={child.id}>
-                                  <LocalizedClientLink
-                                    className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
-                                    href={`/categories/${child.handle}`}
-                                    data-testid="category-link"
-                                  >
-                                    {child.name}
-                                  </LocalizedClientLink>
-                                </li>
-                              ))}
-                          </ul>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
-            {collections && collections.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus text-charcoal">
-                  Collections
-                </span>
-                <ul
-                  className={clx(
-                    "grid grid-cols-1 gap-2 text-charcoal txt-small",
-                    {
-                      "grid-cols-2": (collections?.length || 0) > 3,
-                    }
-                  )}
-                >
-                  {collections?.slice(0, 6).map((c) => (
-                    <li key={c.id}>
-                      <LocalizedClientLink
-                        className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline lg:min-h-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal"
-                        href={`/collections/${c.handle}`}
-                      >
-                        {c.title}
-                      </LocalizedClientLink>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+          <div className="grid flex-1 grid-cols-2 gap-x-8 gap-y-10 small:grid-cols-4">
+            <Column title="Shop" links={shopLinks} testId="footer-shop" />
+            <Column
+              title="Fragrance"
+              links={fragranceLinks}
+              testId="footer-fragrance"
+            />
+            <Column
+              title="Account"
+              links={accountLinks}
+              testId="footer-account"
+            />
+            <Column
+              title="Categories"
+              links={categoryLinks}
+              testId="footer-categories"
+            />
+            <Column
+              title="Collections"
+              links={collectionLinks}
+              testId="footer-collections"
+            />
           </div>
         </div>
-        <div className="flex w-full mb-16 justify-between text-charcoal">
+        <div className="flex w-full justify-between border-t border-line py-6 text-charcoal">
           <Text className="txt-compact-small">
             © {new Date().getFullYear()} {storeName}. All rights reserved.
           </Text>
