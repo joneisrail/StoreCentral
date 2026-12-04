@@ -25,11 +25,15 @@ describe("Tile", () => {
   })
 
   it("zooms the image on hover only when motion is allowed", () => {
-    const { container } = render(<Tile tile={{ ...base, imageUrl: "/w.jpg" } as never} />)
+    const { container } = render(
+      <Tile tile={{ ...base, imageUrl: "/w.jpg" } as never} />
+    )
     const cls = container.querySelector("img")?.className ?? ""
     expect(cls).toContain("motion-safe:group-hover:scale-[1.03]")
     expect(cls).toContain("motion-safe:transition-transform")
-    expect(container.querySelector("a")?.getAttribute("href")).toBe("/categories/woody")
+    expect(container.querySelector("a")?.getAttribute("href")).toBe(
+      "/categories/woody"
+    )
   })
 
   it("renders no image without imageUrl", () => {

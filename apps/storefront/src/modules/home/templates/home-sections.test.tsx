@@ -159,7 +159,10 @@ describe("HomeSections", () => {
     listShopTiles.mockResolvedValue([])
     fetchFamilyCounts.mockResolvedValue({ ok: true, counts: {} })
     content.statement = null
-    expect(names(await renderPage())).toEqual(["newsletter"])
+    const root = await renderPage()
+    expect(names(root)).toEqual(["newsletter"])
+    expect(root.querySelectorAll("h2")).toHaveLength(1)
+    expect(root.querySelectorAll("span.h-px")).toHaveLength(1)
   })
 
   it("calls listBrandTiles once per render", async () => {

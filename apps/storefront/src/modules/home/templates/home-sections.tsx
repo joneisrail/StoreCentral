@@ -33,13 +33,13 @@ const ShopTiles = async () => (
 // One lookup per request feeds both the ribbon and the brand strip: it
 // starts in HomeSections and the same promise is handed to both. A rejection
 // only empties those two blocks.
-type BrandTiles = ReturnType<typeof listBrandTiles>
+type BrandTilesPromise = ReturnType<typeof listBrandTiles>
 
-const Ribbon = async ({ brands }: { brands: BrandTiles }) => (
+const Ribbon = async ({ brands }: { brands: BrandTilesPromise }) => (
   <BrandRibbon brands={await brands} />
 )
 
-const BrandTiles = async ({ brands }: { brands: BrandTiles }) => (
+const BrandTiles = async ({ brands }: { brands: BrandTilesPromise }) => (
   <BrandStrip brands={await brands} />
 )
 

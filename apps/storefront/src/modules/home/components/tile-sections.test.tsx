@@ -17,13 +17,23 @@ const tiles = (n: number): TileCategory[] =>
   }))
 
 describe.each([
-  ["CategoryGrid", (list: TileCategory[]) => <CategoryGrid categories={list} />, "Shop by category"],
-  ["BrandStrip", (list: TileCategory[]) => <BrandStrip brands={list} />, "Shop by brand"],
+  [
+    "CategoryGrid",
+    (list: TileCategory[]) => <CategoryGrid categories={list} />,
+    "Shop by category",
+  ],
+  [
+    "BrandStrip",
+    (list: TileCategory[]) => <BrandStrip brands={list} />,
+    "Shop by brand",
+  ],
 ])("%s", (_name, make, title) => {
   it("has a section header heading", () => {
     const { container } = render(make(tiles(1)))
     expect(container.querySelector("h2")?.textContent).toBe(title)
-    expect(container.querySelector("[data-testid=section-hairline]")).not.toBeNull()
+    expect(
+      container.querySelector("[data-testid=section-hairline]")
+    ).not.toBeNull()
   })
 
   it("renders nothing when empty", () => {
