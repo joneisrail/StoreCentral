@@ -11,19 +11,68 @@ type ProductInfoProps = {
   showDescription?: boolean
 }
 
+type DescriptionBlock =
+  | { kind: "list"; items: string[] }
+  | { kind: "text"; lines: string[] }
+
+/** Groups "- " lines into lists and other non-blank lines into paragraphs. */
+const parseDescription = (description: string): DescriptionBlock[] => {
+  const blocks: DescriptionBlock[] = []
+  let current: DescriptionBlock | null = null
+  for (const raw of description.split("\n")) {
+    const trimmed = raw.trim()
+    if (!trimmed) {
+      current = null
+      continue
+    }
+    if (trimmed.startsWith("- ")) {
+      const item = trimmed.slice(2).trim()
+      if (current?.kind === "list") {
+        current.items.push(item)
+      } else {
+        current = { kind: "list", items: [item] }
+        blocks.push(current)
+      }
+    } else if (current?.kind === "text") {
+      current.lines.push(raw)
+    } else {
+      current = { kind: "text", lines: [raw] }
+      blocks.push(current)
+    }
+  }
+  return blocks
+}
+
 export const ProductDescription = ({
   product,
 }: {
   product: HttpTypes.StoreProduct
-}) =>
-  product.description ? (
-    <p
-      className="max-w-prose whitespace-pre-line border-t border-line pt-6 font-sans text-base text-charcoal"
+}) => {
+  if (!product.description) {
+    return null
+  }
+  const blocks = parseDescription(product.description)
+  return (
+    <div
+      className="flex max-w-prose flex-col gap-3 border-t border-line pt-6 font-sans text-base text-charcoal"
       data-testid="product-description"
     >
-      {product.description}
-    </p>
-  ) : null
+      {blocks.map((block, i) =>
+        block.kind === "list" ? (
+          <ul key={i} className="list-disc space-y-1 pl-5">
+            {block.items.map((item, j) => (
+              <li key={j}>{item}</li>
+            ))}
+          </ul>
+        ) : (
+          <p key={i} className="whitespace-pre-line">
+            {block.lines.join("\n")}
+          </p>
+        )
+      )}
+    </div>
+  )
+}
 
 const ProductInfo = ({
   product,

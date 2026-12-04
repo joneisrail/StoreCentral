@@ -80,4 +80,48 @@ describe("ProductInfo", () => {
       container.querySelector('[data-testid="product-description"]')
     ).toBeNull()
   })
+
+  const desc = (description: string) =>
+    render(
+      <ProductInfo
+        product={{ ...product, description } as HttpTypes.StoreProduct}
+        brand={null}
+        brandHref={null}
+      />
+    ).container.querySelector('[data-testid="product-description"]') as HTMLElement
+
+  it("renders a paragraph and a list from a mixed description", () => {
+    const el = desc("Intro line\nsecond line\n\n- Top: rose\n- Base: oud")
+    expect(el.querySelectorAll("p")).toHaveLength(1)
+    expect(el.querySelector("p")?.textContent).toBe("Intro line\nsecond line")
+    const items = Array.from(el.querySelectorAll("ul > li")).map(
+      (li) => li.textContent
+    )
+    expect(items).toEqual(["Top: rose", "Base: oud"])
+  })
+
+  it("renders a list-only description without paragraphs", () => {
+    const el = desc("- One\n- Two")
+    expect(el.querySelector("p")).toBeNull()
+    expect(el.querySelectorAll("li")).toHaveLength(2)
+  })
+
+  it("keeps markup in the text escaped", () => {
+    const el = desc("Has <b>bold</b> text\n- <b>item</b>")
+    expect(el.querySelector("b")).toBeNull()
+    expect(el.textContent).toContain("<b>bold</b>")
+  })
+
+  it("renders nothing for an empty description", () => {
+    const { container } = render(
+      <ProductInfo
+        product={{ ...product, description: "" } as HttpTypes.StoreProduct}
+        brand={null}
+        brandHref={null}
+      />
+    )
+    expect(
+      container.querySelector('[data-testid="product-description"]')
+    ).toBeNull()
+  })
 })
