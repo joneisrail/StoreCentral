@@ -136,7 +136,10 @@ export default function ProductActions({
       // drawer stay stale. Replacing the current URL fetches it fresh.
       if (result.ok) {
         const query = searchParams.toString()
-        router.replace(query ? `${pathname}?${query}` : pathname)
+        // Deferred so it runs after Next has applied the action's own response.
+        setTimeout(() => {
+          router.replace(query ? `${pathname}?${query}` : pathname)
+        }, 250)
       } else {
         toast({
           title: "Couldn't add to cart",
