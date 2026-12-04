@@ -23,7 +23,7 @@ const ItemsPreviewTemplate = ({ cart }: ItemsTemplateProps) => {
       })}
     >
       <Table>
-        <Table.Body data-testid="items-table">
+        <Table.Body className="[&_tr]:border-line" data-testid="items-table">
           {items
             ? [...items]
                 .sort((a, b) => {

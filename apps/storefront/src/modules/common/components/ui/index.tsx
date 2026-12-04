@@ -223,7 +223,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           className={clsx(
-            "flex h-11 w-full rounded-base border border-line-strong bg-paper text-charcoal px-3 py-2 text-sm placeholder:text-warm-grey transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-11 w-full rounded-soft border border-line-strong bg-paper text-charcoal px-3 py-2 text-sm placeholder:text-warm-grey transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           {...props}

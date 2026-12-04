@@ -85,7 +85,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
   return (
     <div className="w-full flex flex-col">
       <div className="txt-medium">
-        <form onSubmit={addPromotionCode} className="w-full mb-5">
+        <form onSubmit={addPromotionCode} className="w-full mb-3">
           <div className="flex gap-x-1 my-2 items-center">
             <button
               onClick={() => setIsOpen(!isOpen)}
@@ -115,7 +115,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
               <button
                 type="submit"
                 disabled={applying}
-                className={`${TOUCH} inline-flex items-center justify-center gap-2 rounded-base border border-line-strong bg-paper px-4 font-medium text-charcoal transition-colors motion-reduce:transition-none hover:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:opacity-50`}
+                className={`${TOUCH} inline-flex items-center justify-center gap-2 rounded-soft border border-line-strong bg-paper px-4 font-medium text-charcoal transition-colors motion-reduce:transition-none hover:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:opacity-50`}
                 data-testid="discount-apply-button"
               >
                 {applying && <Spinner />}

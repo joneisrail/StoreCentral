@@ -67,7 +67,7 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
       <div className="flex items-center justify-between text-charcoal mb-2 txt-medium ">
         <span>Total</span>
         <span
-          className="txt-xlarge-plus"
+          className="font-serif txt-xlarge-plus"
           data-testid="cart-total"
           data-value={total || 0}
         >

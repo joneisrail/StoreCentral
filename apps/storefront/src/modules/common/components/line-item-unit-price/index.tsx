@@ -1,6 +1,5 @@
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
-import { clx } from "@modules/common/components/ui"
 
 type LineItemUnitPriceProps = {
   item: HttpTypes.StoreCartLineItem | HttpTypes.StoreOrderLineItem
@@ -45,9 +44,7 @@ const LineItemUnitPrice = ({
         </>
       )}
       <span
-        className={clx("text-base-regular", {
-          "text-gold-deep": hasReducedPrice,
-        })}
+        className="text-base-regular text-charcoal"
         data-testid="product-unit-price"
       >
         {convertToLocale({

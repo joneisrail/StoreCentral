@@ -1,6 +1,6 @@
 import repeat from "@lib/util/repeat"
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Table } from "@modules/common/components/ui"
+import { Table } from "@modules/common/components/ui"
 
 import Item from "@modules/cart/components/item"
 import SkeletonLineItem from "@modules/skeletons/components/skeleton-line-item"
@@ -13,15 +13,12 @@ const ItemsTemplate = ({ cart }: ItemsTemplateProps) => {
   const items = cart?.items
   return (
     <div>
-      <div className="pb-3 flex items-center">
-        <Heading className="text-[2rem] leading-[2.75rem] text-charcoal">Cart</Heading>
-      </div>
       {/* Below `small` the table has a fixed layout: these header widths set
           the thumbnail, quantity and total columns, the title takes the rest
           and wraps, and the Price column is hidden, so the cart fits 390px. */}
       <Table className="table-fixed small:table-auto" data-testid="cart-items-table">
-        <Table.Header className="border-t-0">
-          <Table.Row className="text-warm-grey txt-medium-plus">
+        <Table.Header className="border-t-0 [&_tr]:border-line">
+          <Table.Row className="text-warm-grey text-sm hover:bg-transparent">
             <Table.HeaderCell className="!pl-0 pr-2 small:pr-4 w-12 small:w-auto">
               Item
             </Table.HeaderCell>
@@ -40,7 +37,7 @@ const ItemsTemplate = ({ cart }: ItemsTemplateProps) => {
             </Table.HeaderCell>
           </Table.Row>
         </Table.Header>
-        <Table.Body>
+        <Table.Body className="[&_tr]:border-line">
           {items
             ? [...items]
                 .sort((a, b) => {

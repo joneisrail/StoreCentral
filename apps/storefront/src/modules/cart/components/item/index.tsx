@@ -55,16 +55,16 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
   )
 
   return (
-    <Table.Row className="w-full" data-testid="product-row">
+    <Table.Row className="w-full border-line align-top hover:bg-transparent" data-testid="product-row">
       <Table.Cell
-        className={clx("!pl-0 p-4", {
+        className={clx("!pl-0 p-4 align-top", {
           "w-24": type === "preview",
           "pr-2 small:pr-4 small:w-24": type === "full",
         })}
       >
         <LocalizedClientLink
           href={`/products/${item.product_handle}`}
-          className={clx("flex", {
+          className={clx("flex rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory", {
             "w-16": type === "preview",
             "small:w-24 w-10": type === "full",
           })}
@@ -85,7 +85,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         data-testid="product-title-cell"
       >
         <Text
-          className="txt-medium-plus text-charcoal break-words"
+          className="font-serif text-lg leading-snug text-charcoal break-words"
           data-testid="product-title"
         >
           {item.product_title}
@@ -94,7 +94,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
       </Table.Cell>
 
       {type === "full" && (
-        <Table.Cell className="px-1 small:px-4">
+        <Table.Cell className="px-1 small:px-4 align-top">
           {/* Below `small`: the 44px delete target (icon left-aligned, so it
               keeps a visual gap) and a 48px select (badge and inner select
               both 48px) fill the 100px column. */}

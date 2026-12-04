@@ -134,15 +134,15 @@ const CartDropdown = ({
         >
           <PopoverPanel
             static
-            className="hidden small:block absolute top-[calc(100%+1px)] right-0 bg-paper border-x border-b border-line w-[420px] text-charcoal"
+            className="hidden small:block absolute top-[calc(100%+1px)] right-0 bg-paper border-x border-b border-line rounded-b-soft w-[420px] text-charcoal"
             data-testid="nav-cart-dropdown"
           >
-            <div className="p-4 flex items-center justify-center">
-              <h3 className="font-serif text-large-semi text-charcoal">Cart</h3>
+            <div className="p-4 flex items-center justify-center border-b border-line">
+              <h3 className="font-serif text-2xl font-light text-charcoal">Cart</h3>
             </div>
             {cartState && cartState.items?.length ? (
               <>
-                <div className="overflow-y-scroll max-h-[402px] px-4 grid grid-cols-1 gap-y-8 no-scrollbar p-px">
+                <div className="overflow-y-scroll max-h-[402px] px-4 grid grid-cols-1 divide-y divide-line no-scrollbar p-px">
                   {[...cartState.items]
                     .sort((a, b) => {
                       return (a.created_at ?? "") > (b.created_at ?? "")
@@ -151,13 +151,13 @@ const CartDropdown = ({
                     })
                     .map((item) => (
                       <div
-                        className="grid grid-cols-[122px_1fr] gap-x-4"
+                        className="grid grid-cols-[122px_1fr] gap-x-4 py-4"
                         key={item.id}
                         data-testid="cart-item"
                       >
                         <LocalizedClientLink
                           href={`/products/${item.product_handle}`}
-                          className="w-24"
+                          className="block w-24 self-start rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
                         >
                           <Thumbnail
                             thumbnail={item.thumbnail}
@@ -170,9 +170,10 @@ const CartDropdown = ({
                           <div className="flex flex-col flex-1">
                             <div className="flex items-start justify-between">
                               <div className="flex flex-col overflow-ellipsis whitespace-nowrap mr-4 w-[180px]">
-                                <h3 className="text-base-regular overflow-hidden text-ellipsis">
+                                <h3 className="font-serif text-lg overflow-hidden text-ellipsis">
                                   <LocalizedClientLink
                                     href={`/products/${item.product_handle}`}
+                                    className="inline-flex min-h-[44px] max-w-full items-center rounded-soft hover:text-gold-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
                                     data-testid="product-link"
                                   >
                                     {item.title}
@@ -184,6 +185,7 @@ const CartDropdown = ({
                                   data-value={item.variant}
                                 />
                                 <span
+                                  className="text-warm-grey"
                                   data-testid="cart-item-quantity"
                                   data-value={item.quantity}
                                 >
@@ -210,14 +212,14 @@ const CartDropdown = ({
                       </div>
                     ))}
                 </div>
-                <div className="p-4 flex flex-col gap-y-4 text-small-regular">
+                <div className="p-4 flex flex-col gap-y-4 text-small-regular border-t border-line">
                   <div className="flex items-center justify-between">
                     <span className="text-charcoal font-semibold">
                       Subtotal{" "}
                       <span className="font-normal">(excl. taxes)</span>
                     </span>
                     <span
-                      className="text-large-semi"
+                      className="font-serif text-large-semi"
                       data-testid="cart-subtotal"
                       data-value={subtotal}
                     >
@@ -227,7 +229,11 @@ const CartDropdown = ({
                       })}
                     </span>
                   </div>
-                  <LocalizedClientLink href="/cart" passHref>
+                  <LocalizedClientLink
+                    href="/cart"
+                    passHref
+                    className="block rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+                  >
                     <Button
                       className="w-full"
                       size="large"
@@ -244,7 +250,7 @@ const CartDropdown = ({
                   <div className="bg-charcoal text-small-regular flex items-center justify-center w-6 h-6 rounded-full text-ivory">
                     <span>0</span>
                   </div>
-                  <span>Your shopping bag is empty.</span>
+                  <span className="font-serif text-lg font-light text-warm-grey">Your shopping bag is empty.</span>
                   <div>
                     <LocalizedClientLink href="/store">
                       <>

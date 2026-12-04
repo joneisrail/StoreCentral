@@ -2,7 +2,6 @@ import ItemsTemplate from "./items"
 import Summary from "./summary"
 import EmptyCartMessage from "../components/empty-cart-message"
 import SignInPrompt from "../components/sign-in-prompt"
-import Divider from "@modules/common/components/divider"
 import { HttpTypes } from "@medusajs/types"
 
 const CartTemplate = ({
@@ -16,7 +15,7 @@ const CartTemplate = ({
   notice?: string | null
 }) => {
   return (
-    <div className="py-12">
+    <div className="py-10 small:py-12">
       <div className="content-container" data-testid="cart-container">
         {notice && (
           <div
@@ -28,33 +27,33 @@ const CartTemplate = ({
           </div>
         )}
         {cart?.items?.length ? (
-          <div className="grid grid-cols-1 small:grid-cols-[1fr_360px] gap-x-40">
-            {/* min-w-0: the grid track never grows past the viewport to fit the table. */}
-            <div className="min-w-0 flex flex-col bg-paper border border-line rounded-soft p-4 small:p-6 gap-y-6">
-              {!customer && (
-                <>
-                  <SignInPrompt />
-                  <Divider />
-                </>
-              )}
-              <ItemsTemplate cart={cart} />
-            </div>
-            <div className="relative">
-              <div className="flex flex-col gap-y-8 sticky top-12">
-                {cart && cart.region && (
-                  <>
-                    <div className="bg-paper border border-line rounded-soft p-6">
-                      <Summary cart={cart} />
-                    </div>
-                  </>
+          <>
+            <h1 className="mb-8 break-words font-serif text-4xl font-light text-charcoal">
+              Cart
+            </h1>
+            <div className="grid grid-cols-1 gap-y-10 small:grid-cols-[minmax(0,1fr)_360px] small:items-start small:gap-x-12">
+              {/* min-w-0: the grid track never grows past the viewport to fit the table. */}
+              <div
+                className="min-w-0 flex flex-col gap-y-6"
+                data-testid="cart-items-column"
+              >
+                {!customer && <SignInPrompt />}
+                <ItemsTemplate cart={cart} />
+              </div>
+              <div
+                className="min-w-0 small:sticky small:top-[calc(72px+1.5rem)]"
+                data-testid="cart-summary-column"
+              >
+                {cart.region && (
+                  <div className="rounded-soft border border-line bg-paper p-6">
+                    <Summary cart={cart} />
+                  </div>
                 )}
               </div>
             </div>
-          </div>
+          </>
         ) : (
-          <div>
-            <EmptyCartMessage />
-          </div>
+          <EmptyCartMessage />
         )}
       </div>
     </div>
