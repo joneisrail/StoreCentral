@@ -1,6 +1,6 @@
 "use client"
 
-import { Heading, Text, clx } from "@modules/common/components/ui"
+import { Text, clx } from "@modules/common/components/ui"
 
 import PaymentButton from "../payment-button"
 import { useSearchParams } from "next/navigation"
@@ -23,17 +23,22 @@ const Review = ({ cart }: { cart: HttpTypes.StoreCart }) => {
   return (
     <div className="bg-paper border border-line rounded-soft p-6">
       <div className="flex flex-row items-center justify-between mb-6">
-        <Heading
-          level="h2"
+        <h2
           className={clx(
-            "flex flex-row text-3xl-regular gap-x-2 items-baseline text-charcoal",
+            "flex flex-row font-serif text-2xl font-light gap-x-3 items-center text-charcoal",
             {
               "opacity-50 pointer-events-none select-none": !isOpen,
             }
           )}
         >
+          <span
+            aria-hidden="true"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line-strong font-sans text-sm text-warm-grey"
+          >
+            4
+          </span>
           Review
-        </Heading>
+        </h2>
       </div>
       {isOpen && previousStepsCompleted && (
         <>

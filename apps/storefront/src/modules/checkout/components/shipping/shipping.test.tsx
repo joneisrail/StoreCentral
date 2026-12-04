@@ -61,6 +61,29 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe("Shipping step", () => {
+  it("exposes each delivery option as a labelled radio row", () => {
+    render(<Shipping cart={cart} availableShippingMethods={options} />)
+    const rows = Array.from(
+      document.querySelectorAll('[data-testid="delivery-option-radio"]')
+    )
+    expect(rows).toHaveLength(2)
+    const names = rows.map((row) => {
+      expect(row.getAttribute("role")).toBe("radio")
+      return row.getAttribute("aria-label")
+    })
+    expect(names).toEqual(["Standard", "Express"])
+    expect(rows[0].getAttribute("aria-checked")).toBe("true")
+    expect(rows[0].className).toContain("border-gold-deep")
+    expect(rows[1].className).toContain("border-line-strong")
+  })
+
+  it("keeps the Continue to payment button", () => {
+    render(<Shipping cart={cart} availableShippingMethods={options} />)
+    expect(
+      document.querySelector('[data-testid="submit-delivery-option-button"]')
+    ).not.toBeNull()
+  })
+
   it("shows the mapped text and restores the cart's selection on failure", async () => {
     h.setShippingMethodAction.mockResolvedValue({
       ok: false,

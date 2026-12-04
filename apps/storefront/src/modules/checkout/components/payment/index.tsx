@@ -11,11 +11,9 @@ import { CheckCircleSolid, CreditCard } from "@medusajs/icons"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { StripePaymentContainer } from "@modules/checkout/components/payment-container"
 import { stripePromise } from "@modules/checkout/components/payment-wrapper/stripe-config"
-import Divider from "@modules/common/components/divider"
 import {
   Button,
   Container,
-  Heading,
   Text,
   clx,
 } from "@modules/common/components/ui"
@@ -158,19 +156,27 @@ const Payment = ({
   return (
     <div className="bg-paper border border-line rounded-soft p-6">
       <div className="flex flex-row items-center justify-between mb-6">
-        <Heading
-          level="h2"
+        <h2
           className={clx(
-            "flex flex-row text-3xl-regular gap-x-2 items-baseline text-charcoal",
+            "flex flex-row font-serif text-2xl font-light gap-x-3 items-center text-charcoal",
             {
               "opacity-50 pointer-events-none select-none":
                 !isOpen && !paymentReady,
             }
           )}
         >
+          {!isOpen && paymentReady ? (
+            <CheckCircleSolid aria-hidden="true" className="text-gold-deep" />
+          ) : (
+            <span
+            aria-hidden="true"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line-strong font-sans text-sm text-warm-grey"
+          >
+            3
+          </span>
+          )}
           Payment
-          {!isOpen && paymentReady && <CheckCircleSolid />}
-        </Heading>
+        </h2>
         {!isOpen && paymentReady && (
           <Text>
             <button
@@ -214,7 +220,7 @@ const Payment = ({
           )}
 
           {paidByGiftcard && (
-            <div className="flex flex-col w-1/3">
+            <div className="flex flex-col w-full small:w-1/3">
               <Text className="txt-medium-plus text-charcoal mb-1">
                 Payment method
               </Text>
@@ -251,10 +257,10 @@ const Payment = ({
           )}
         </div>
 
-        <div className={isOpen ? "hidden" : "block"}>
+        <div className={isOpen ? "hidden" : "block border-t border-line pt-4"}>
           {cart && paymentReady && activeSession ? (
-            <div className="flex items-start gap-x-1 w-full">
-              <div className="flex flex-col w-1/3">
+            <div className="flex flex-col small:flex-row items-start gap-y-4 small:gap-x-1 w-full">
+              <div className="flex flex-col w-full small:w-1/3">
                 <Text className="txt-medium-plus text-charcoal mb-1">
                   Payment method
                 </Text>
@@ -266,7 +272,7 @@ const Payment = ({
                     activeSession?.provider_id}
                 </Text>
               </div>
-              <div className="flex flex-col w-1/3">
+              <div className="flex flex-col w-full small:w-1/3">
                 <Text className="txt-medium-plus text-charcoal mb-1">
                   Payment details
                 </Text>
@@ -284,7 +290,7 @@ const Payment = ({
               </div>
             </div>
           ) : paidByGiftcard ? (
-            <div className="flex flex-col w-1/3">
+            <div className="flex flex-col w-full small:w-1/3">
               <Text className="txt-medium-plus text-charcoal mb-1">
                 Payment method
               </Text>
@@ -298,7 +304,6 @@ const Payment = ({
           ) : null}
         </div>
       </div>
-      <Divider className="mt-8" />
     </div>
   )
 }

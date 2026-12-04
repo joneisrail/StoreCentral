@@ -3,7 +3,8 @@
 import { Stripe, StripeElementsOptions } from "@stripe/stripe-js"
 import { Elements } from "@stripe/react-stripe-js"
 import { HttpTypes } from "@medusajs/types"
-import { createContext } from "react"
+import { createContext, useEffect, useState } from "react"
+import { buildStripeAppearance, type StripeMode } from "./stripe-appearance"
 
 type StripeWrapperProps = {
   paymentSession: HttpTypes.StorePaymentSession
@@ -18,12 +19,55 @@ export const StripeContext = createContext(false)
 /** True when a Stripe session exists but card entry cannot be set up. */
 export const StripeSetupFailedContext = createContext(false)
 
+type ThemedAppearance = {
+  mode: StripeMode
+  appearance: StripeElementsOptions["appearance"]
+}
+
+// Stripe needs literal colour strings (CSS variables are not accepted), so the
+// token values are read from the resolved styles at runtime. Light only when
+// the mode is exactly "light", like `parseMode` in lib/util/color-mode.
+function readThemedAppearance(): ThemedAppearance | null {
+  if (typeof document === "undefined") {
+    return null
+  }
+  const root = document.documentElement
+  const mode: StripeMode = root.dataset.mode === "light" ? "light" : "dark"
+  const styles = getComputedStyle(root)
+  return {
+    mode,
+    appearance: buildStripeAppearance(
+      (name) => styles.getPropertyValue(name).trim(),
+      mode
+    ),
+  }
+}
+
 const StripeWrapper: React.FC<StripeWrapperProps> = ({
   paymentSession,
   stripeKey,
   stripePromise,
   children,
 }) => {
+  // Computed in the initialiser so Elements mounts once, already themed. The
+  // server renders the same markup (options never reach the DOM), so there is
+  // no hydration mismatch.
+  const [themed, setThemed] = useState<ThemedAppearance | null>(
+    readThemedAppearance
+  )
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      const next = readThemedAppearance()
+      setThemed((current) => (current?.mode === next?.mode ? current : next))
+    })
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-mode"],
+    })
+    return () => observer.disconnect()
+  }, [])
+
   const clientSecret = paymentSession?.data?.client_secret as
     | string
     | undefined
@@ -39,13 +83,20 @@ const StripeWrapper: React.FC<StripeWrapperProps> = ({
     )
   }
 
-  const options: StripeElementsOptions = { clientSecret }
+  const options: StripeElementsOptions = {
+    clientSecret,
+    ...(themed ? { appearance: themed.appearance } : {}),
+  }
 
-  // Elements ignores a changed clientSecret after mount, so a new payment
-  // session (a new PaymentIntent) must remount it.
+  // Elements ignores changed options after mount, so a new payment session
+  // (a new PaymentIntent) or a colour mode change must remount it. Toggling
+  // the mode therefore resets the card form, which is acceptable: the toggle
+  // happens before card entry in practice.
   return (
     <StripeContext.Provider value={true}>
-      <Elements key={clientSecret} options={options} stripe={stripePromise}>
+      <Elements
+        key={`${clientSecret}:${themed?.mode ?? "none"}`}
+options={options} stripe={stripePromise}>
         {children}
       </Elements>
     </StripeContext.Provider>

@@ -36,7 +36,7 @@ const AddressSelect = ({
     <Listbox onChange={handleSelect} value={selectedAddress?.id}>
       <div className="relative">
         <Listbox.Button
-          className="relative w-full flex justify-between items-center px-4 py-[10px] text-left bg-paper cursor-default focus:outline-none border border-line-strong text-charcoal min-h-[44px] rounded-rounded focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 text-base-regular"
+          className="relative w-full flex justify-between items-center px-4 py-[10px] text-left bg-paper cursor-default focus:outline-none border border-line-strong text-charcoal min-h-[44px] rounded-soft focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 text-base-regular"
           data-testid="shipping-address-select"
         >
           {({ open }) => (

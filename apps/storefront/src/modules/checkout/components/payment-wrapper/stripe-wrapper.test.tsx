@@ -2,7 +2,7 @@
 import type { HttpTypes } from "@medusajs/types"
 import { useContext } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { cleanup, render } from "../../../../test/render"
+import { act, cleanup, render } from "../../../../test/render"
 
 // Like Stripe's Elements, the fake keeps the client secret it mounted with.
 vi.mock("@stripe/react-stripe-js", async () => {
@@ -13,11 +13,16 @@ vi.mock("@stripe/react-stripe-js", async () => {
       options,
     }: {
       children: React.ReactNode
-      options: { clientSecret: string }
+      options: { clientSecret: string; appearance?: { theme?: string } }
     }) => {
       const [mountedSecret] = useState(options.clientSecret)
+      const [mountedTheme] = useState(options.appearance?.theme ?? "")
       return (
-        <div data-testid="elements" data-secret={mountedSecret}>
+        <div
+          data-testid="elements"
+          data-secret={mountedSecret}
+          data-theme={mountedTheme}
+        >
           {children}
         </div>
       )
@@ -81,6 +86,26 @@ describe("StripeWrapper", () => {
     expect(q("elements")?.getAttribute("data-secret")).toBe("cs_1")
     rerender(view("cs_2"))
     expect(q("elements")?.getAttribute("data-secret")).toBe("cs_2")
+  })
+
+  it("themes the card form from the colour mode and remounts when it changes", async () => {
+    document.documentElement.dataset.mode = "light"
+    render(
+      <StripeWrapper
+        paymentSession={session({ client_secret: "cs_1" })}
+        stripeKey="pk_test"
+        stripePromise={Promise.resolve(null)}
+      >
+        <Probe />
+      </StripeWrapper>
+    )
+    expect(q("elements")?.getAttribute("data-theme")).toBe("stripe")
+    await act(async () => {
+      document.documentElement.dataset.mode = "dark"
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(q("elements")?.getAttribute("data-theme")).toBe("night")
+    delete document.documentElement.dataset.mode
   })
 
   it("does not throw a raw message when the client secret is missing; card entry stays unavailable", () => {

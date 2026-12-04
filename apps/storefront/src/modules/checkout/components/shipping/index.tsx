@@ -7,9 +7,8 @@ import { convertToLocale } from "@lib/util/money"
 import { CheckCircleSolid, Loader } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import ErrorMessage from "@modules/checkout/components/error-message"
-import Divider from "@modules/common/components/divider"
 import MedusaRadio from "@modules/common/components/radio"
-import { Button, clx, Heading, Text } from "@modules/common/components/ui"
+import { Button, clx, Text } from "@modules/common/components/ui"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 
@@ -173,21 +172,27 @@ const Shipping: React.FC<ShippingProps> = ({
   return (
     <div className="bg-paper border border-line rounded-soft p-6">
       <div className="flex flex-row items-center justify-between mb-6">
-        <Heading
-          level="h2"
+        <h2
           className={clx(
-            "flex flex-row text-3xl-regular gap-x-2 items-baseline text-charcoal",
+            "flex flex-row font-serif text-2xl font-light gap-x-3 items-center text-charcoal",
             {
               "opacity-50 pointer-events-none select-none":
                 !isOpen && cart.shipping_methods?.length === 0,
             }
           )}
         >
-          Delivery
-          {!isOpen && (cart.shipping_methods?.length ?? 0) > 0 && (
-            <CheckCircleSolid />
+          {!isOpen && (cart.shipping_methods?.length ?? 0) > 0 ? (
+            <CheckCircleSolid aria-hidden="true" className="text-gold-deep" />
+          ) : (
+            <span
+            aria-hidden="true"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line-strong font-sans text-sm text-warm-grey"
+          >
+            2
+          </span>
           )}
-        </Heading>
+          Delivery
+        </h2>
         {!isOpen &&
           cart?.shipping_address &&
           cart?.billing_address &&
@@ -207,7 +212,7 @@ const Shipping: React.FC<ShippingProps> = ({
         <>
           <div className="grid">
             <div className="flex flex-col">
-              <span className="font-medium txt-medium text-charcoal">
+              <span className="font-serif text-lg font-light text-charcoal">
                 Shipping method
               </span>
               <span className="mb-4 text-warm-grey txt-medium">
@@ -231,9 +236,10 @@ const Shipping: React.FC<ShippingProps> = ({
                   >
                     <Radio
                       value={PICKUP_OPTION_ON}
+                      aria-label="Pick up your order"
                       data-testid="delivery-option-radio"
                       className={clx(
-                        "flex items-center justify-between text-small-regular cursor-pointer py-4 border text-charcoal rounded-rounded px-8 mb-2 hover:border-charcoal",
+                        "flex items-center justify-between text-small-regular cursor-pointer min-h-[44px] py-4 border text-charcoal rounded-soft px-4 small:px-6 mb-2 hover:border-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
                         {
                           "border-gold-deep":
                             showPickupOptions === PICKUP_OPTION_ON,
@@ -274,16 +280,17 @@ const Shipping: React.FC<ShippingProps> = ({
                       <Radio
                         key={option.id}
                         value={option.id}
+                        aria-label={option.name}
                         data-testid="delivery-option-radio"
                         disabled={isDisabled}
                         className={clx(
-                          "flex items-center justify-between text-small-regular cursor-pointer py-4 border text-charcoal rounded-rounded px-8 mb-2 hover:border-charcoal",
+                          "flex items-center justify-between text-small-regular cursor-pointer min-h-[44px] py-4 border text-charcoal rounded-soft px-4 small:px-6 mb-2 hover:border-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
                           {
                             "border-gold-deep":
                               option.id === shippingMethodId,
                             "border-line-strong":
                               option.id !== shippingMethodId,
-                            "hover:shadow-brders-none cursor-not-allowed":
+                            "cursor-not-allowed opacity-60":
                               isDisabled,
                           }
                         )}
@@ -346,16 +353,17 @@ const Shipping: React.FC<ShippingProps> = ({
                         <Radio
                           key={option.id}
                           value={option.id}
+                          aria-label={option.name}
                           disabled={option.insufficient_inventory}
                           data-testid="delivery-option-radio"
                           className={clx(
-                            "flex items-center justify-between text-small-regular cursor-pointer py-4 border text-charcoal rounded-rounded px-8 mb-2 hover:border-charcoal",
+                            "flex items-center justify-between text-small-regular cursor-pointer min-h-[44px] py-4 border text-charcoal rounded-soft px-4 small:px-6 mb-2 hover:border-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
                             {
                               "border-gold-deep":
                                 option.id === shippingMethodId,
                               "border-line-strong":
                                 option.id !== shippingMethodId,
-                              "hover:shadow-brders-none cursor-not-allowed":
+                              "cursor-not-allowed opacity-60":
                                 option.insufficient_inventory,
                             }
                           )}
@@ -398,7 +406,7 @@ const Shipping: React.FC<ShippingProps> = ({
             />
             <Button
               size="large"
-              className="mt"
+              className="mt-2"
               onClick={handleSubmit}
               isLoading={isLoading}
               disabled={!cart.shipping_methods?.[0]}
@@ -410,7 +418,7 @@ const Shipping: React.FC<ShippingProps> = ({
         </>
       ) : (
         <div>
-          <div className="text-small-regular">
+          <div className="text-small-regular border-t border-line pt-4">
             {cart && (cart.shipping_methods?.length ?? 0) > 0 && (
               <div className="flex flex-col w-1/3">
                 <Text className="txt-medium-plus text-charcoal mb-1">
@@ -428,7 +436,6 @@ const Shipping: React.FC<ShippingProps> = ({
           </div>
         </div>
       )}
-      <Divider className="mt-8" />
     </div>
   )
 }

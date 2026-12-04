@@ -31,9 +31,10 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
     <RadioGroupOption
       key={paymentProviderId}
       value={paymentProviderId}
+      aria-label={paymentInfoMap[paymentProviderId]?.title || paymentProviderId}
       disabled={disabled}
       className={clx(
-        "flex flex-col gap-y-2 text-small-regular cursor-pointer py-4 border text-charcoal rounded-rounded px-8 mb-2 hover:border-charcoal",
+        "flex flex-col gap-y-2 text-small-regular cursor-pointer min-h-[44px] py-4 border text-charcoal rounded-soft px-4 small:px-6 mb-2 hover:border-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
         {
           "border-gold-deep":
             selectedPaymentOptionId === paymentProviderId,
