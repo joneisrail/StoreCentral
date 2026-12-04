@@ -203,12 +203,6 @@ describe("ProductCardView", () => {
     expect(container.querySelector('[data-testid="product-footer"]')).toBeNull()
     expect(container.querySelector('[data-testid="product-wrapper"]')?.className).toBe("min-w-0")
   })
-})
-
-vi.mock("@lib/data/wishlist", () => ({
-  listWishlistAction: vi.fn(),
-  toggleWishlistAction: vi.fn(),
-  mergeGuestWishlistAction: vi.fn(),
 
   it("keeps every badge on one line", () => {
     render(
@@ -247,3 +241,9 @@ vi.mock("@lib/data/wishlist", () => ({
     ).not.toContain("opacity")
   })
 })
+
+vi.mock("@lib/data/wishlist", () => ({
+  listWishlistAction: vi.fn(),
+  toggleWishlistAction: vi.fn(),
+  mergeGuestWishlistAction: vi.fn(),
+}))
