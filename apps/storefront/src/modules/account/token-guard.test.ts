@@ -13,6 +13,17 @@ function walk(dir: string): string[] {
   })
 }
 
+// The shared Button, IconButton and Input are at least 44px tall at every
+// width, so only raw native elements need the utility on their own tag.
+const TAG = /<(?:button|select|input)\b(?:=>|[^>])*>/g
+const TALL = /min-h-\[(?:4[4-9]|[5-9]\d|\d{3,})px\]|\bh-11\b|size="large"/
+
+function rawControlsBelow44(src: string): string[] {
+  return (src.match(TAG) ?? []).filter(
+    (tag) => !/type="hidden"/.test(tag) && !TALL.test(tag)
+  )
+}
+
 const files = dirs.flatMap(walk).map((p) => ({
   rel: relative(root, p).split("\\").join("/"),
   src: readFileSync(p, "utf8"),
@@ -68,13 +79,45 @@ describe("account/order design token guard", () => {
     expect(files.filter((f) => re.test(f.src)).map((f) => f.rel)).toEqual([])
   })
 
-  it("files with native controls mention a 44px utility", () => {
-    const ok = /min-h-\[44px\]|\bh-11\b|size="large"/
-    // A hidden input is not a control.
-    const native = /<(?:button|select)|<input(?![^>]*type="hidden")/
+  it("every raw native control carries a 44px utility", () => {
     const offenders = files
-      .filter((f) => native.test(f.src) && !ok.test(f.src))
+      .filter((f) => rawControlsBelow44(f.src).length > 0)
       .map((f) => f.rel)
     expect(offenders).toEqual([])
+  })
+
+  describe("rawControlsBelow44", () => {
+    it("accepts a file that only uses the shared Button", () => {
+      const src = `import { Button } from "@modules/common/components/ui"
+        export const A = () => <Button variant="secondary">Cancel</Button>`
+      expect(rawControlsBelow44(src)).toEqual([])
+    })
+
+    it("flags a raw button without a 44px utility, even next to a shared Button", () => {
+      const src = `import { Button } from "@modules/common/components/ui"
+        export const A = () => (
+          <div>
+            <Button>Save</Button>
+            <button onClick={() => go()} className="px-2">Edit</button>
+          </div>
+        )`
+      expect(rawControlsBelow44(src)).toHaveLength(1)
+    })
+
+    it("accepts raw controls with a 44px utility or a taller min height", () => {
+      expect(
+        rawControlsBelow44('<button className="min-h-[44px]">a</button>')
+      ).toEqual([])
+      expect(rawControlsBelow44('<select className="h-11" />')).toEqual([])
+      expect(
+        rawControlsBelow44('<button className="min-h-[220px]">a</button>')
+      ).toEqual([])
+    })
+
+    it("flags raw selects and inputs but not hidden inputs", () => {
+      expect(rawControlsBelow44('<select className="p-2" />')).toHaveLength(1)
+      expect(rawControlsBelow44('<input className="p-2" />')).toHaveLength(1)
+      expect(rawControlsBelow44('<input type="hidden" name="a" />')).toEqual([])
+    })
   })
 })
