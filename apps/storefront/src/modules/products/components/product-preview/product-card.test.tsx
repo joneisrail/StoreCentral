@@ -91,6 +91,7 @@ describe("ProductCardView", () => {
     const title = container.querySelector('[data-testid="product-title"]')
     expect(brand?.textContent).toBe("Lattafa")
     expect(brand?.className).toContain("truncate")
+    expect(brand?.getAttribute("title")).toBe("Lattafa")
     expect(
       brand!.compareDocumentPosition(title!) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()
@@ -117,7 +118,8 @@ describe("ProductCardView", () => {
     const footer = container.querySelector('[data-testid="product-footer"]')!
     expect(footer.querySelector("button")?.textContent).toBe("Add")
     const cls = footer.className.split(/\s+/)
-    expect(cls).toContain("small:opacity-0")
+    expect(cls).toContain("small:[@media(hover:hover)]:opacity-0")
+    expect(cls).not.toContain("small:opacity-0")
     expect(cls).toContain("small:group-hover/card:opacity-100")
     expect(cls).toContain("small:focus-within:opacity-100")
     expect(cls).not.toContain("hidden")

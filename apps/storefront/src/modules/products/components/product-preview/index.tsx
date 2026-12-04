@@ -36,6 +36,7 @@ export type ProductCardViewProps = {
   priority?: boolean
 }
 
+// Badge strings come from store/components/store-hits/get-badges.ts ("Sold out", "Sale", "New"); keep in sync.
 const badgeTone = (badge: string) =>
   badge === "Sale"
     ? "text-gold-deep"
@@ -106,6 +107,7 @@ export function ProductCardView({
             {brandName && (
               <p
                 data-testid="product-brand"
+                title={brandName}
                 className="truncate text-xs uppercase tracking-[0.18em] text-warm-grey"
               >
                 {brandName}
@@ -143,7 +145,7 @@ export function ProductCardView({
           className={
             isList
               ? "mt-2 sm:ml-[calc(40%+1rem)]"
-              : "mt-2 motion-safe:transition-opacity small:opacity-0 small:group-hover/card:opacity-100 small:focus-within:opacity-100"
+              : "mt-2 motion-safe:transition-opacity small:[@media(hover:hover)]:opacity-0 small:group-hover/card:opacity-100 small:focus-within:opacity-100"
           }
         >
           {footer}
