@@ -153,6 +153,54 @@ describe("MegaMenu", () => {
     expect(panel()).toBeNull()
   })
 
+  it("keeps a hover-opened panel open on the first click, closes on the second", async () => {
+    render(<MegaMenu model={full} />)
+    await userEvent.hover(trigger()!.parentElement as HTMLElement)
+    await userEvent.click(trigger()!)
+    expect(panel()).not.toBeNull()
+    await userEvent.click(trigger()!)
+    expect(panel()).toBeNull()
+  })
+
+  it("toggles with Enter and Space from the keyboard", async () => {
+    render(<MegaMenu model={full} />)
+    trigger()!.focus()
+    await userEvent.keyboard("{Enter}")
+    expect(panel()).not.toBeNull()
+    await userEvent.keyboard("{Enter}")
+    expect(panel()).toBeNull()
+    await userEvent.keyboard(" ")
+    expect(panel()).not.toBeNull()
+    await userEvent.keyboard(" ")
+    expect(panel()).toBeNull()
+  })
+
+  it("Escape closes a hover-opened panel when focus is outside the nav", async () => {
+    render(
+      <>
+        <MegaMenu model={full} />
+        <button type="button" data-testid="other">
+          other
+        </button>
+      </>
+    )
+    const other = document.querySelector('[data-testid="other"]') as HTMLElement
+    other.focus()
+    await userEvent.hover(trigger()!.parentElement as HTMLElement)
+    expect(panel()).not.toBeNull()
+    await userEvent.keyboard("{Escape}")
+    expect(panel()).toBeNull()
+    expect(document.activeElement).toBe(other)
+  })
+
+  it("keeps the panel on a blur with no related target while the pointer is in the nav", async () => {
+    render(<MegaMenu model={full} />)
+    await userEvent.hover(trigger()!.parentElement as HTMLElement)
+    trigger()!.focus()
+    trigger()!.blur()
+    expect(panel()).not.toBeNull()
+  })
+
   it("hover does not steal or trap keyboard focus", async () => {
     render(<MegaMenu model={full} />)
     const item = trigger()!.parentElement as HTMLElement

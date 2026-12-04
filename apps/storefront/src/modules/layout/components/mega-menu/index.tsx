@@ -19,6 +19,8 @@ export default function MegaMenu({ model }: { model: NavModel }) {
   const [open, setOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const openedByHover = useRef(false)
+  const pointerInNav = useRef(false)
   const panelId = useId()
 
   const hasPanel =
@@ -30,14 +32,35 @@ export default function MegaMenu({ model }: { model: NavModel }) {
     }
     const onPointerDown = (e: PointerEvent) => {
       if (!navRef.current?.contains(e.target as Node)) {
+        openedByHover.current = false
         setOpen(false)
       }
     }
+    // Escape dismisses the panel wherever focus is (hover-opened panels
+    // included); focus returns to the trigger only if it was inside the nav.
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") {
+        return
+      }
+      const focusInside = navRef.current?.contains(document.activeElement)
+      openedByHover.current = false
+      setOpen(false)
+      if (focusInside) {
+        triggerRef.current?.focus()
+      }
+    }
     document.addEventListener("pointerdown", onPointerDown)
-    return () => document.removeEventListener("pointerdown", onPointerDown)
+    document.addEventListener("keydown", onKeyDown)
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown)
+      document.removeEventListener("keydown", onKeyDown)
+    }
   }, [open])
 
-  const close = () => setOpen(false)
+  const close = () => {
+    openedByHover.current = false
+    setOpen(false)
+  }
 
   const plainLink = (link: NavLink) => (
     <li key={`${link.label}-${link.href}`}>
@@ -132,29 +155,39 @@ export default function MegaMenu({ model }: { model: NavModel }) {
     <nav
       ref={navRef}
       aria-label="Primary"
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && open) {
-          setOpen(false)
-          triggerRef.current?.focus()
-        }
+      className="h-full"
+      onMouseEnter={() => {
+        pointerInNav.current = true
+      }}
+      onMouseLeave={() => {
+        pointerInNav.current = false
       }}
       onBlur={(e) => {
         const next = e.relatedTarget as Node | null
-        if (open && !(next && navRef.current?.contains(next))) {
-          setOpen(false)
+        // No related target: focus went to the page or nowhere. Keep the
+        // panel while the pointer is still in the nav (clicking whitespace).
+        if (next ? navRef.current?.contains(next) : pointerInNav.current) {
+          return
         }
+        close()
       }}
     >
-      <ul className="flex items-center gap-1 font-sans text-sm">
+      <ul className="flex h-full items-center gap-1 font-sans text-sm">
         {model.primary.map((link) => {
-          if (link.label !== "Shop" || !hasPanel) {
+          if (link.href !== "/store" || !hasPanel) {
             return plainLink(link)
           }
           return (
             <li
               key="shop"
-              onMouseEnter={() => setOpen(true)}
-              onMouseLeave={() => setOpen(false)}
+              className="flex h-full items-center"
+              onMouseEnter={() => {
+                if (!open) {
+                  openedByHover.current = true
+                  setOpen(true)
+                }
+              }}
+              onMouseLeave={close}
             >
               <button
                 ref={triggerRef}
@@ -162,13 +195,16 @@ export default function MegaMenu({ model }: { model: NavModel }) {
                 data-testid="mega-menu-trigger"
                 aria-expanded={open}
                 aria-controls={panelId}
-                // A pointer click follows the hover that already opened the
-                // panel (or the tap's emulated hover), so it must not toggle
-                // it shut; a keyboard activation (detail 0) toggles.
-                onClick={(e) =>
-                  e.detail > 0 ? setOpen(true) : setOpen((v) => !v)
-                }
-                className={`px-3 ${linkClass}`}
+                // A tap or click follows the hover that already opened the
+                // panel, so the first one keeps it open; later ones toggle.
+                onClick={() => {
+                  if (openedByHover.current) {
+                    openedByHover.current = false
+                    return
+                  }
+                  setOpen((v) => !v)
+                }}
+                className={`h-full px-3 ${linkClass}`}
               >
                 {link.label}
               </button>
