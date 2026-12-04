@@ -130,7 +130,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         role="region"
         aria-live="polite"
         aria-label="Notifications"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex max-h-[40dvh] flex-col gap-2 overflow-y-auto p-4 lg:max-h-screen lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-0 lg:w-96"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--bottom-bar-h)+env(safe-area-inset-bottom))] z-50 flex max-h-[40dvh] flex-col gap-2 overflow-y-auto p-4 lg:max-h-screen lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-0 lg:w-96"
       >
         {items.map((item) => (
           <ToastView key={item.id} item={item} onDismiss={dismiss} />

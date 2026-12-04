@@ -78,7 +78,7 @@ const PriceRange = ({ currencyCode }: { currencyCode: string }) => {
           {value.map((_, index) => (
             <Slider.Thumb
               key={index}
-              className="block h-4 w-4 rounded-full border border-gold-deep bg-paper outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+              className="relative block h-4 w-4 rounded-full before:absolute before:-inset-1 before:content-['']  border border-gold-deep bg-paper outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
               aria-label={index === 0 ? "Minimum price" : "Maximum price"}
             />
           ))}

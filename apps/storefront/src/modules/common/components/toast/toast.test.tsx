@@ -55,7 +55,7 @@ describe("toast", () => {
     expect(region.getAttribute("aria-label")).toBe("Notifications")
     for (const c of [
       "fixed",
-      "bottom-0",
+      "bottom-[calc(var(--bottom-bar-h)+env(safe-area-inset-bottom))]",
       "lg:top-0",
       "lg:right-0",
       "lg:bottom-auto",

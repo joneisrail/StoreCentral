@@ -160,6 +160,26 @@ describe("CatalogCard", () => {
     expect(document.querySelector("a")?.getAttribute("href")).toBe("/products/oud")
   })
 
+  it("reveals the eye on hover/focus in the grid but always shows it in the list", () => {
+    const inStock = { ...hit, in_stock: true } as CatalogHit
+    render(<CatalogCard hit={inStock} currencyCode="usd" view="grid" />)
+    const gridEye = document.querySelector("[aria-label^='Quick view']")
+    expect(gridEye?.className).toContain("opacity-0")
+    expect(gridEye?.className).toContain("group-focus-within/card:opacity-100")
+    cleanup()
+    render(<CatalogCard hit={inStock} currencyCode="usd" view="list" />)
+    expect(
+      document.querySelector("[aria-label^='Quick view']")?.className
+    ).not.toContain("opacity")
+  })
+
+  it("reveals the grid footer when anything in the card has focus", () => {
+    render(<CatalogCard hit={hit} currencyCode="usd" view="grid" />)
+    expect(
+      document.querySelector("[data-testid=product-footer]")?.className
+    ).toContain("small:group-focus-within/card:opacity-100")
+  })
+
   it("treats a missing in_stock as purchasable and hides the button when sold out", () => {
     const unknown = { ...hit, in_stock: undefined } as unknown as CatalogHit
     render(<CatalogCard hit={unknown} currencyCode="usd" view="grid" />)

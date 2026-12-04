@@ -1,15 +1,18 @@
 "use client"
 
 import { useState } from "react"
+import dynamic from "next/dynamic"
 import { useParams } from "next/navigation"
 import { ProductCardView } from "@modules/products/components/product-preview"
 import WishlistButton from "@modules/wishlist/components/wishlist-button"
-import QuickView from "../quick-view"
 import type { CatalogHit } from "../../types"
 import { getBadges } from "./get-badges"
 import { hitPriceLabels } from "./price"
 import QuickAdd from "./quick-add"
 import type { CatalogView } from "./view-state"
+
+// The dialog and its data fetch load on the first open, not with the listing.
+const QuickView = dynamic(() => import("../quick-view"), { ssr: false })
 
 type CatalogCardProps = {
   hit: CatalogHit
@@ -73,7 +76,11 @@ const CatalogCard = ({
                 setQuickViewUsed(true)
                 setQuickViewOpen(true)
               }}
-              className="flex h-11 w-11 items-center justify-center rounded-soft border border-line bg-paper text-charcoal motion-safe:transition-opacity hover:bg-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep small:[@media(hover:hover)]:opacity-0 small:group-hover/card:opacity-100 small:focus-within:opacity-100"
+              className={`flex h-11 w-11 items-center justify-center rounded-soft border border-line bg-paper text-charcoal hover:bg-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep ${
+                view === "grid"
+                  ? "motion-safe:transition-opacity small:[@media(hover:hover)]:opacity-0 small:group-hover/card:opacity-100 small:group-focus-within/card:opacity-100 small:focus-within:opacity-100"
+                  : ""
+              }`}
             >
               <EyeIcon />
             </button>

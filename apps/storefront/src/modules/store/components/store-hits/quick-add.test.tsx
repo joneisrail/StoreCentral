@@ -172,6 +172,19 @@ describe("QuickAdd", () => {
     expect(refresh).not.toHaveBeenCalled()
   })
 
+  it("makes all three footer controls 44px tall at every width", () => {
+    for (const props of [
+      { inStock: false },
+      { singleVariantId: "variant_1" },
+    ]) {
+      setup(props)
+      const cls = button().className
+      expect(cls).toContain("!h-11")
+      expect(cls).toContain("!min-h-[44px]")
+      cleanup()
+    }
+  })
+
   it("keeps the Choose options link a 44px target at every width", () => {
     setup({ singleVariantId: null })
     const cls = document.querySelector("a")?.className ?? ""
