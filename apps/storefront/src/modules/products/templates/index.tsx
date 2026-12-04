@@ -40,7 +40,7 @@ type ProductTemplateProps = {
 
 const ReviewsLoading = () => (
   <div
-    className="h-40 w-full animate-pulse bg-paper"
+    className="h-52 w-full animate-pulse bg-paper"
     aria-busy="true"
     aria-label="Loading reviews"
   />

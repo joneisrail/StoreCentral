@@ -6,13 +6,13 @@ import SkeletonRelatedProducts from "./index"
 afterEach(cleanup)
 
 describe("SkeletonRelatedProducts", () => {
-  it("renders a hidden four-card rail matching the loaded section", () => {
+  it("renders a hidden eight-card rail matching the loaded section", () => {
     const { container } = render(<SkeletonRelatedProducts />)
     expect(container.firstElementChild?.getAttribute("aria-hidden")).toBe(
       "true"
     )
     expect(
       container.querySelectorAll('[data-testid="skeleton-related-rail"] > li')
-    ).toHaveLength(4)
+    ).toHaveLength(8)
   })
 })
