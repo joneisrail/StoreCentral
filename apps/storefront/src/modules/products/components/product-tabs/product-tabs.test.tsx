@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest"
 import { HttpTypes } from "@medusajs/types"
-import { act, cleanup, render } from "../../../../test/render"
+import { act, cleanup, render, userEvent } from "../../../../test/render"
 import ProductTabs from "./index"
 
 afterEach(cleanup)
@@ -53,5 +53,30 @@ describe("ProductTabs", () => {
       header.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
     })
     expect(header.getAttribute("aria-expanded")).toBe("false")
+  })
+
+  it("puts an h2 before the accordion h3 headers", () => {
+    const { container } = render(
+      <ProductTabs product={specced} shippingNote="Ships" />
+    )
+    const heads = Array.from(container.querySelectorAll("h2, h3"))
+    expect(heads[0].tagName).toBe("H2")
+    expect(heads[0].textContent).toBe("Product details")
+    expect(heads.slice(1).every((h) => h.tagName === "H3")).toBe(true)
+    expect(heads.length).toBeGreaterThan(1)
+  })
+
+  it("opens a panel from the keyboard", async () => {
+    const { container } = render(
+      <ProductTabs product={bare} shippingNote="Ships in 2 days" />
+    )
+    const header = container.querySelector("button[aria-expanded]") as HTMLElement
+    header.focus()
+    await userEvent.keyboard("{Enter}")
+    expect(header.getAttribute("aria-expanded")).toBe("true")
+    await userEvent.keyboard(" ")
+    expect(header.getAttribute("aria-expanded")).toBe("false")
+    await userEvent.keyboard(" ")
+    expect(header.getAttribute("aria-expanded")).toBe("true")
   })
 })

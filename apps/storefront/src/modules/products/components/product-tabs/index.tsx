@@ -47,6 +47,7 @@ const ProductTabs = ({
 
   return (
     <div className="w-full">
+      <h2 className="sr-only">Product details</h2>
       <Accordion type="multiple">
         {tabs.map((tab) => (
           <Accordion.Item
