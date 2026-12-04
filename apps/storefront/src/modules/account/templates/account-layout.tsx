@@ -20,8 +20,16 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({
   return (
     <div className="flex-1 small:py-12" data-testid="account-page">
       <div className="flex-1 content-container h-full max-w-5xl mx-auto flex flex-col min-w-0">
-        <div className="grid grid-cols-1  small:grid-cols-[240px_minmax(0,1fr)] gap-y-8 small:gap-x-12 py-12">
-          <div>{customer && <AccountNav customer={customer} />}</div>
+        <div
+          className={`grid grid-cols-1 gap-y-8 py-12${
+            customer ? " small:grid-cols-[240px_minmax(0,1fr)] small:gap-x-12" : ""
+          }`}
+        >
+          {customer && (
+            <div>
+              <AccountNav customer={customer} />
+            </div>
+          )}
           <div className="flex-1 min-w-0 break-words">{children}</div>
         </div>
         {customerServiceHref && (
