@@ -74,3 +74,36 @@ export const TileSkeleton = ({
     </div>
   </section>
 )
+
+// Mirrors brand-ribbon: border-y, py-2 around a 44px link row.
+export const RibbonSkeleton = () => (
+  <div
+    className="flex h-[61px] w-full items-center justify-center border-y border-line"
+    data-testid="ribbon-skeleton"
+  >
+    <Skeleton className="h-4 w-64 max-w-[70%]" />
+  </div>
+)
+
+// Mirrors family-section: SectionHeader row, then 2/4-column tiles of
+// py-6 around a 28px label line (about 78px).
+export const FamilySkeleton = () => (
+  <section
+    className="content-container py-12 small:py-24"
+    data-testid="family-skeleton"
+  >
+    <div className="mb-8 flex h-8 items-center">
+      <Skeleton className="h-6 w-48" />
+    </div>
+    <div className="grid grid-cols-2 gap-4 small:grid-cols-4">
+      {Array.from({ length: 4 }, (_, i) => (
+        <div
+          key={i}
+          className="flex h-[78px] items-center border border-line px-5"
+        >
+          <Skeleton className="h-4 w-2/3" />
+        </div>
+      ))}
+    </div>
+  </section>
+)

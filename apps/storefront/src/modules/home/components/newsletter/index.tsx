@@ -1,4 +1,4 @@
-import { Button, Heading, Text } from "@modules/common/components/ui"
+import { Button, Text } from "@modules/common/components/ui"
 
 const Newsletter = ({ action }: { action: string | null }) => {
   if (!action) {
@@ -6,9 +6,12 @@ const Newsletter = ({ action }: { action: string | null }) => {
   }
 
   return (
-    <section className="bg-paper py-12 small:py-24">
+    <section className="border-y border-line bg-paper py-12 small:py-24">
       <div className="content-container flex max-w-xl flex-col items-center gap-4 text-center">
-        <Heading level="h2">Join our newsletter</Heading>
+        <h2 className="break-words font-serif text-3xl font-light text-charcoal small:text-4xl">
+          Join our newsletter
+        </h2>
+        <span aria-hidden="true" className="block h-px w-12 bg-gold" />
         <Text className="text-charcoal">
           New arrivals and offers, straight to your inbox.
         </Text>
