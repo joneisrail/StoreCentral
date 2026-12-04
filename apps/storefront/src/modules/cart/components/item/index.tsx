@@ -97,8 +97,8 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
       {type === "full" && (
         <Table.Cell className="px-1 small:px-4 align-top">
           {/* Below `small`: the 44px delete target (icon left-aligned, so it
-              keeps a visual gap) and a 48px select (badge and inner select
-              both 48px) fill the 100px column. */}
+              keeps a visual gap) and a 44px select (badge and inner select
+              both 44px) fill the 100px column. */}
           <div className="flex gap-0 small:gap-2 items-center small:w-28">
             <DeleteButton id={item.id} data-testid="product-delete-button" />
             <CartItemSelect

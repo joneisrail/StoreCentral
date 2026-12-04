@@ -30,7 +30,7 @@ export default async function Checkout() {
             <CheckoutForm cart={cart} customer={customer} />
           </PaymentWrapper>
         </div>
-        <div className="min-w-0 small:sticky small:top-[calc(72px+1.5rem)]">
+        <div className="min-w-0 small:sticky small:top-6">
           <CheckoutSummary cart={cart} />
         </div>
       </div>

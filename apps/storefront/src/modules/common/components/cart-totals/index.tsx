@@ -28,23 +28,27 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
   return (
     <div>
       <div className="flex flex-col gap-y-2 txt-medium text-warm-grey ">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-x-4">
           <span>Subtotal (excl. shipping and taxes)</span>
-          <span data-testid="cart-subtotal" data-value={item_subtotal || 0}>
+          <span
+            className="shrink-0 text-right whitespace-nowrap"
+            data-testid="cart-subtotal" data-value={item_subtotal || 0}>
             {convertToLocale({ amount: item_subtotal ?? 0, currency_code })}
           </span>
         </div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-x-4">
           <span>Shipping</span>
-          <span data-testid="cart-shipping" data-value={shipping_subtotal || 0}>
+          <span
+            className="shrink-0 text-right whitespace-nowrap"
+            data-testid="cart-shipping" data-value={shipping_subtotal || 0}>
             {convertToLocale({ amount: shipping_subtotal ?? 0, currency_code })}
           </span>
         </div>
         {!!discount_subtotal && (
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-x-4">
             <span>Discount</span>
             <span
-              className="text-gold-deep"
+              className="shrink-0 text-right whitespace-nowrap text-gold-deep"
               data-testid="cart-discount"
               data-value={discount_subtotal || 0}
             >
@@ -56,18 +60,20 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
             </span>
           </div>
         )}
-        <div className="flex justify-between">
+        <div className="flex items-center justify-between gap-x-4">
           <span className="flex gap-x-1 items-center ">Taxes</span>
-          <span data-testid="cart-taxes" data-value={tax_total || 0}>
+          <span
+            className="shrink-0 text-right whitespace-nowrap"
+            data-testid="cart-taxes" data-value={tax_total || 0}>
             {convertToLocale({ amount: tax_total ?? 0, currency_code })}
           </span>
         </div>
       </div>
       <div className="h-px w-full border-b border-line my-4" />
-      <div className="flex items-center justify-between text-charcoal mb-2 txt-medium ">
+      <div className="flex items-center justify-between gap-x-4 text-charcoal mb-2 txt-medium ">
         <span>Total</span>
         <span
-          className="font-serif txt-xlarge-plus"
+          className="shrink-0 text-right whitespace-nowrap font-serif txt-xlarge-plus"
           data-testid="cart-total"
           data-value={total || 0}
         >

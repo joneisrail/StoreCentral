@@ -192,4 +192,11 @@ describe("QuickAdd", () => {
     expect(cls).toContain("min-h-[44px]")
     expect(cls).not.toMatch(/lg:min-h|h-8/)
   })
+
+  it("rounds the Choose options link like the footer buttons", () => {
+    setup({ singleVariantId: null })
+    const cls = document.querySelector("a")?.className ?? ""
+    expect(cls).toContain("rounded-soft")
+    expect(cls).not.toContain("rounded-base")
+  })
 })
