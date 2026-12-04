@@ -57,7 +57,7 @@ const AccountInfo = ({
         <div>
           <Button
             variant="secondary"
-            className="w-24 min-h-[44px] lg:min-h-[44px] py-1"
+            className="w-24 py-1"
             onClick={handleToggle}
             type={state ? "reset" : "button"}
             data-testid="edit-button"
@@ -122,7 +122,7 @@ const AccountInfo = ({
             <div className="flex items-center justify-end mt-2">
               <Button
                 isLoading={pending}
-                className="w-full small:max-w-[140px] lg:min-h-[44px]"
+                className="w-full small:max-w-[140px]"
                 type="submit"
                 data-testid="save-button"
               >

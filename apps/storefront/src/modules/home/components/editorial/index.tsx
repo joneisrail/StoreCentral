@@ -36,7 +36,7 @@ const Editorial = ({ blocks }: { blocks: EditorialBlock[] }) => {
               {block.href ? (
                 <LocalizedClientLink
                   href={block.href}
-                  className="inline-flex min-h-[44px] items-center rounded-soft font-sans text-gold-deep underline underline-offset-4 hover:text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory lg:min-h-0"
+                  className="inline-flex min-h-[44px] items-center rounded-soft font-sans text-gold-deep underline underline-offset-4 hover:text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
                 >
                   {block.linkLabel ?? "Read more"}
                 </LocalizedClientLink>

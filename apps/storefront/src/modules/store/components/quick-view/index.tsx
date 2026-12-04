@@ -210,7 +210,6 @@ const QuickView = ({
               <Button
                 type="button"
                 variant="secondary"
-                className="min-h-[44px]"
                 onClick={retry}
                 data-testid="quick-view-retry"
               >
@@ -278,7 +277,7 @@ const QuickView = ({
               <Button
                 type="button"
                 variant="primary"
-                className="min-h-[44px] w-full"
+                className="w-full"
                 disabled={!canAdd || adding}
                 isLoading={adding}
                 onClick={onAdd}

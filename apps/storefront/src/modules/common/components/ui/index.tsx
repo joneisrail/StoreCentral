@@ -80,7 +80,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || isLoading}
         className={clsx(
-          "inline-flex gap-2 items-center justify-center rounded-base font-medium min-h-[44px] lg:min-h-0 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:pointer-events-none disabled:opacity-50",
+          "inline-flex gap-2 items-center justify-center rounded-soft font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:pointer-events-none disabled:opacity-50",
           variant === "primary" &&
             "bg-charcoal text-ivory hover:bg-gold-deep hover:text-paper",
           variant === "secondary" &&
@@ -89,9 +89,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             "bg-transparent text-charcoal hover:bg-line",
           variant === "gold" &&
             "bg-gold text-on-gold hover:bg-gold-deep hover:text-paper",
-          size === "small" && "h-8 px-3 text-sm",
-          size === "medium" && "h-10 px-4",
-          size === "large" && "h-12 px-6 text-lg",
+          size === "small" && "min-h-[44px] px-3 text-sm",
+          size === "medium" && "min-h-[44px] px-4",
+          size === "large" && "min-h-[48px] px-6 text-lg",
           className
         )}
         {...props}
@@ -180,7 +180,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       <button
         ref={ref}
         className={clsx(
-          "inline-flex items-center justify-center rounded-base p-2 min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 text-charcoal hover:bg-line transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
+          "inline-flex items-center justify-center rounded-base p-2 min-h-[44px] min-w-[44px] text-charcoal hover:bg-line transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
           className
         )}
         {...props}
@@ -223,7 +223,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           className={clsx(
-            "flex h-11 lg:h-10 w-full rounded-base border border-line-strong bg-paper text-charcoal px-3 py-2 text-sm placeholder:text-warm-grey transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-11 w-full rounded-base border border-line-strong bg-paper text-charcoal px-3 py-2 text-sm placeholder:text-warm-grey transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           {...props}
@@ -380,13 +380,13 @@ type RadioGroupItemProps = InputHTMLAttributes<HTMLInputElement> & {
 const RadioGroupItem = forwardRef<HTMLInputElement, RadioGroupItemProps>(
   ({ className, label, id, ...props }, ref) => {
     return (
-      <div className="flex items-center gap-2 min-h-[44px] lg:min-h-0">
+      <div className="flex items-center gap-2 min-h-[44px]">
         <input
           ref={ref}
           type="radio"
           id={id}
           className={clsx(
-            "h-5 w-5 lg:h-4 lg:w-4 border-line-strong text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
+            "h-5 w-5 border-line-strong text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
             className
           )}
           {...props}
@@ -410,13 +410,13 @@ type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   ({ className, label, id, ...props }, ref) => {
     return (
-      <div className="flex items-center gap-2 min-h-[44px] lg:min-h-0">
+      <div className="flex items-center gap-2 min-h-[44px]">
         <input
           ref={ref}
           type="checkbox"
           id={id}
           className={clsx(
-            "h-5 w-5 lg:h-4 lg:w-4 rounded-soft border-line-strong text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
+            "h-5 w-5 rounded-soft border-line-strong text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
             className
           )}
           {...props}

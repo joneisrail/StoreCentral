@@ -41,6 +41,46 @@ describe("Button", () => {
     expect(container.querySelector("button")!.disabled).toBe(true)
   })
 
+  it("gives every size a 44px minimum (48px large) and no shrink or fixed heights", () => {
+    const mins = { small: "min-h-[44px]", medium: "min-h-[44px]", large: "min-h-[48px]" } as const
+    for (const size of ["small", "medium", "large"] as const) {
+      const { container, unmount } = render(<Button size={size}>Go</Button>)
+      const cls = container.querySelector("button")!.className
+      expect(cls, size).toContain(mins[size])
+      expect(cls, size).not.toContain("lg:min-h-0")
+      for (const h of ["h-8", "h-10", "h-12"]) {
+        expect(cls.split(" "), `${size} ${h}`).not.toContain(h)
+      }
+      expect(cls, size).not.toContain("small:")
+      unmount()
+    }
+  })
+
+  it("uses the soft shape, not the base radius", () => {
+    const { container } = render(<Button>Go</Button>)
+    const cls = container.querySelector("button")!.className.split(" ")
+    expect(cls).toContain("rounded-soft")
+    expect(cls).not.toContain("rounded-base")
+  })
+
+  it("keeps variant colour classes", () => {
+    const { container, unmount } = render(<Button variant="primary">Go</Button>)
+    expect(container.querySelector("button")!.className).toContain("bg-charcoal")
+    unmount()
+    const r = render(<Button variant="secondary">Go</Button>)
+    expect(r.container.querySelector("button")!.className).toContain("border-line-strong")
+  })
+
+  it("shows no desktop shrink on inputs, checkboxes or radios", () => {
+    const { container } = render(
+      <div>
+        <Input label="Name" />
+        <Checkbox label="Agree" id="c" />
+      </div>
+    )
+    expect(container.innerHTML).not.toMatch(/lg:min-h-0|lg:h-|lg:w-/)
+  })
+
   it("has focus ring, touch target and reduced motion classes", () => {
     const { container } = render(<Button>Go</Button>)
     const cls = container.querySelector("button")!.className

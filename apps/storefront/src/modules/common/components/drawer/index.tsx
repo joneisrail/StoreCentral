@@ -68,7 +68,7 @@ const Drawer = ({
               autoFocus
               data-testid={closeTestId}
               onClick={onClose}
-              className="flex h-11 w-11 items-center justify-center rounded-soft text-charcoal hover:bg-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 lg:h-9 lg:w-9"
+              className="flex h-11 w-11 items-center justify-center rounded-soft text-charcoal hover:bg-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2"
             >
               <svg
                 aria-hidden="true"

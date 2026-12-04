@@ -65,7 +65,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
               onClick={() => setShowPassword(!showPassword)}
-              className="text-warm-grey px-4 min-h-[44px] lg:min-h-0 transition-all motion-reduce:transition-none duration-150 hover:text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory absolute right-0 top-0 lg:top-3"
+              className="text-warm-grey px-4 min-h-[44px] transition-all motion-reduce:transition-none duration-150 hover:text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory absolute right-0 top-0"
             >
               {showPassword ? <Eye /> : <EyeOff />}
             </button>

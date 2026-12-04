@@ -33,7 +33,7 @@ const QuickAdd = ({ title, inStock, singleVariantId, href }: QuickAddProps) => {
         size="small"
         disabled
         aria-label={`Sold out: ${title}`}
-        className="w-full !h-11 !min-h-[44px]"
+        className="w-full"
       >
         Sold out
       </Button>
@@ -83,7 +83,7 @@ const QuickAdd = ({ title, inStock, singleVariantId, href }: QuickAddProps) => {
         disabled={pending}
         aria-label={`Add to cart: ${title}`}
         onClick={onAdd}
-        className="w-full !h-11 !min-h-[44px]"
+        className="w-full"
       >
         Add to cart
       </Button>

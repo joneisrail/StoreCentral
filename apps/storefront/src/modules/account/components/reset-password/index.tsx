@@ -96,7 +96,7 @@ const ResetPassword = ({ token, email }: Props) => {
             type="submit"
             isLoading={isPending}
             data-testid="reset-password-submit"
-            className="w-full mt-6 h-11"
+            className="w-full mt-6"
           >
             Update password
           </Button>

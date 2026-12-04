@@ -100,6 +100,14 @@ describe("ProductActions add to cart", () => {
     expect(addButton().disabled).toBe(false)
   })
 
+  it("add button uses the shared Button shape with no ! overrides", () => {
+    setup()
+    const cls = addButton().className
+    expect(cls).toContain("rounded-soft")
+    expect(cls).toContain("min-h-[44px]")
+    expect(cls.split(" ").filter((c) => c.startsWith("!"))).toEqual([])
+  })
+
   it("adds once when clicked twice in the same tick", async () => {
     let finish: (value: { ok: true }) => void = () => {}
     h.addLineAction.mockImplementation(

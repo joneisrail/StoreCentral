@@ -63,7 +63,7 @@ const BuyNowButton = ({
     <Button
       type="button"
       variant="secondary"
-      className="h-11 w-full !rounded-soft"
+      className="w-full"
       disabled={disabled || !variantId}
       isLoading={pending}
       onClick={onClick}

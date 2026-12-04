@@ -98,7 +98,7 @@ function ToastView({
         type="button"
         aria-label="Dismiss notification"
         onClick={() => onDismiss(item.id)}
-        className="-m-2 flex h-11 w-11 items-center justify-center rounded-soft text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 lg:m-0 lg:h-8 lg:w-8"
+        className="-m-2 flex h-11 w-11 items-center justify-center rounded-soft text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2"
       >
         <span aria-hidden="true">&times;</span>
       </button>

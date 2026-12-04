@@ -241,7 +241,6 @@ const EditAddress: React.FC<EditAddressProps> = ({
                 type="reset"
                 variant="secondary"
                 onClick={close}
-                className="h-11"
                 data-testid="cancel-button"
               >
                 Cancel

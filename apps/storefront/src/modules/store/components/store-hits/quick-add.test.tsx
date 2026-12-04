@@ -179,8 +179,9 @@ describe("QuickAdd", () => {
     ]) {
       setup(props)
       const cls = button().className
-      expect(cls).toContain("!h-11")
-      expect(cls).toContain("!min-h-[44px]")
+      expect(cls).toContain("min-h-[44px]")
+      expect(cls).not.toContain("lg:min-h-0")
+      expect(cls.split(" ").filter((c) => c.startsWith("!"))).toEqual([])
       cleanup()
     }
   })

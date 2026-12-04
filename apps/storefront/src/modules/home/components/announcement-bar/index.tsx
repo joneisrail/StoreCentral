@@ -43,7 +43,7 @@ const AnnouncementBar = ({ text, href }: { text: string; href?: string }) => {
         {href ? (
           <LocalizedClientLink
             href={href}
-            className={`inline-flex min-h-[44px] items-center underline underline-offset-4 lg:min-h-0 ${focus}`}
+            className={`inline-flex min-h-[44px] items-center underline underline-offset-4 ${focus}`}
           >
             {text}
           </LocalizedClientLink>

@@ -202,7 +202,7 @@ export default function ProductActions({
               !isValidVariant
             }
             variant="primary"
-            className="h-11 min-h-[44px] flex-1 !rounded-soft"
+            className="flex-1"
             isLoading={isAdding}
             data-testid="add-product-button"
           >

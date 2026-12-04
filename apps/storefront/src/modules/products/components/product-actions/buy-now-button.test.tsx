@@ -36,6 +36,14 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe("BuyNowButton", () => {
+  it("uses the shared Button shape and size with no ! overrides", () => {
+    setup("variant_1")
+    const cls = button().className
+    expect(cls).toContain("rounded-soft")
+    expect(cls).toContain("min-h-[44px]")
+    expect(cls.split(" ").filter((c) => c.startsWith("!"))).toEqual([])
+  })
+
   it("adds the quantity once, then goes to checkout", async () => {
     addToCart.mockResolvedValue({ ok: true })
     setup("variant_1")
