@@ -52,7 +52,9 @@ describe("Hero", () => {
       />
     )
     const tone = () =>
-      container.querySelector('[data-testid="home-hero"]')?.getAttribute("data-tone")
+      container
+        .querySelector('[data-testid="home-hero"]')
+        ?.getAttribute("data-tone")
     expect(tone()).toBe("light")
     act(() => {
       container.querySelector("img")!.dispatchEvent(new Event("error"))
@@ -84,7 +86,10 @@ describe("Hero", () => {
     cleanup()
     const { container } = render(
       <Hero
-        content={{ ...base, secondaryCta: { label: "Brands", href: "/brands" } }}
+        content={{
+          ...base,
+          secondaryCta: { label: "Brands", href: "/brands" },
+        }}
       />
     )
     const links = container.querySelectorAll("a")
@@ -93,23 +98,6 @@ describe("Hero", () => {
     expect(links[1].getAttribute("href")).toBe("/brands")
     expect(links[1].textContent).toBe("Brands")
     expect(links[1].classList.contains("border")).toBe(true)
-  })
-
-  it("uses the on-photo palette for the eyebrow over a photo", () => {
-    const { container } = render(
-      <Hero
-        content={{
-          eyebrow: "New",
-          headline: "Discover",
-          image: { src: "/hero.jpg", alt: "A bottle" },
-        }}
-      />
-    )
-    const eyebrow = container.querySelector("span")!
-    expect(eyebrow.classList.contains("group-data-[tone=light]:text-on-photo")).toBe(true)
-    expect(
-      container.querySelector('[data-testid="home-hero"]')?.getAttribute("data-tone")
-    ).toBe("light")
   })
 
   it("eyebrow is gold-deep on dark and on-photo on light", () => {
@@ -124,13 +112,40 @@ describe("Hero", () => {
     )
     const eyebrow = container.querySelector("span")!
     expect(eyebrow.classList.contains("text-gold-deep")).toBe(true)
-    expect(eyebrow.classList.contains("group-data-[tone=light]:text-on-photo")).toBe(true)
+    expect(
+      eyebrow.classList.contains("group-data-[tone=light]:text-on-photo")
+    ).toBe(true)
+    expect(
+      container
+        .querySelector('[data-testid="home-hero"]')
+        ?.getAttribute("data-tone")
+    ).toBe("light")
     expect(eyebrow.className).not.toMatch(/(^|\s)text-(charcoal|ivory)(\s|$)/)
     act(() => {
       container.querySelector("img")!.dispatchEvent(new Event("error"))
     })
     expect(
-      container.querySelector('[data-testid="home-hero"]')?.getAttribute("data-tone")
+      container
+        .querySelector('[data-testid="home-hero"]')
+        ?.getAttribute("data-tone")
     ).toBe("dark")
+  })
+
+  it("renders a plain h1 with a non-important light weight and a short-phone fold", () => {
+    const { container } = render(<Hero content={{ headline: "Discover" }} />)
+    const h1 = container.querySelector("h1")!
+    expect(h1.textContent).toBe("Discover")
+    expect(h1.className).toContain("font-light")
+    expect(h1.className).not.toContain("!")
+    expect(h1.className).toContain("text-4xl")
+    expect(h1.className).toContain("xsmall:text-5xl")
+    expect(h1.className).toContain("small:text-7xl")
+    expect(h1.className).toContain("small:leading-[1.05]")
+    const frame = container.querySelector('[data-testid="home-hero"]')!
+    expect(frame.className).toContain("100svh")
+    expect(frame.className).toContain("var(--bottom-bar-h)")
+    expect(frame.className).toContain("small:min-h-[70vh]")
+    expect(frame.firstElementChild!.className).toContain("py-12")
+    expect(frame.firstElementChild!.className).toContain("small:py-20")
   })
 })

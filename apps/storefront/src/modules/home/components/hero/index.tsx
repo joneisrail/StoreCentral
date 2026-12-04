@@ -1,5 +1,5 @@
 import type { HeroContent } from "@lib/content/homepage"
-import { Heading, Text } from "@modules/common/components/ui"
+import { Text } from "@modules/common/components/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 import HeroFrame from "./hero-frame"
@@ -12,7 +12,7 @@ const Hero = ({ content }: { content: HeroContent }) => {
 
   return (
     <HeroFrame image={image}>
-      <div className="relative z-10 flex h-full min-h-[inherit] w-full flex-col items-center justify-center gap-5 px-6 py-20 text-center text-charcoal group-data-[tone=light]:text-on-photo">
+      <div className="relative z-10 flex h-full min-h-[inherit] w-full flex-col items-center justify-center gap-5 px-6 py-12 text-center small:py-20 text-charcoal group-data-[tone=light]:text-on-photo">
         {eyebrow ? (
           <Text
             as="span"
@@ -21,12 +21,9 @@ const Hero = ({ content }: { content: HeroContent }) => {
             {eyebrow}
           </Text>
         ) : null}
-        <Heading
-          level="h1"
-          className="max-w-4xl break-words font-serif text-5xl !font-light leading-[1.05] small:text-7xl"
-        >
+        <h1 className="max-w-4xl break-words font-serif text-4xl font-light leading-[1.05] xsmall:text-5xl small:text-7xl small:leading-[1.05]">
           {headline}
-        </Heading>
+        </h1>
         {subheadline ? (
           <Text className="max-w-xl text-lg">{subheadline}</Text>
         ) : null}
