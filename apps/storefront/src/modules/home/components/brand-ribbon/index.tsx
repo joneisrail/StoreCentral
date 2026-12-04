@@ -26,8 +26,8 @@ const BrandList = ({
       animated
         ? `flex min-w-[100vw] flex-none items-center justify-around ${
             copy
-              ? "motion-reduce:hidden"
-              : "motion-reduce:w-full motion-reduce:min-w-0 motion-reduce:flex-initial motion-reduce:flex-wrap motion-reduce:justify-center"
+              ? "motion-reduce:hidden group-has-[:focus-visible]:hidden"
+              : "motion-reduce:w-full motion-reduce:min-w-0 motion-reduce:flex-initial motion-reduce:flex-wrap motion-reduce:justify-center group-has-[:focus-visible]:w-full group-has-[:focus-visible]:min-w-0 group-has-[:focus-visible]:flex-initial group-has-[:focus-visible]:flex-wrap group-has-[:focus-visible]:justify-center"
           }`
         : "flex flex-wrap items-center justify-center"
     }
@@ -38,7 +38,9 @@ const BrandList = ({
         <li
           key={brand.id}
           className={`flex min-w-0 max-w-full items-center ${
-            animated ? "flex-none motion-reduce:flex-initial" : ""
+            animated
+              ? "flex-none motion-reduce:flex-initial group-has-[:focus-visible]:flex-initial"
+              : ""
           }`}
         >
           <LocalizedClientLink
@@ -49,7 +51,13 @@ const BrandList = ({
             {brand.name}
           </LocalizedClientLink>
           {last && !animated ? null : (
-            <Glyph className={last ? "motion-reduce:hidden" : ""} />
+            <Glyph
+              className={
+                last
+                  ? "motion-reduce:hidden group-has-[:focus-visible]:hidden"
+                  : ""
+              }
+            />
           )}
         </li>
       )
@@ -69,8 +77,11 @@ const BrandRibbon = ({ brands }: { brands: TileCategory[] }) => {
       data-testid="brand-ribbon"
       className="group w-full overflow-hidden border-y border-line py-2"
     >
+      {/* While a link has keyboard focus the static wrapped layout shows, so
+          the focused link is always on screen. group-has-[:focus-visible], not
+          focus-within, so a mouse press does not reflow under the pointer. */}
       {animated ? (
-        <div className="flex w-max items-center motion-reduce:w-full motion-safe:animate-[marquee_40s_linear_infinite] group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
+        <div className="flex w-max items-center motion-reduce:w-full motion-safe:animate-[marquee_40s_linear_infinite] group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] group-has-[:focus-visible]:w-full group-has-[:focus-visible]:animate-none">
           <BrandList brands={brands} animated />
           <BrandList brands={brands} animated copy />
         </div>
