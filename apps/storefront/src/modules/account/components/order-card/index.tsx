@@ -14,7 +14,7 @@ const formatStatus = (value: string) => {
 // Delivered orders read as done, cancelled ones as inactive, the rest as live.
 const statusTone = (value: string) => {
   if (value === "delivered" || value === "fulfilled") return "text-success"
-  if (value === "canceled" || value === "cancelled") return "text-warm-grey"
+  if (value === "canceled" || value === "cancelled") return "text-charcoal"
   return "text-gold-deep"
 }
 

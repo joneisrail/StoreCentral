@@ -198,7 +198,8 @@ const AccountNavLink = ({
   children,
   "data-testid": dataTestId,
 }: AccountNavLinkProps) => {
-  const active = route === href
+  const active =
+    route === href || (href !== "/account" && route.startsWith(href + "/"))
   return (
     <LocalizedClientLink
       href={href}

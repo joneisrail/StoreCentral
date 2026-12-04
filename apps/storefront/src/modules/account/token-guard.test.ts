@@ -16,7 +16,7 @@ function walk(dir: string): string[] {
 // The shared Button, IconButton and Input are at least 44px tall at every
 // width, so only raw native elements need the utility on their own tag.
 const TAG = /<(?:button|select|input)\b(?:=>|[^>])*>/g
-const TALL = /min-h-\[(?:4[4-9]|[5-9]\d|\d{3,})px\]|\bh-11\b|size="large"/
+const TALL = /(?<![:\w-])(?:min-h-\[(?:4[4-9]|[5-9]\d|\d{3,})px\]|h-11\b|size="large")/
 
 function rawControlsBelow44(src: string): string[] {
   return (src.match(TAG) ?? []).filter(
@@ -112,6 +112,14 @@ describe("account/order design token guard", () => {
       expect(
         rawControlsBelow44('<button className="min-h-[220px]">a</button>')
       ).toEqual([])
+    })
+
+    it("does not count a prefixed utility", () => {
+      for (const cls of ["small:h-11", "lg:min-h-[44px]", "hover:h-11"]) {
+        expect(
+          rawControlsBelow44(`<button className="${cls}">a</button>`)
+        ).toHaveLength(1)
+      }
     })
 
     it("flags raw selects and inputs but not hidden inputs", () => {

@@ -50,8 +50,14 @@ describe("AccountNav current page", () => {
     expect(marked[0].getAttribute("data-testid")).toBe(testId)
   })
 
-  it("marks nothing on a page outside the nav", () => {
-    expect(current("/account/orders/details/order_1")).toHaveLength(0)
+  it("marks only Orders on an order detail page", () => {
+    const marked = current("/account/orders/details/order_1")
+    expect(marked).toHaveLength(1)
+    expect(marked[0].getAttribute("data-testid")).toBe("orders-link")
+  })
+
+  it("marks nothing on a look-alike path outside the nav", () => {
+    expect(current("/account/orders-x")).toHaveLength(0)
   })
 
   it("keeps the logout button", () => {
