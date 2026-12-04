@@ -71,7 +71,7 @@ const ReviewList = ({
         ))}
       </ul>
       {failed && (
-        <p role="alert" className="text-sm text-charcoal">
+        <p role="alert" className="text-sm text-error">
           Couldn&apos;t load more reviews. Please try again.
         </p>
       )}

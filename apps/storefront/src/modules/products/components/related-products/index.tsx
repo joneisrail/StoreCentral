@@ -2,6 +2,8 @@ import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import { toBrandName } from "@lib/util/fragrance-profile"
 import { HttpTypes } from "@medusajs/types"
+import ProductRail from "@modules/home/components/product-rail"
+import SectionHeader from "@modules/home/components/section-header"
 import Product from "../product-preview"
 import { buildRelatedQuery } from "./related-query"
 
@@ -54,22 +56,17 @@ export default async function RelatedProducts({
       aria-labelledby="related-products-heading"
       className="product-page-constraint"
     >
-      <div className="mb-12 flex flex-col items-center text-center">
-        <h2
-          id="related-products-heading"
-          className="font-serif text-2xl text-charcoal"
-        >
-          {brand ? `More from ${brand}` : "You may also like"}
-        </h2>
-      </div>
-
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-8 small:grid-cols-3 medium:grid-cols-4">
+      <SectionHeader
+        id="related-products-heading"
+        title={brand ? `More from ${brand}` : "You may also like"}
+      />
+      <ProductRail>
         {products.map((related) => (
           <li key={related.id}>
             <Product region={region} product={related} />
           </li>
         ))}
-      </ul>
+      </ProductRail>
     </section>
   )
 }

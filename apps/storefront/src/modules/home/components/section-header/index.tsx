@@ -8,6 +8,8 @@ type SectionHeaderProps = {
   href?: string
   linkLabel?: string
   as?: "h2" | "h3"
+  /** Id placed on the heading, for aria-labelledby. */
+  id?: string
 }
 
 const SectionHeader = ({
@@ -16,6 +18,7 @@ const SectionHeader = ({
   href,
   linkLabel = "View all",
   as: Tag = "h2",
+  id,
 }: SectionHeaderProps): ReactNode => (
   <div className="mb-8 flex items-end justify-between gap-4">
     <div className="min-w-0">
@@ -24,7 +27,10 @@ const SectionHeader = ({
           {eyebrow}
         </p>
       ) : null}
-      <Tag className="break-words font-serif text-3xl font-light text-charcoal small:text-4xl">
+      <Tag
+        id={id}
+        className="break-words font-serif text-3xl font-light text-charcoal small:text-4xl"
+      >
         {title}
       </Tag>
       <span

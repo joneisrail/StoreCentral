@@ -6,7 +6,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { Button } from "@modules/common/components/ui"
 
 const fieldClass =
-  "w-full rounded-base border border-line-strong bg-paper px-3 py-2 text-sm text-charcoal placeholder:text-warm-grey focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+  "w-full min-h-[44px] rounded-soft border border-line-strong bg-paper px-3 py-2 text-sm text-charcoal placeholder:text-warm-grey focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
 
 type Errors = { rating?: string; title?: string; comment?: string }
 
@@ -78,18 +78,24 @@ const ReviewForm = ({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className="flex flex-col gap-5 border-t border-line pt-8"
+    >
       <fieldset
         className="flex flex-col gap-1"
         aria-invalid={errors.rating ? true : undefined}
         aria-describedby={errors.rating ? "review-rating-error" : undefined}
       >
-        <legend className="text-sm font-medium text-charcoal">Rating</legend>
+        <legend className="text-xs uppercase tracking-[0.18em] text-warm-grey">
+          Rating
+        </legend>
         <div className="flex gap-2">
           {[1, 2, 3, 4, 5].map((n) => (
             <label
               key={n}
-              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1 rounded-base border border-line-strong bg-paper px-2 text-sm text-charcoal has-[:checked]:bg-charcoal has-[:checked]:text-ivory has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold-deep"
+              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1 rounded-soft border border-line-strong bg-paper px-2 text-sm text-charcoal has-[:checked]:bg-charcoal has-[:checked]:text-ivory has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold-deep"
             >
               <input
                 type="radio"
@@ -105,13 +111,20 @@ const ReviewForm = ({
           ))}
         </div>
         {errors.rating && (
-          <p id="review-rating-error" role="alert" className="text-sm text-charcoal">
+          <p
+            id="review-rating-error"
+            role="alert"
+            className="text-sm text-error"
+          >
             {errors.rating}
           </p>
         )}
       </fieldset>
       <div className="flex flex-col gap-1">
-        <label htmlFor="review-title" className="text-sm font-medium text-charcoal">
+        <label
+          htmlFor="review-title"
+          className="text-xs uppercase tracking-[0.18em] text-warm-grey"
+        >
           Title
         </label>
         <input
@@ -126,13 +139,20 @@ const ReviewForm = ({
           className={fieldClass}
         />
         {errors.title && (
-          <p id="review-title-error" role="alert" className="text-sm text-charcoal">
+          <p
+            id="review-title-error"
+            role="alert"
+            className="text-sm text-error"
+          >
             {errors.title}
           </p>
         )}
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="review-comment" className="text-sm font-medium text-charcoal">
+        <label
+          htmlFor="review-comment"
+          className="text-xs uppercase tracking-[0.18em] text-warm-grey"
+        >
           Comment
         </label>
         <textarea
@@ -147,13 +167,17 @@ const ReviewForm = ({
           className={fieldClass}
         />
         {errors.comment && (
-          <p id="review-comment-error" role="alert" className="text-sm text-charcoal">
+          <p
+            id="review-comment-error"
+            role="alert"
+            className="text-sm text-error"
+          >
             {errors.comment}
           </p>
         )}
       </div>
       {serverError && (
-        <p role="alert" className="text-sm text-charcoal">
+        <p role="alert" className="text-sm text-error">
           {serverError}
         </p>
       )}

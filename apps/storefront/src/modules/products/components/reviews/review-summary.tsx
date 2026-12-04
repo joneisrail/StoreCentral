@@ -12,7 +12,7 @@ const ReviewSummary = ({
   }
   const noun = count === 1 ? "review" : "reviews"
   return (
-    <div className="flex items-center gap-2">
+    <div className="-mt-4 mb-8 flex items-center gap-2">
       <Stars value={average} />
       <span className="text-sm text-charcoal">
         <span className="sr-only">{`${average} out of 5, ${count} ${noun}`}</span>

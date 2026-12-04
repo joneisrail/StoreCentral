@@ -23,9 +23,13 @@ vi.mock("@lib/data/recent-products", () => ({
   listProductsByIds: (...args: unknown[]) => listProductsByIds(...args),
 }))
 vi.mock("@modules/common/components/localized-client-link", () => ({
-  default: ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <a href={href}>{children}</a>
-  ),
+  default: ({
+    href,
+    children,
+  }: {
+    href: string
+    children: React.ReactNode
+  }) => <a href={href}>{children}</a>,
 }))
 
 import RecentlyViewed from "./index"
@@ -48,18 +52,49 @@ afterEach(() => {
 
 describe("RecentlyViewed", () => {
   it("records the current id and lists the others", async () => {
-    window.localStorage.setItem("sc-recently-viewed", JSON.stringify(["b", "c"]))
+    window.localStorage.setItem(
+      "sc-recently-viewed",
+      JSON.stringify(["b", "c"])
+    )
+    listProductsByIds.mockResolvedValue([prod("b"), prod("c")])
+    const { container } = render(
+      <RecentlyViewed productId="a" countryCode="us" />
+    )
+    await waitFor(() => expect(container.textContent).toContain("Title b"))
+    expect(listProductsByIds).toHaveBeenCalledWith(["b", "c"], "us")
+    expect(
+      JSON.parse(window.localStorage.getItem("sc-recently-viewed") ?? "[]")
+    ).toEqual(["a", "b", "c"])
+  })
+
+  it("renders the heading and a rail with one item per product", async () => {
+    window.localStorage.setItem(
+      "sc-recently-viewed",
+      JSON.stringify(["b", "c"])
+    )
     listProductsByIds.mockResolvedValue([prod("b"), prod("c")])
     const { container } = render(
       <RecentlyViewed productId="a" countryCode="us" />
     )
     await waitFor(() =>
-      expect(container.textContent).toContain("Title b")
+      expect(
+        container.querySelector('[data-testid="product-rail"]')
+      ).not.toBeNull()
     )
-    expect(listProductsByIds).toHaveBeenCalledWith(["b", "c"], "us")
+    expect(container.querySelector("h2")?.textContent).toBe("Recently viewed")
     expect(
-      JSON.parse(window.localStorage.getItem("sc-recently-viewed") ?? "[]")
-    ).toEqual(["a", "b", "c"])
+      container.querySelectorAll('[data-testid="product-rail"] > li')
+    ).toHaveLength(2)
+  })
+
+  it("renders nothing when there is nothing else to show", async () => {
+    const { container } = render(
+      <RecentlyViewed productId="a" countryCode="us" />
+    )
+    await waitFor(() =>
+      expect(window.localStorage.getItem("sc-recently-viewed")).not.toBeNull()
+    )
+    expect(container.innerHTML).toBe("")
   })
 
   it("hides the current product from the list", async () => {

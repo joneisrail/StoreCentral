@@ -1,5 +1,6 @@
 import { retrieveCustomer } from "@lib/data/customer"
 import { listReviews } from "@lib/data/reviews"
+import SectionHeader from "@modules/home/components/section-header"
 import ReviewForm from "./review-form"
 import ReviewList from "./review-list"
 import ReviewSummary from "./review-summary"
@@ -12,10 +13,8 @@ const ProductReviews = async ({ productId }: { productId: string }) => {
 
   return (
     <section aria-labelledby="reviews-heading" className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-4">
-        <h2 id="reviews-heading" className="font-serif text-2xl text-charcoal">
-          Customer reviews
-        </h2>
+      <div>
+        <SectionHeader id="reviews-heading" title="Customer reviews" />
         {page && <ReviewSummary average={page.average} count={page.count} />}
       </div>
       {page ? (
@@ -28,7 +27,9 @@ const ProductReviews = async ({ productId }: { productId: string }) => {
           <ReviewForm productId={productId} signedIn={!!customer} />
         </>
       ) : (
-        <p className="text-sm text-warm-grey">Reviews are unavailable right now</p>
+        <p className="text-sm text-warm-grey">
+          Reviews are unavailable right now
+        </p>
       )}
     </section>
   )

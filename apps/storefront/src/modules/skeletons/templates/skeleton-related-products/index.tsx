@@ -1,20 +1,26 @@
 import repeat from "@lib/util/repeat"
 import SkeletonProductPreview from "@modules/skeletons/components/skeleton-product-preview"
 
+// Mirrors the loaded section: SectionHeader (mb-8, title, hairline) and a
+// ProductRail with one row of cards (swipe rail below 1024px, 4 columns above).
 const SkeletonRelatedProducts = () => {
   return (
-    <div className="product-page-constraint">
-      <div className="flex flex-col gap-8 items-center text-center mb-8">
-        <div className="w-20 h-6 animate-pulse bg-line"></div>
-        <div className="flex flex-col gap-4 items-center text-center mb-16">
-          <div className="w-96 h-10 animate-pulse bg-line"></div>
-          <div className="w-48 h-10 animate-pulse bg-line"></div>
-        </div>
+    <div
+      aria-hidden="true"
+      data-testid="skeleton-related-products"
+      className="product-page-constraint"
+    >
+      <div className="mb-8">
+        <div className="h-9 w-64 max-w-full bg-line motion-safe:animate-pulse small:h-10" />
+        <span className="mt-4 block h-px w-12 bg-line" />
       </div>
-      <ul className="grid grid-cols-2 small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8 flex-1">
-        {repeat(3).map((index) => (
+      <ul
+        data-testid="skeleton-related-rail"
+        className="-mx-1 flex gap-4 overflow-hidden px-1 py-1 [&>li]:min-w-0 [&>li]:shrink-0 [&>li]:basis-[70%] xsmall:[&>li]:basis-[45%] md:[&>li]:basis-[30%] small:mx-0 small:grid small:grid-cols-4 small:gap-x-6 small:gap-y-12 small:p-0 small:[&>li]:basis-auto"
+      >
+        {repeat(4).map((index) => (
           <li key={index}>
-            <SkeletonProductPreview />
+            <SkeletonProductPreview variant="catalog" />
           </li>
         ))}
       </ul>
