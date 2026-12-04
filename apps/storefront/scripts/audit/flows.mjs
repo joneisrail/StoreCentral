@@ -85,7 +85,25 @@ export async function run(ctx) {
       await open(`/products/${handle}`)
       const button = page.locator(tid("add-product-button")).first()
       if (!(await button.isVisible().catch(() => false)) || !(await button.isEnabled().catch(() => false))) continue
+      // wait until React has attached to the button, so the click is not lost to hydration
+      await page.waitForFunction(
+        () => {
+          const b = document.querySelector('[data-testid="add-product-button"]')
+          return !!b && Object.keys(b).some((k) => k.startsWith("__reactProps"))
+        },
+        undefined,
+        { timeout: STEP_TIMEOUT_MS }
+      )
+      await page.waitForURL(/[?&]v_id=/, { timeout: 5_000 }).catch(() => {})
+      await page.waitForLoadState("networkidle", { timeout: 4_000 }).catch(() => {})
+      const isAction = (/** @type {import("playwright-core").Request} */ r) =>
+        r.method() === "POST" && !!r.headers()["next-action"]
+      const fired = page.waitForRequest(isAction, { timeout: 5_000 }).then(() => true, () => false)
       await button.click()
+      if (!(await fired)) {
+        findings.push("first Add to cart click sent no server action (retried)")
+        await button.click()
+      }
       product.handle = handle
       // the header cart badge shows the new count once the action has finished
       await page.waitForFunction(

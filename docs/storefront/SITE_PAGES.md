@@ -27,7 +27,7 @@ All four ship empty. While a key is empty:
 3. Set the key to the page's path, for example:
 
    ```ts
-   export const sitePages = {
+   export const sitePages: Record<SitePageKey, string | null> = {
      contact: "/contact",
      privacy: "/privacy",
      terms: "/terms",
