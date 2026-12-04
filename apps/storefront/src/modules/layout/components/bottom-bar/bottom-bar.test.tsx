@@ -109,6 +109,8 @@ describe("BottomBar", () => {
     const { getByRole } = render(<BottomBar cartCount={0} />)
     await userEvent.click(getByRole("button", { name: "Search" }))
     expect(handler).toHaveBeenCalledTimes(1)
+    const detail = (handler.mock.calls[0][0] as CustomEvent).detail
+    expect(detail.opener).toBe(getByRole("button", { name: "Search" }))
     window.removeEventListener(OPEN_SEARCH_EVENT, handler)
   })
 

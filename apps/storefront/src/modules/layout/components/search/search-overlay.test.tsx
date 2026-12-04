@@ -203,6 +203,18 @@ describe("Search open event", () => {
     })
     await wait()
     expect(document.querySelector('[role="combobox"]')).not.toBeNull()
+    const btn = document.createElement("button")
+    document.body.appendChild(btn)
+    await act(async () => {
+      window.dispatchEvent(
+        new CustomEvent(OPEN_SEARCH_EVENT, { detail: { opener: btn } })
+      )
+    })
+    await wait()
+    await userEvent.keyboard("{Escape}")
+    await wait()
+    expect(document.activeElement).toBe(btn)
+    btn.remove()
   })
 })
 

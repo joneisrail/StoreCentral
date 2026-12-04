@@ -59,8 +59,11 @@ const Search = ({ currencyCode, insights }: SearchProps) => {
   const close = useCallback(() => setOpen(false), [])
 
   useEffect(() => {
-    const onOpenEvent = () => {
-      const el = document.activeElement
+    const onOpenEvent = (event: Event) => {
+      const given = (event as CustomEvent<{ opener?: unknown } | null>).detail
+        ?.opener
+      const el =
+        given instanceof HTMLElement ? given : document.activeElement
       opener.current = el instanceof HTMLElement ? el : null
       setOpen(true)
     }

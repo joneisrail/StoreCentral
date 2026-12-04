@@ -107,7 +107,13 @@ export default function BottomBar({ cartCount }: { cartCount: number }) {
         className={item}
         aria-haspopup="dialog"
         data-testid="bottom-bar-search"
-        onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT))}
+        onClick={(e) =>
+          window.dispatchEvent(
+            new CustomEvent(OPEN_SEARCH_EVENT, {
+              detail: { opener: e.currentTarget },
+            })
+          )
+        }
       >
         <SearchIcon />
         <span>Search</span>
