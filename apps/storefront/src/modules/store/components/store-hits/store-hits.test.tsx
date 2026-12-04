@@ -7,6 +7,8 @@ const setIndexUiState = vi.fn()
 let indexUiState: Record<string, unknown> = {}
 let hitItems: unknown[] = []
 const cardProps: Array<Record<string, unknown>> = []
+const skeletonProps: Array<Record<string, unknown>> = []
+let initialLoad = false
 
 vi.mock("react-instantsearch", () => ({
   useHits: () => ({ items: hitItems }),
@@ -18,7 +20,7 @@ vi.mock("react-instantsearch", () => ({
   }),
 }))
 vi.mock("@lib/hooks/use-search-settled", () => ({
-  default: () => ({ isSearching: false, hasNoResultsYet: false }),
+  default: () => ({ isSearching: false, hasNoResultsYet: initialLoad }),
 }))
 vi.mock("./pagination", () => ({ default: () => null }))
 vi.mock("./catalog-card", () => ({
@@ -28,7 +30,10 @@ vi.mock("./catalog-card", () => ({
   },
 }))
 vi.mock("@modules/skeletons/templates/skeleton-product-grid", () => ({
-  default: () => null,
+  default: (props: Record<string, unknown>) => {
+    skeletonProps.push(props)
+    return null
+  },
 }))
 
 beforeEach(() => {
@@ -36,6 +41,8 @@ beforeEach(() => {
   indexUiState = {}
   hitItems = []
   cardProps.length = 0
+  skeletonProps.length = 0
+  initialLoad = false
 })
 afterEach(cleanup)
 
@@ -54,9 +61,9 @@ describe("StoreHits empty state", () => {
     indexUiState = { query: "zzz", page: 9 }
     render(<StoreHits hitsPerPage={12} currencyCode="usd" />)
 
-    expect(document.querySelector("[data-testid=no-products]")?.textContent).toBe(
-      "No products matched these filters."
-    )
+    expect(
+      document.querySelector("[data-testid=no-products]")?.textContent
+    ).toBe("No products matched these filters.")
     expect(clear().textContent).toBe("Clear filters")
     await userEvent.click(clear())
 
@@ -89,8 +96,34 @@ describe("StoreHits above-the-fold images", () => {
     render(<StoreHits hitsPerPage={12} currencyCode="usd" />)
 
     expect(cardProps.map((p) => Boolean(p.priority))).toEqual([
-      true, true, true, true,
-      false, false, false, false, false, false, false, false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
     ])
+  })
+})
+
+describe("StoreHits loading skeleton", () => {
+  it("renders the catalog skeleton for the current view with a pagination placeholder", () => {
+    initialLoad = true
+    render(<StoreHits hitsPerPage={12} currencyCode="usd" view="list" />)
+
+    expect(skeletonProps[0]).toMatchObject({
+      numberOfProducts: 12,
+      variant: "catalog",
+      view: "list",
+    })
+    expect(
+      document.querySelector("[data-testid=pagination-skeleton]")?.className
+    ).toContain("mt-12 h-11")
   })
 })

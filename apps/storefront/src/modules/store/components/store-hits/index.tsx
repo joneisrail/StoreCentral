@@ -72,7 +72,22 @@ const StoreHits = ({
   return (
     <>
       {showSkeleton ? (
-        <SkeletonProductGrid numberOfProducts={hitsPerPage} />
+        <>
+          <SkeletonProductGrid
+            numberOfProducts={hitsPerPage}
+            variant="catalog"
+            view={view}
+          />
+          {hasNoResultsYet && (
+            // Holds the pagination's space; once results exist the real
+            // pagination stays mounted while paging.
+            <div
+              aria-hidden="true"
+              data-testid="pagination-skeleton"
+              className="mt-12 h-11"
+            />
+          )}
+        </>
       ) : !items.length ? (
         <div className="flex flex-col items-center gap-4 py-16 text-center">
           <Text
