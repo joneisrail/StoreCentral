@@ -10,10 +10,24 @@ const PromoBanners = ({ promos }: { promos: Promo[] }) => {
     return null
   }
 
+  const count = promos.length
+  const listClass =
+    count === 1
+      ? "grid grid-cols-1 gap-6 small:mx-auto small:max-w-3xl"
+      : count === 3
+      ? "grid grid-cols-1 gap-6 small:grid-cols-3"
+      : "grid grid-cols-1 gap-6 small:grid-cols-2 small:[&>li:last-child:nth-child(odd)]:col-span-2"
+  const sizes =
+    count === 1
+      ? "(min-width: 1024px) 768px, 100vw"
+      : count === 3
+      ? "(min-width: 1440px) 448px, (min-width: 1024px) 33vw, 100vw"
+      : "(min-width: 1440px) 684px, (min-width: 1024px) 50vw, 100vw"
+
   return (
     <Reveal>
       <section className="content-container py-12 small:py-24">
-        <ul className="grid grid-cols-1 gap-6 small:grid-cols-2">
+        <ul className={listClass}>
           {promos.map((promo) => (
             <li
               key={promo.id}
@@ -24,7 +38,7 @@ const PromoBanners = ({ promos }: { promos: Promo[] }) => {
                   <SafeImage
                     src={promo.image.src}
                     alt={promo.image.alt}
-                    sizes="(min-width: 1440px) 684px, (min-width: 1024px) 50vw, 100vw"
+                    sizes={sizes}
                   />
                 </div>
               ) : null}
@@ -38,7 +52,7 @@ const PromoBanners = ({ promos }: { promos: Promo[] }) => {
                 ) : null}
                 <LocalizedClientLink
                   href={promo.href}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-soft border border-gold-deep px-6 font-sans text-gold-deep underline-offset-4 transition-colors hover:bg-gold-deep hover:text-paper motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-soft border border-gold-deep px-6 font-sans text-gold-deep transition-colors hover:bg-gold-deep hover:text-paper motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
                 >
                   {promo.ctaLabel}
                 </LocalizedClientLink>

@@ -19,7 +19,7 @@ describe("ProductRail", () => {
     expect(rail?.hasAttribute("tabindex")).toBe(false)
   })
 
-  it("is a snap scroller on small screens and a grid from lg", () => {
+  it("is a snap scroller on small screens and a grid from small", () => {
     const { container } = render(
       <ProductRail>
         <li>a</li>
@@ -31,5 +31,18 @@ describe("ProductRail", () => {
     expect(cls).toContain("small:grid-cols-4")
     // small and lg are both 1024px: mixing them lets CSS order pick the winner
     expect(cls).not.toMatch(/(^|\s)lg:/)
+  })
+
+  it("steps the card basis 70% / 45% from xsmall / 30% from md, auto from small", () => {
+    const { container } = render(
+      <ProductRail>
+        <li>a</li>
+      </ProductRail>
+    )
+    const cls = (container.querySelector("ul")?.className ?? "").split(/\s+/)
+    expect(cls).toContain("[&>li]:basis-[70%]")
+    expect(cls).toContain("xsmall:[&>li]:basis-[45%]")
+    expect(cls).toContain("md:[&>li]:basis-[30%]")
+    expect(cls).toContain("small:[&>li]:basis-auto")
   })
 })
