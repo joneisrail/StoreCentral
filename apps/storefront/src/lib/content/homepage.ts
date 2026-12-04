@@ -33,6 +33,7 @@ export type HomepageContent = {
   hero: HeroContent
   promos: Promo[]
   editorial: EditorialBlock[]
+  statement: { text: string; attribution?: string } | null
 }
 
 export const homepageContent: HomepageContent = {
@@ -44,6 +45,7 @@ export const homepageContent: HomepageContent = {
   },
   promos: [],
   editorial: [],
+  statement: null,
 }
 
 export const getNewsletterAction = (

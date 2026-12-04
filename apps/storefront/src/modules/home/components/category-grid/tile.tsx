@@ -12,6 +12,7 @@ const Tile = ({ tile }: { tile: TileCategory }) => (
         <SafeImage
           src={tile.imageUrl}
           alt=""
+          className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
           sizes="(min-width: 1440px) 336px, (min-width: 1024px) 25vw, 50vw"
         />
       </div>

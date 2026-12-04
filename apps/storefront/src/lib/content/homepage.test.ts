@@ -70,6 +70,7 @@ describe("homepageContent defaults", () => {
   it("has the default hero and no promos", () => {
     expect(homepageContent.hero.headline).toBe("Discover your signature scent")
     expect(homepageContent.announcement).toBeNull()
+    expect(homepageContent.statement).toBeNull()
   })
 
   it("treats the hero secondaryCta as optional", () => {
