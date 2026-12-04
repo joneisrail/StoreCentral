@@ -112,4 +112,22 @@ describe("Nav header links", () => {
       doc.querySelector('[data-testid="nav-account-link"]')?.getAttribute("aria-label")
     ).toBe("Account")
   })
+
+  it("keeps the mobile header from overflowing and the wordmark centred", async () => {
+    const markup = await html()
+    const doc = new DOMParser().parseFromString(markup, "text/html")
+    const row = doc.querySelector("header > div")?.className ?? ""
+    // Equal-minimum side columns around the wordmark, flex again from small.
+    expect(row).toContain(
+      "grid-cols-[minmax(106px,1fr)_minmax(0,auto)_minmax(106px,1fr)]"
+    )
+    expect(row).toContain("small:flex")
+    const word = linkClass(markup, "nav-store-link")
+    expect(word).toContain("min-w-0")
+    expect(word).toContain("truncate")
+    expect(word).toContain("tracking-normal")
+    expect(word).toContain("small:tracking-widest")
+    expect(word).not.toMatch(/(^| )tracking-widest/)
+    expect(markup).toContain('data-testid="mode-toggle"')
+  })
 })

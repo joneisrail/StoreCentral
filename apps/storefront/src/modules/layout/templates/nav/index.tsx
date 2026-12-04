@@ -44,8 +44,8 @@ export default async function Nav({ countryCode }: { countryCode: string }) {
       {/* Definite height and no vertical padding: the mega menu panel hangs
           off this element and the nav stretches to its full height. */}
       <header className="relative mx-auto h-[72px] border-b border-line bg-ivory motion-safe:duration-200">
-        <div className="content-container flex h-full w-full items-center text-charcoal txt-xsmall-plus text-small-regular">
-          <div className="flex h-full flex-1 basis-0 items-center small:hidden">
+        <div className="content-container grid h-full w-full grid-cols-[minmax(106px,1fr)_minmax(0,auto)_minmax(106px,1fr)] items-center text-charcoal small:flex txt-xsmall-plus text-small-regular">
+          <div className="flex h-full min-w-0 items-center small:hidden">
             <SideMenu
               locales={locales}
               currentLocale={currentLocale}
@@ -54,10 +54,10 @@ export default async function Nav({ countryCode }: { countryCode: string }) {
             />
           </div>
 
-          <div className="flex h-full items-center">
+          <div className="flex h-full min-w-0 items-center justify-center">
             <LocalizedClientLink
               href="/"
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center font-serif text-xl tracking-widest text-charcoal hover:text-gold-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
+              className="flex min-h-[44px] min-w-0 items-center justify-center truncate whitespace-nowrap font-serif text-base tracking-normal text-charcoal small:min-w-[44px] small:text-xl small:tracking-widest hover:text-gold-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
               data-testid="nav-store-link"
             >
               {getStoreName()}
@@ -68,12 +68,14 @@ export default async function Nav({ countryCode }: { countryCode: string }) {
             <MegaMenu model={model} />
           </div>
 
-          <div className="flex h-full flex-1 basis-0 items-center justify-end gap-x-2 small:gap-x-3">
+          <div className="flex h-full min-w-0 items-center justify-end gap-x-1 small:flex-1 small:basis-0 small:gap-x-3">
             <Search
               currencyCode={region?.currency_code ?? ""}
               insights={searchInsights}
             />
-            <ModeToggle />
+            <div className="hidden small:block">
+              <ModeToggle />
+            </div>
             <WishlistLink className="hidden small:flex" />
             <AccountLink className="hidden small:flex" />
             <Suspense
