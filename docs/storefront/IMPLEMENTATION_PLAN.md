@@ -29,7 +29,7 @@ Date: 2026-11-25. Status: proposal, waiting for owner approval before Phase 1 (b
 | 11 | SEO and AI search | Partial (sitemap config file exists) | JSON-LD, canonical, brand and collection pages |
 | 12 | Performance and testing | Audit tooling and fixes done (`npm run audit`); performance report and SEO work skipped by the owner | Lighthouse mobile performance is below 90 on every page (main-thread JS); SEO below 95 until Phase 11. Results are in git-ignored `.audit/`, no `PERFORMANCE.md` written |
 | 13 | Production deployment | Dockerfile, compose, Caddy, CI exist | Meilisearch production hosting (compose service exists, unrun), CDN, monitoring, `docs/DEPLOYMENT.md` |
-| Theme | Redesign to the ai-fragrance dark editorial look (6 stages) | Stage 1 done: dark and light palettes, header switch, Cormorant Garamond and Jost, colour guard test | Stages 2 to 6 pending: header and mega menu, home sections, catalog cards and quick view, product page, remaining pages. Spec `docs/superpowers/specs/2026-12-04-storefront-theme-redesign-design.md` |
+| Theme | Redesign to the ai-fragrance dark editorial look (6 stages) | Stages 1 and 2 done: dark and light palettes, header switch, Cormorant Garamond and Jost, colour guard test; 72px header, Shop mega menu, mobile drawer and bottom bar, announcement bar and search overlay typography | Stages 3 to 6 pending: home sections, catalog cards and quick view, product page, remaining pages. Spec `docs/superpowers/specs/2026-12-04-storefront-theme-redesign-design.md` |
 
 ## Required dependencies (proposed)
 

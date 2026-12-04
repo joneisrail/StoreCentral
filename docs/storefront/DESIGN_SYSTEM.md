@@ -107,6 +107,20 @@ dismiss(id)
 
 `@modules/products/components/product-preview` (named export). A presentational card with no data fetching. Props: `title`, `href`, `thumbnail?` (string or null; a placeholder renders when empty), `priceLabel?`, `originalPriceLabel?` (shows the sale price treatment when set). Titles clamp to two lines. The default export, `ProductPreview`, maps a Medusa product to this view.
 
+## Header and navigation
+
+Theme stage 2. The links come from one model, `buildNavModel` in `src/lib/util/nav-model.ts`, built from the category list, so the header, mega menu and drawer cannot drift apart.
+
+- Header: a fixed 72px bar (`h-[72px]`, hairline `border-line`, `bg-ivory`). Below 1024px (`small`) it is a three-column grid: menu button left, wordmark centred (truncates with an ellipsis when long), search and cart right. From `small` up it is a row: wordmark, primary nav, search field, mode toggle, wishlist, account, cart.
+- Primary links: Shop, Fragrance, New Arrivals. New Arrivals links to `/store?sortBy=product%2Fsort%2Fcreated_at%3Adesc`, which the store's sort control shows as "Latest Arrivals".
+- Mega menu (Shop, from `small` up): opens on hover, on click and on Enter or Space; closes on Escape (focus returns to the trigger when it was inside), on an outside click, on choosing a link, and 150 ms after the pointer leaves, so a diagonal path from the trigger into the panel keeps it open. The panel hangs off the header (`absolute inset-x-0 top-full`, `z-40`), so it sits directly under the 72px bar and is not clipped. It lists the shop categories (top-level categories except Brands, with up to 8 children each) and the brands grouped by letter in CSS columns, capped at 36 brands, plus an "All brands" link. The brands are sorted A to Z before the cap, so a catalogue with many brands starting with A shows only A until the cap is revisited.
+- Drawer (below `small`): full-height panel with serif 3xl links (Home, Shop, Fragrance, New Arrivals, Account, Wishlist with count, Cart), the mode toggle and the language select. Shop is a disclosure with the categories when the store has any; otherwise it is a plain link with a Brands link under it.
+- Bottom bar (below `small`): a fixed five-item bar (Home, Shop, Search, Wishlist, Cart) with count badges. The Search item opens the same overlay as the header and Escape returns focus to it. The page content has bottom padding of 4rem plus the safe-area inset so the footer is never covered, and the free-shipping popup sits above the bar. It is hidden from `small` up.
+- Announcement bar: 11px uppercase text with 0.2em tracking in `text-gold-deep` on `bg-paper`, with a dismiss button.
+- Search overlay: serif input and messages, `rounded-soft` panel with a `border-line` hairline from 768px up.
+- Tokens used: `ivory`, `paper`, `charcoal`, `warm-grey`, `gold-deep`, `line`, `line-strong`, `rounded-soft`, `font-serif`, `font-sans`. No hard-coded colours (`no-hardcoded-colors.test.ts`).
+- Rule: Men, Women, Unisex and Offers are not in the navigation until the catalogue has real data behind them (gender and offers metadata). Do not add placeholder links for them.
+
 ## Deferred from the spec
 
 - ProductCardView brand line: the spec's placeholder brand line is not rendered. There is no brand data yet; it returns with the catalog phases.
