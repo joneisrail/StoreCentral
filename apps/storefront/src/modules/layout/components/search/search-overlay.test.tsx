@@ -100,6 +100,7 @@ vi.mock("react-instantsearch", () => ({
 
 import { addRecentSearch, RECENT_SEARCHES_KEY } from "@lib/util/recent-searches"
 import Search from "./index"
+import { OPEN_SEARCH_EVENT } from "./open-event"
 import type { SearchInsights } from "./index"
 
 beforeAll(() => {
@@ -192,6 +193,18 @@ const active = (input: HTMLInputElement) => {
   const id = input.getAttribute("aria-activedescendant")
   return id ? document.getElementById(id) : null
 }
+
+describe("Search open event", () => {
+  it("opens the overlay when sc:open-search is dispatched", async () => {
+    render(<Search currencyCode="usd" />)
+    expect(document.querySelector('[role="combobox"]')).toBeNull()
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT))
+    })
+    await wait()
+    expect(document.querySelector('[role="combobox"]')).not.toBeNull()
+  })
+})
 
 describe("Search triggers", () => {
   it.each(["nav-search-field", "nav-search-button"])(

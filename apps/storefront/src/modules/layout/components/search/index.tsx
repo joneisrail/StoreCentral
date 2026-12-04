@@ -8,6 +8,7 @@ import { Configure, InstantSearch } from "react-instantsearch"
 import { HIGHLIGHT_POST, HIGHLIGHT_PRE } from "@lib/util/highlight"
 import { PRODUCT_INDEX_NAME } from "@lib/search-client"
 import SearchDrawer from "./drawer"
+import { OPEN_SEARCH_EVENT } from "./open-event"
 import SearchOverlay from "./overlay"
 import { overlaySearchClient } from "./overlay-client"
 import type { SearchInsights } from "./rows"
@@ -56,6 +57,16 @@ const Search = ({ currencyCode, insights }: SearchProps) => {
     setOpen(true)
   }
   const close = useCallback(() => setOpen(false), [])
+
+  useEffect(() => {
+    const onOpenEvent = () => {
+      const el = document.activeElement
+      opener.current = el instanceof HTMLElement ? el : null
+      setOpen(true)
+    }
+    window.addEventListener(OPEN_SEARCH_EVENT, onOpenEvent)
+    return () => window.removeEventListener(OPEN_SEARCH_EVENT, onOpenEvent)
+  }, [])
   const restoreFocus = useCallback(() => opener.current?.focus(), [])
 
   return (

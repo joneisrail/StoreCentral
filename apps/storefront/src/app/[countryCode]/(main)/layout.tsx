@@ -7,6 +7,7 @@ import { getBaseURL } from "@lib/util/env"
 import { StoreCartShippingOption } from "@medusajs/types"
 import AnnouncementBar from "@modules/home/components/announcement-bar"
 import CartMismatchBanner from "@modules/layout/components/cart-mismatch-banner"
+import BottomBar from "@modules/layout/components/bottom-bar"
 import Footer from "@modules/layout/templates/footer"
 import Nav from "@modules/layout/templates/nav"
 import { WishlistProvider } from "@modules/wishlist/components/wishlist-provider"
@@ -31,6 +32,9 @@ export default async function PageLayout(props: {
     shippingOptions = shipping_options
   }
 
+  const cartCount =
+    cart?.items?.reduce((acc, item) => acc + item.quantity, 0) || 0
+
   return (
     <>
       {homepageContent.announcement && (
@@ -49,9 +53,12 @@ export default async function PageLayout(props: {
             shippingOptions={shippingOptions}
           />
         )}
-        {props.children}
+        <div className="pb-[calc(4rem+env(safe-area-inset-bottom))] small:pb-0">
+          {props.children}
+          <Footer />
+        </div>
+        <BottomBar cartCount={cartCount} />
       </WishlistProvider>
-      <Footer />
     </>
   )
 }
