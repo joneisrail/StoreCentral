@@ -1,4 +1,4 @@
-import { Container, Heading, Text } from "@modules/common/components/ui"
+import { Text } from "@modules/common/components/ui"
 
 import { isStripeLike, paymentInfoMap } from "@lib/constants"
 import Divider from "@modules/common/components/divider"
@@ -14,9 +14,7 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
 
   return (
     <div>
-      <Heading level="h2" className="flex flex-row text-2xl my-6 text-charcoal">
-        Payment
-      </Heading>
+      <h2 className="font-serif font-light text-2xl text-charcoal mt-8 mb-6">Payment</h2>
       <div>
         {payment && (
           <div className="flex flex-col small:flex-row items-start gap-x-1 gap-y-4 w-full">
@@ -36,9 +34,9 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
                 Payment details
               </Text>
               <div className="flex gap-2 txt-medium text-warm-grey items-center">
-                <Container className="flex items-center h-7 w-fit p-2 bg-line">
+                <div className="flex items-center h-7 w-fit p-2 bg-line rounded-soft">
                   {paymentInfoMap[payment.provider_id].icon}
-                </Container>
+                </div>
                 <Text data-testid="payment-amount">
                   {isStripeLike(payment.provider_id) && payment.data?.card_last4
                     ? `**** **** **** ${payment.data.card_last4}`

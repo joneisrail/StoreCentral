@@ -6,6 +6,18 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 
+const formatStatus = (value: string) => {
+  const text = value.split("_").join(" ")
+  return text.slice(0, 1).toUpperCase() + text.slice(1)
+}
+
+// Delivered orders read as done, cancelled ones as inactive, the rest as live.
+const statusTone = (value: string) => {
+  if (value === "delivered" || value === "fulfilled") return "text-success"
+  if (value === "canceled" || value === "cancelled") return "text-warm-grey"
+  return "text-gold-deep"
+}
+
 type OrderCardProps = {
   order: HttpTypes.StoreOrder
 }
@@ -24,11 +36,21 @@ const OrderCard = ({ order }: OrderCardProps) => {
   }, [order])
 
   return (
-    <div className="bg-paper flex flex-col" data-testid="order-card">
-      <div className="font-serif uppercase text-large-semi text-charcoal mb-1">
-        #<span data-testid="order-display-id">{order.display_id}</span>
+    <div className="flex flex-col" data-testid="order-card">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="font-serif font-light text-xl text-charcoal">
+          #<span data-testid="order-display-id">{order.display_id}</span>
+        </div>
+        {order.fulfillment_status && (
+          <span
+            className={`inline-flex items-center rounded-full bg-line px-3 py-1 text-small-regular ${statusTone(order.fulfillment_status)}`}
+            data-testid="order-status-badge"
+          >
+            {formatStatus(order.fulfillment_status)}
+          </span>
+        )}
       </div>
-      <div className="flex flex-wrap items-center divide-x divide-line text-small-regular text-charcoal">
+      <div className="flex flex-wrap items-center divide-x divide-line text-small-regular text-warm-grey">
         <span className="pr-2" data-testid="order-created-at">
           {new Date(order.created_at).toDateString()}
         </span>
@@ -80,7 +102,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
       </div>
       <div className="flex justify-end">
         <LocalizedClientLink href={`/account/orders/details/${order.id}`}>
-          <Button data-testid="order-details-link" variant="secondary" className="lg:min-h-[44px]">
+          <Button data-testid="order-details-link" variant="secondary">
             See details
           </Button>
         </LocalizedClientLink>

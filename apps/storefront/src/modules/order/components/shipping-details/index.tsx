@@ -1,7 +1,7 @@
 import { convertToLocale } from "@lib/util/money"
 import { type OrderTracking, safeTrackingUrl } from "@lib/util/tracking"
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Text } from "@modules/common/components/ui"
+import { Text } from "@modules/common/components/ui"
 
 import Divider from "@modules/common/components/divider"
 
@@ -83,9 +83,7 @@ const Tracking = ({ tracking }: { tracking: OrderTracking[] }) => {
 const ShippingDetails = ({ order, tracking = [] }: ShippingDetailsProps) => {
   return (
     <div>
-      <Heading level="h2" className="flex flex-row text-2xl my-6 text-charcoal">
-        Delivery
-      </Heading>
+      <h2 className="font-serif font-light text-2xl text-charcoal mt-8 mb-6">Delivery</h2>
       <div className="flex flex-col small:flex-row items-start gap-x-8 gap-y-6">
         <div
           className="flex flex-col w-full small:w-1/3 min-w-0 break-words"

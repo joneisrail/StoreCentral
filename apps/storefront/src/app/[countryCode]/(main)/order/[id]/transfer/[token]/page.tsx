@@ -1,4 +1,4 @@
-import { Heading, Text } from "@modules/common/components/ui"
+import { Text } from "@modules/common/components/ui"
 import TransferActions from "@modules/order/components/transfer-actions"
 import TransferImage from "@modules/order/components/transfer-image"
 
@@ -10,12 +10,12 @@ export default async function TransferPage({
   const { id, token } = params
 
   return (
-    <div className="flex flex-col gap-y-4 items-start w-2/5 mx-auto mt-10 mb-20">
+    <div className="flex flex-col gap-y-4 items-start w-full max-w-md mx-auto mt-10 mb-20 px-4 min-w-0">
       <TransferImage />
       <div className="flex flex-col gap-y-6">
-        <Heading level="h1" className="text-xl text-charcoal">
+        <h1 className="font-serif font-light text-3xl text-charcoal">
           Transfer request for order {id}
-        </Heading>
+        </h1>
         <Text className="text-warm-grey">
           You&#39;ve received a request to transfer ownership of your order ({id}).
           If you agree to this request, you can approve the transfer by clicking

@@ -49,7 +49,7 @@ const AddAddress = ({
   return (
     <>
       <button
-        className="border border-line-strong bg-paper text-charcoal rounded-rounded p-5 min-h-[220px] h-full w-full flex flex-col justify-between hover:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep"
+        className="border border-line-strong bg-paper text-charcoal rounded-soft p-5 min-h-[220px] h-full w-full flex flex-col justify-between hover:bg-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep"
         onClick={open}
         data-testid="add-address-button"
       >
@@ -151,7 +151,6 @@ const AddAddress = ({
                 type="reset"
                 variant="secondary"
                 onClick={close}
-                className="h-11"
                 data-testid="cancel-button"
               >
                 Cancel

@@ -25,7 +25,7 @@ export default async function ResetPasswordPage({
   const params = await searchParams
 
   return (
-    <div className="w-full flex justify-start px-8 py-8">
+    <div className="w-full flex justify-center py-4 small:py-8">
       <ResetPassword token={first(params.token)} email={first(params.email)} />
     </div>
   )

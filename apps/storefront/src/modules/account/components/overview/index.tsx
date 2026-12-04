@@ -1,5 +1,3 @@
-import { Container } from "@modules/common/components/ui"
-
 import ChevronDown from "@modules/common/icons/chevron-down"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { convertToLocale } from "@lib/util/money"
@@ -10,126 +8,123 @@ type OverviewProps = {
   orders: HttpTypes.StoreOrder[] | null
 }
 
+const SECTION_H2 = "font-serif font-light text-xl text-charcoal"
+const STAT = "font-serif font-light text-4xl leading-none text-charcoal"
+const STAT_LABEL = "uppercase text-small-regular text-warm-grey"
+
 const Overview = ({ customer, orders }: OverviewProps) => {
   return (
     <div data-testid="overview-page-wrapper">
-      <div className="hidden small:block">
-        <div className="font-serif text-xl-semi text-charcoal flex flex-wrap justify-between items-center gap-x-4 gap-y-2 mb-4">
+      <div className="flex flex-wrap justify-between items-end gap-x-4 gap-y-2 mb-6">
+        <h1 className="font-serif font-light text-3xl text-charcoal break-words min-w-0">
           <span data-testid="welcome-message" data-value={customer?.first_name}>
             Hello {customer?.first_name}
           </span>
-          <span className="text-small-regular text-charcoal break-words min-w-0">
-            Signed in as:{" "}
-            <span
-              className="font-semibold break-words"
-              data-testid="customer-email"
-              data-value={customer?.email}
-            >
-              {customer?.email}
-            </span>
+        </h1>
+        <p className="text-small-regular text-warm-grey break-words min-w-0">
+          Signed in as:{" "}
+          <span
+            className="text-charcoal break-words"
+            data-testid="customer-email"
+            data-value={customer?.email}
+          >
+            {customer?.email}
           </span>
-        </div>
-        <div className="flex flex-col py-8 border-t border-line">
-          <div className="flex flex-col gap-y-4 h-full col-span-1 row-span-2 flex-1">
-            <div className="flex flex-wrap items-start gap-x-16 gap-y-4 mb-6">
-              <div className="flex flex-col gap-y-4">
-                <h3 className="font-serif text-large-semi text-charcoal">Profile</h3>
-                <div className="flex items-end gap-x-2">
-                  <span
-                    className="text-3xl-semi leading-none"
-                    data-testid="customer-profile-completion"
-                    data-value={getProfileCompletion(customer)}
-                  >
-                    {getProfileCompletion(customer)}%
-                  </span>
-                  <span className="uppercase text-base-regular text-warm-grey">
-                    Completed
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-y-4">
-                <h3 className="font-serif text-large-semi text-charcoal">Addresses</h3>
-                <div className="flex items-end gap-x-2">
-                  <span
-                    className="text-3xl-semi leading-none"
-                    data-testid="addresses-count"
-                    data-value={customer?.addresses?.length || 0}
-                  >
-                    {customer?.addresses?.length || 0}
-                  </span>
-                  <span className="uppercase text-base-regular text-warm-grey">
-                    Saved
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-y-4">
-              <div className="flex items-center gap-x-2">
-                <h3 className="font-serif text-large-semi text-charcoal">Recent orders</h3>
-              </div>
-              <ul
-                className="flex flex-col gap-y-4"
-                data-testid="orders-wrapper"
+        </p>
+      </div>
+      <div className="flex flex-col gap-y-8 py-8 border-t border-line">
+        <div className="flex flex-wrap items-start gap-x-16 gap-y-6">
+          <section className="flex flex-col gap-y-3">
+            <h2 className={SECTION_H2}>Profile</h2>
+            <div className="flex items-end gap-x-2">
+              <span
+                className={STAT}
+                data-testid="customer-profile-completion"
+                data-value={getProfileCompletion(customer)}
               >
-                {orders && orders.length > 0 ? (
-                  orders.slice(0, 5).map((order) => {
-                    return (
-                      <li
-                        key={order.id}
-                        data-testid="order-wrapper"
-                        data-value={order.id}
-                      >
-                        <LocalizedClientLink
-                          href={`/account/orders/details/${order.id}`}
-                        >
-                          <Container className="bg-ivory flex justify-between items-center gap-x-2 p-4 text-charcoal">
-                            <div className="grid grid-cols-3 grid-rows-2 text-small-regular gap-x-4 flex-1 min-w-0 break-words">
-                              <span className="font-semibold">Date placed</span>
-                              <span className="font-semibold">
-                                Order number
-                              </span>
-                              <span className="font-semibold">
-                                Total amount
-                              </span>
-                              <span data-testid="order-created-date">
-                                {new Date(order.created_at).toDateString()}
-                              </span>
-                              <span
-                                data-testid="order-id"
-                                data-value={order.display_id}
-                              >
-                                #{order.display_id}
-                              </span>
-                              <span data-testid="order-amount">
-                                {convertToLocale({
-                                  amount: order.total,
-                                  currency_code: order.currency_code,
-                                })}
-                              </span>
-                            </div>
-                            <button
-                              className="flex items-center justify-between min-h-[44px] min-w-[44px]"
-                              data-testid="open-order-button"
-                            >
-                              <span className="sr-only">
-                                Go to order #{order.display_id}
-                              </span>
-                              <ChevronDown className="-rotate-90" />
-                            </button>
-                          </Container>
-                        </LocalizedClientLink>
-                      </li>
-                    )
-                  })
-                ) : (
-                  <span data-testid="no-orders-message">No recent orders</span>
-                )}
-              </ul>
+                {getProfileCompletion(customer)}%
+              </span>
+              <span className={STAT_LABEL}>Completed</span>
             </div>
-          </div>
+          </section>
+
+          <section className="flex flex-col gap-y-3">
+            <h2 className={SECTION_H2}>Addresses</h2>
+            <div className="flex items-end gap-x-2">
+              <span
+                className={STAT}
+                data-testid="addresses-count"
+                data-value={customer?.addresses?.length || 0}
+              >
+                {customer?.addresses?.length || 0}
+              </span>
+              <span className={STAT_LABEL}>Saved</span>
+            </div>
+          </section>
         </div>
+
+        <section className="flex flex-col gap-y-4 border-t border-line pt-8">
+          <h2 className={SECTION_H2}>Recent orders</h2>
+          <ul
+            className="flex flex-col border-t border-line"
+            data-testid="orders-wrapper"
+          >
+            {orders && orders.length > 0 ? (
+              orders.slice(0, 5).map((order) => {
+                return (
+                  <li
+                    key={order.id}
+                    className="border-b border-line"
+                    data-testid="order-wrapper"
+                    data-value={order.id}
+                  >
+                    <LocalizedClientLink
+                      href={`/account/orders/details/${order.id}`}
+                      className="flex min-h-[44px] items-center justify-between gap-x-2 py-4 text-charcoal hover:text-gold-deep"
+                    >
+                      <div className="grid grid-cols-3 grid-rows-2 text-small-regular gap-x-4 flex-1 min-w-0 break-words">
+                        <span className="text-warm-grey">Date placed</span>
+                        <span className="text-warm-grey">Order number</span>
+                        <span className="text-warm-grey">Total amount</span>
+                        <span data-testid="order-created-date">
+                          {new Date(order.created_at).toDateString()}
+                        </span>
+                        <span
+                          data-testid="order-id"
+                          data-value={order.display_id}
+                        >
+                          #{order.display_id}
+                        </span>
+                        <span data-testid="order-amount">
+                          {convertToLocale({
+                            amount: order.total,
+                            currency_code: order.currency_code,
+                          })}
+                        </span>
+                      </div>
+                      <span
+                        className="flex items-center justify-center min-h-[44px] min-w-[44px]"
+                        data-testid="open-order-button"
+                      >
+                        <span className="sr-only">
+                          Go to order #{order.display_id}
+                        </span>
+                        <ChevronDown className="-rotate-90" />
+                      </span>
+                    </LocalizedClientLink>
+                  </li>
+                )
+              })
+            ) : (
+              <li
+                className="py-4 text-base-regular text-warm-grey"
+                data-testid="no-orders-message"
+              >
+                No recent orders
+              </li>
+            )}
+          </ul>
+        </section>
       </div>
     </div>
   )

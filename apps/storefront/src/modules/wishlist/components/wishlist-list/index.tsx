@@ -1,7 +1,7 @@
 "use client"
 
-import { WISHLIST_EMPTY_TEXT } from "@lib/util/wishlist-text"
 import type { ReactNode } from "react"
+import WishlistEmpty from "../wishlist-empty"
 import { useWishlistState } from "../wishlist-provider"
 
 /**
@@ -20,11 +20,7 @@ export default function WishlistList({
   const none =
     signedIn && status === "ready" && !productIds.some((id) => ids.includes(id))
   if (none) {
-    return (
-      <p className="text-base text-warm-grey" data-testid="wishlist-empty">
-        {WISHLIST_EMPTY_TEXT}
-      </p>
-    )
+    return <WishlistEmpty />
   }
   return (
     <ul

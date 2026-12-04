@@ -15,6 +15,16 @@ vi.mock("@modules/products/components/product-preview", () => ({
   ),
 }))
 
+vi.mock("@modules/common/components/localized-client-link", () => ({
+  default: ({
+    children,
+    href,
+  }: {
+    children: React.ReactNode
+    href: string
+  }) => <a href={href}>{children}</a>,
+}))
+
 import WishlistGrid from "./index"
 
 beforeEach(() => {
@@ -25,7 +35,11 @@ afterEach(() => cleanup())
 describe("WishlistGrid", () => {
   it("shows the empty state without fetching products", async () => {
     render(await WishlistGrid({ productIds: [], countryCode: "us" }))
-    expect(document.body.textContent).toBe("Your wishlist is empty.")
+    const empty = document.querySelector('[data-testid="wishlist-empty"]')
+    expect(empty?.querySelector("p")?.textContent).toBe("Your wishlist is empty.")
+    expect(empty?.querySelector('a[href="/store"]')?.textContent).toBe(
+      "Start shopping"
+    )
     expect(listProducts).not.toHaveBeenCalled()
   })
 
@@ -73,7 +87,7 @@ describe("WishlistGrid", () => {
   it("shows the empty state when no saved product exists any more", async () => {
     listProducts.mockResolvedValue({ response: { products: [], count: 0 } })
     render(await WishlistGrid({ productIds: ["gone"], countryCode: "us" }))
-    expect(document.body.textContent).toBe("Your wishlist is empty.")
+    expect(document.querySelector("[data-testid=wishlist-empty] p")?.textContent).toBe("Your wishlist is empty.")
   })
 })
 

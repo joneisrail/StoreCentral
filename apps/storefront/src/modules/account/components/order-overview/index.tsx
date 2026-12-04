@@ -1,7 +1,5 @@
 "use client"
 
-import { Button } from "@modules/common/components/ui"
-
 import OrderCard from "../order-card"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
@@ -9,11 +7,11 @@ import { HttpTypes } from "@medusajs/types"
 const OrderOverview = ({ orders }: { orders: HttpTypes.StoreOrder[] }) => {
   if (orders?.length) {
     return (
-      <div className="flex flex-col gap-y-8 w-full">
+      <div className="flex flex-col w-full border-t border-line">
         {orders.map((o) => (
           <div
             key={o.id}
-            className="border-b border-line pb-6 last:pb-0 last:border-none"
+            className="border-b border-line py-6"
           >
             <OrderCard order={o} />
           </div>
@@ -24,20 +22,20 @@ const OrderOverview = ({ orders }: { orders: HttpTypes.StoreOrder[] }) => {
 
   return (
     <div
-      className="w-full flex flex-col items-center gap-y-4"
+      className="w-full flex flex-col items-center gap-y-4 border-t border-line py-12 text-center"
       data-testid="no-orders-container"
     >
-      <h2 className="font-serif text-large-semi text-charcoal">Nothing to see here</h2>
-      <p className="text-base-regular text-charcoal text-center">
-        You don&apos;t have any orders yet, let us change that {":)"}
+      <h2 className="font-serif font-light text-2xl text-charcoal">No orders yet</h2>
+      <p className="text-base-regular text-warm-grey">
+        When you place an order it will appear here.
       </p>
-      <div className="mt-4">
-        <LocalizedClientLink href="/" passHref>
-          <Button data-testid="continue-shopping-button" className="lg:min-h-[44px]">
-            Continue shopping
-          </Button>
-        </LocalizedClientLink>
-      </div>
+      <LocalizedClientLink
+        href="/store"
+        className="inline-flex min-h-[44px] items-center rounded-soft text-charcoal underline underline-offset-4 hover:text-gold-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+        data-testid="continue-shopping-button"
+      >
+        Start shopping
+      </LocalizedClientLink>
     </div>
   )
 }

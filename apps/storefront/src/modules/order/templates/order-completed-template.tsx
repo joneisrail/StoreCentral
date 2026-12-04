@@ -1,4 +1,3 @@
-import { Heading } from "@modules/common/components/ui"
 import { cookies as nextCookies } from "next/headers"
 
 import CartTotals from "@modules/common/components/cart-totals"
@@ -26,20 +25,15 @@ export default async function OrderCompletedTemplate({
       <div className="content-container flex flex-col justify-center items-center gap-y-10 max-w-4xl h-full w-full">
         {isOnboarding && <OnboardingCta orderId={order.id} />}
         <div
-          className="flex flex-col gap-4 max-w-4xl h-full bg-paper w-full py-10"
+          className="flex flex-col gap-y-8 max-w-4xl h-full w-full py-10 min-w-0 break-words"
           data-testid="order-complete-container"
         >
-          <Heading
-            level="h1"
-            className="flex flex-col gap-y-3 text-charcoal text-3xl mb-4"
-          >
+          <h1 className="font-serif font-light text-3xl text-charcoal flex flex-col gap-y-2">
             <span>Thank you!</span>
             <span>Your order was placed successfully.</span>
-          </Heading>
+          </h1>
           <OrderDetails order={order} />
-          <Heading level="h2" className="flex flex-row text-3xl-regular text-charcoal">
-            Summary
-          </Heading>
+          <h2 className="font-serif font-light text-2xl text-charcoal">Summary</h2>
           <Items order={order} />
           <CartTotals totals={order} />
           <ShippingDetails order={order} />

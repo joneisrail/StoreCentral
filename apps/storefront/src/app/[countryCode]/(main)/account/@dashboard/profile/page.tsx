@@ -32,8 +32,8 @@ export default async function Profile() {
   return (
     <div className="w-full" data-testid="profile-page-wrapper">
       <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="font-serif text-2xl-semi text-charcoal">Profile</h1>
-        <p className="text-base-regular text-charcoal">
+        <h1 className="font-serif font-light text-3xl text-charcoal">Profile</h1>
+        <p className="text-base-regular text-warm-grey">
           View and update your profile information, including your name, email,
           and phone number. You can also update your billing address, or change
           your password.

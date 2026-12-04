@@ -11,6 +11,16 @@ vi.mock("@lib/data/wishlist", () => ({
   mergeGuestWishlistAction: vi.fn(),
 }))
 
+vi.mock("@modules/common/components/localized-client-link", () => ({
+  default: ({
+    children,
+    href,
+  }: {
+    children: React.ReactNode
+    href: string
+  }) => <a href={href}>{children}</a>,
+}))
+
 import WishlistButton from "../wishlist-button"
 import WishlistItem from "../wishlist-item"
 import { WishlistProvider } from "../wishlist-provider"
@@ -51,6 +61,9 @@ describe("WishlistList", () => {
     })
     expect(cards()).toBe(0)
     expect(document.body.textContent).toContain(EMPTY)
+    expect(
+      document.querySelector('[data-testid="wishlist-empty"] a[href="/store"]')
+    ).not.toBeNull()
   })
 
   it("does not show the empty text while the list is still loading", async () => {

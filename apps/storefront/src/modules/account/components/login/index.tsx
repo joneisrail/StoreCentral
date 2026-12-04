@@ -15,16 +15,16 @@ const Login = ({ setCurrentView }: Props) => {
 
   return (
     <div
-      className="max-w-sm w-full flex flex-col items-center"
+      className="mx-auto w-full max-w-md bg-paper border border-line rounded-soft p-8 flex flex-col items-center"
       data-testid="login-page"
     >
-      <h1 className="font-serif text-large-semi uppercase mb-6">Welcome back</h1>
-      <p className="text-center text-base-regular text-charcoal mb-8">
+      <h1 className="font-serif font-light text-3xl text-charcoal mb-4 text-center">Welcome back</h1>
+      <p className="text-center text-base-regular text-warm-grey mb-8">
         Sign in to access an enhanced shopping experience.
       </p>
       {message?.state === "verification_required" && (
         <div
-          className="w-full mb-6 text-center text-base-regular text-charcoal bg-ivory border border-line-strong rounded-rounded p-4"
+          className="w-full mb-6 text-center text-base-regular text-charcoal bg-ivory border border-line-strong rounded-soft p-4"
           data-testid="login-verification-message"
         >
           We sent a verification link to <strong>{message.email}</strong>.
@@ -70,7 +70,7 @@ const Login = ({ setCurrentView }: Props) => {
         Not a member?{" "}
         <button
           onClick={() => setCurrentView(LOGIN_VIEW.REGISTER)}
-          className="inline-flex items-center min-h-[44px] underline"
+          className="inline-flex items-center min-h-[44px] underline hover:text-gold-deep"
           data-testid="register-button"
         >
           Join us

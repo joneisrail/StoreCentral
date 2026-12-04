@@ -45,10 +45,10 @@ const AccountInfo = ({
     <div className="text-small-regular" data-testid={dataTestid}>
       <div className="flex items-end justify-between gap-x-4">
         <div className="flex flex-col min-w-0">
-          <span className="uppercase text-charcoal">{label}</span>
-          <div className="flex items-center flex-1 basis-0 justify-end gap-x-4">
+          <h2 className="font-serif font-light text-xl text-charcoal">{label}</h2>
+          <div className="flex items-center flex-1 basis-0 justify-start gap-x-4 mt-1 text-charcoal">
             {typeof currentInfo === "string" ? (
-              <span className="font-semibold break-words min-w-0" data-testid="current-info">{currentInfo}</span>
+              <span className="break-words min-w-0" data-testid="current-info">{currentInfo}</span>
             ) : (
               currentInfo
             )}
@@ -57,7 +57,7 @@ const AccountInfo = ({
         <div>
           <Button
             variant="secondary"
-            className="w-24 py-1"
+            className="w-24"
             onClick={handleToggle}
             type={state ? "reset" : "button"}
             data-testid="edit-button"
@@ -73,7 +73,7 @@ const AccountInfo = ({
         <Disclosure.Panel
           static
           className={clx(
-            "transition-[max-height,opacity] duration-300 ease-in-out overflow-hidden",
+            "motion-safe:transition-[max-height,opacity] motion-safe:duration-300 ease-in-out overflow-hidden",
             {
               "max-h-[1000px] opacity-100": isSuccess,
               "max-h-0 opacity-0": !isSuccess,
@@ -92,7 +92,7 @@ const AccountInfo = ({
         <Disclosure.Panel
           static
           className={clx(
-            "transition-[max-height,opacity] duration-300 ease-in-out overflow-hidden",
+            "motion-safe:transition-[max-height,opacity] motion-safe:duration-300 ease-in-out overflow-hidden",
             {
               "max-h-[1000px] opacity-100": isError,
               "max-h-0 opacity-0": !isError,
@@ -110,7 +110,7 @@ const AccountInfo = ({
         <Disclosure.Panel
           static
           className={clx(
-            "transition-[max-height,opacity] duration-300 ease-in-out overflow-visible",
+            "motion-safe:transition-[max-height,opacity] motion-safe:duration-300 ease-in-out overflow-visible",
             {
               "max-h-[1000px] opacity-100": state,
               "max-h-0 opacity-0": !state,

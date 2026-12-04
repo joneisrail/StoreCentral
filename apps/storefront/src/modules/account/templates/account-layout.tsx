@@ -19,16 +19,16 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({
 
   return (
     <div className="flex-1 small:py-12" data-testid="account-page">
-      <div className="flex-1 content-container h-full max-w-5xl mx-auto bg-paper flex flex-col min-w-0">
-        <div className="grid grid-cols-1  small:grid-cols-[240px_minmax(0,1fr)] py-12">
+      <div className="flex-1 content-container h-full max-w-5xl mx-auto flex flex-col min-w-0">
+        <div className="grid grid-cols-1  small:grid-cols-[240px_minmax(0,1fr)] gap-y-8 small:gap-x-12 py-12">
           <div>{customer && <AccountNav customer={customer} />}</div>
           <div className="flex-1 min-w-0 break-words">{children}</div>
         </div>
         {customerServiceHref && (
           <div className="flex flex-col small:flex-row items-end justify-between small:border-t border-line py-12 gap-8">
             <div>
-              <h3 className="font-serif text-xl-semi text-charcoal mb-4">Got questions?</h3>
-              <span className="txt-medium">
+              <h2 className="font-serif font-light text-2xl text-charcoal mb-4">Got questions?</h2>
+              <span className="txt-medium text-warm-grey">
                 You can find frequently asked questions and answers on our
                 customer service page.
               </span>

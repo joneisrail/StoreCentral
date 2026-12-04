@@ -21,9 +21,9 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
   tracking = [],
 }) => {
   return (
-    <div className="flex flex-col justify-center gap-y-4">
+    <div className="flex flex-col justify-center gap-y-6">
       <div className="flex flex-wrap gap-2 justify-between items-center">
-        <h1 className="font-serif text-2xl-semi text-charcoal">Order details</h1>
+        <h1 className="font-serif font-light text-3xl text-charcoal">Order details</h1>
         <LocalizedClientLink
           href="/account/orders"
           className="flex gap-2 items-center min-h-[44px] text-warm-grey hover:text-gold-deep"
@@ -33,7 +33,7 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
         </LocalizedClientLink>
       </div>
       <div
-        className="flex flex-col gap-4 h-full bg-paper w-full min-w-0 break-words"
+        className="flex flex-col gap-y-8 h-full w-full min-w-0 break-words"
         data-testid="order-details-container"
       >
         <OrderDetails order={order} showStatus />

@@ -21,19 +21,19 @@ const Register = ({ setCurrentView, storeName }: Props) => {
 
   return (
     <div
-      className="max-w-sm flex flex-col items-center"
+      className="mx-auto w-full max-w-md bg-paper border border-line rounded-soft p-8 flex flex-col items-center"
       data-testid="register-page"
     >
-      <h1 className="font-serif text-large-semi uppercase mb-6">
+      <h1 className="font-serif font-light text-3xl text-charcoal mb-4 text-center">
         Become a {storeName} Member
       </h1>
-      <p className="text-center text-base-regular text-charcoal mb-4">
+      <p className="text-center text-base-regular text-warm-grey mb-6">
         Create your {storeName} Member profile, and get access to an enhanced
         shopping experience.
       </p>
       {message?.state === "verification_required" && (
         <div
-          className="w-full mb-4 text-center text-base-regular text-charcoal bg-ivory border border-line-strong rounded-rounded p-4"
+          className="w-full mb-4 text-center text-base-regular text-charcoal bg-ivory border border-line-strong rounded-soft p-4"
           data-testid="register-verification-message"
         >
           We sent a verification link to <strong>{message.email}</strong>.

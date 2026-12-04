@@ -1,4 +1,3 @@
-import { Heading } from "@modules/common/components/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { getSitePageHref } from "@lib/content/site-pages"
 import React from "react"
@@ -9,8 +8,8 @@ const Help = () => {
   if (!contactHref) return null
 
   return (
-    <div className="mt-6">
-      <Heading className="text-large-semi text-charcoal">Need help?</Heading>
+    <div className="border-t border-line pt-6">
+      <h2 className="font-serif font-light text-2xl text-charcoal">Need help?</h2>
       <div className="text-base-regular text-charcoal my-2">
         <ul className="gap-y-2 flex flex-col">
           <li>

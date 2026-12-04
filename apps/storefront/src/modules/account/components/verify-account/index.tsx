@@ -34,10 +34,10 @@ const VerifyAccount = () => {
 
   return (
     <div
-      className="max-w-sm w-full flex flex-col items-center text-center gap-y-4"
+      className="mx-auto w-full max-w-md bg-paper border border-line rounded-soft p-8 flex flex-col items-center text-center gap-y-4"
       data-testid="verify-account-page"
     >
-      <h1 className="font-serif text-large-semi uppercase">Email verification</h1>
+      <h1 className="font-serif font-light text-3xl text-charcoal">Email verification</h1>
 
       {state === "verifying" && (
         <p className="text-base-regular text-charcoal">

@@ -24,7 +24,7 @@ export default async function WishlistPage(props: {
   return (
     <div className="w-full" data-testid="wishlist-page-wrapper">
       <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="font-serif text-2xl text-charcoal">Wishlist</h1>
+        <h1 className="font-serif font-light text-3xl text-charcoal">Wishlist</h1>
       </div>
       {result.ok ? (
         <WishlistGrid
@@ -32,7 +32,7 @@ export default async function WishlistPage(props: {
           countryCode={countryCode}
         />
       ) : (
-        <p role="alert" className="text-base text-charcoal">
+        <p role="alert" className="text-base text-error">
           {result.error}
         </p>
       )}

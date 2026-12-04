@@ -43,10 +43,10 @@ const ResetPassword = ({ token, email }: Props) => {
 
   return (
     <div
-      className="max-w-sm w-full flex flex-col items-center"
+      className="mx-auto w-full max-w-md bg-paper border border-line rounded-soft p-8 flex flex-col items-center"
       data-testid="reset-password-page"
     >
-      <h1 className="font-serif text-2xl text-charcoal mb-4">
+      <h1 className="font-serif font-light text-3xl text-charcoal mb-4 text-center">
         Choose a new password
       </h1>
       {linkInvalid || tokenRejected ? (

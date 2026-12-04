@@ -33,10 +33,10 @@ export default async function Addresses(props: {
   return (
     <div className="w-full" data-testid="addresses-page-wrapper">
       <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="font-serif text-2xl-semi text-charcoal">
+        <h1 className="font-serif font-light text-3xl text-charcoal">
           Shipping Addresses
         </h1>
-        <p className="text-base-regular text-charcoal">
+        <p className="text-base-regular text-warm-grey">
           View and update your shipping addresses, you can add as many as you
           like. Saving your addresses will make them available during checkout.
         </p>

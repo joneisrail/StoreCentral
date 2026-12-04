@@ -21,10 +21,10 @@ const ForgotPassword = ({ available = true }: { available?: boolean }) => {
 
   return (
     <div
-      className="max-w-sm w-full flex flex-col items-center"
+      className="mx-auto w-full max-w-md bg-paper border border-line rounded-soft p-8 flex flex-col items-center"
       data-testid="forgot-password-page"
     >
-      <h1 className="font-serif text-2xl text-charcoal mb-4">
+      <h1 className="font-serif font-light text-3xl text-charcoal mb-4 text-center">
         Reset your password
       </h1>
       <p className="text-center text-base-regular text-warm-grey mb-8">
@@ -34,7 +34,7 @@ const ForgotPassword = ({ available = true }: { available?: boolean }) => {
       {!available ? (
         <p
           role="alert"
-          className="w-full text-center text-base-regular text-charcoal bg-paper border border-line-strong rounded-base p-4"
+          className="w-full text-center text-base-regular text-charcoal bg-paper border border-line-strong rounded-soft p-4"
           data-testid="forgot-password-unavailable"
         >
           {ACCOUNT_ERROR_MESSAGES.reset_unavailable}
@@ -42,7 +42,7 @@ const ForgotPassword = ({ available = true }: { available?: boolean }) => {
       ) : result?.ok ? (
         <p
           role="status"
-          className="w-full text-center text-base-regular text-charcoal bg-paper border border-line-strong rounded-base p-4"
+          className="w-full text-center text-base-regular text-charcoal bg-paper border border-line-strong rounded-soft p-4"
           data-testid="forgot-password-sent"
         >
           {result.message}
@@ -63,7 +63,7 @@ const ForgotPassword = ({ available = true }: { available?: boolean }) => {
           />
           <SubmitButton
             data-testid="forgot-password-submit"
-            className="w-full mt-6 h-11"
+            className="w-full mt-6"
           >
             Send reset link
           </SubmitButton>

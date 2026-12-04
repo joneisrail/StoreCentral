@@ -28,8 +28,8 @@ export default async function Orders() {
   return (
     <div className="w-full" data-testid="orders-page-wrapper">
       <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="font-serif text-2xl-semi text-charcoal">Orders</h1>
-        <p className="text-base-regular text-charcoal">
+        <h1 className="font-serif font-light text-3xl text-charcoal">Orders</h1>
+        <p className="text-base-regular text-warm-grey">
           View your previous orders and their status. You can also create
           returns or exchanges for your orders if needed.
         </p>

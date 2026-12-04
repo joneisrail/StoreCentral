@@ -13,7 +13,7 @@ import Package from "@modules/common/icons/package"
 import User from "@modules/common/icons/user"
 
 const AccountNav = ({
-  customer,
+  customer: _customer,
 }: {
   customer: HttpTypes.StoreCustomer | null
 }) => {
@@ -39,15 +39,12 @@ const AccountNav = ({
           </LocalizedClientLink>
         ) : (
           <>
-            <div className="font-serif text-xl-semi text-charcoal mb-4 px-8 break-words">
-              Hello {customer?.first_name}
-            </div>
             <div className="text-base-regular">
-              <ul>
+              <ul className="border-t border-line">
                 <li>
                   <LocalizedClientLink
                     href="/account/profile"
-                    className="flex items-center justify-between py-4 min-h-[44px] border-b border-line px-8 text-charcoal"
+                    className="flex items-center justify-between py-2 min-h-[44px] border-b border-line text-charcoal"
                     data-testid="profile-link"
                   >
                     <>
@@ -62,7 +59,7 @@ const AccountNav = ({
                 <li>
                   <LocalizedClientLink
                     href="/account/addresses"
-                    className="flex items-center justify-between py-4 min-h-[44px] border-b border-line px-8 text-charcoal"
+                    className="flex items-center justify-between py-2 min-h-[44px] border-b border-line text-charcoal"
                     data-testid="addresses-link"
                   >
                     <>
@@ -77,7 +74,7 @@ const AccountNav = ({
                 <li>
                   <LocalizedClientLink
                     href="/account/orders"
-                    className="flex items-center justify-between py-4 min-h-[44px] border-b border-line px-8 text-charcoal"
+                    className="flex items-center justify-between py-2 min-h-[44px] border-b border-line text-charcoal"
                     data-testid="orders-link"
                   >
                     <div className="flex items-center gap-x-2">
@@ -90,7 +87,7 @@ const AccountNav = ({
                 <li>
                   <LocalizedClientLink
                     href="/account/wishlist"
-                    className="flex items-center justify-between py-4 min-h-[44px] border-b border-line px-8 text-charcoal"
+                    className="flex items-center justify-between py-2 min-h-[44px] border-b border-line text-charcoal"
                     data-testid="wishlist-link"
                   >
                     <div className="flex items-center gap-x-2">
@@ -102,7 +99,7 @@ const AccountNav = ({
                 <li>
                   <button
                     type="button"
-                    className="flex items-center justify-between py-4 min-h-[44px] border-b border-line px-8 text-charcoal w-full"
+                    className="flex items-center justify-between py-2 min-h-[44px] border-b border-line text-charcoal w-full"
                     onClick={handleLogout}
                     data-testid="logout-button"
                   >
@@ -121,11 +118,11 @@ const AccountNav = ({
       <div className="hidden small:block" data-testid="account-nav">
         <div>
           <div className="pb-4">
-            <h3 className="font-serif text-large-semi text-charcoal">Account</h3>
+            <p className="font-serif font-light text-2xl text-charcoal">Account</p>
           </div>
           <div className="text-base-regular">
-            <ul className="flex mb-0 justify-start items-start flex-col gap-y-4">
-              <li>
+            <ul className="flex flex-col border-t border-line">
+              <li className="border-b border-line">
                 <AccountNavLink
                   href="/account"
                   route={route!}
@@ -134,7 +131,7 @@ const AccountNav = ({
                   Overview
                 </AccountNavLink>
               </li>
-              <li>
+              <li className="border-b border-line">
                 <AccountNavLink
                   href="/account/profile"
                   route={route!}
@@ -143,7 +140,7 @@ const AccountNav = ({
                   Profile
                 </AccountNavLink>
               </li>
-              <li>
+              <li className="border-b border-line">
                 <AccountNavLink
                   href="/account/addresses"
                   route={route!}
@@ -152,7 +149,7 @@ const AccountNav = ({
                   Addresses
                 </AccountNavLink>
               </li>
-              <li>
+              <li className="border-b border-line">
                 <AccountNavLink
                   href="/account/orders"
                   route={route!}
@@ -161,7 +158,7 @@ const AccountNav = ({
                   Orders
                 </AccountNavLink>
               </li>
-              <li>
+              <li className="border-b border-line">
                 <AccountNavLink
                   href="/account/wishlist"
                   route={route!}
@@ -170,10 +167,10 @@ const AccountNav = ({
                   Wishlist
                 </AccountNavLink>
               </li>
-              <li className="text-charcoal">
+              <li className="border-b border-line">
                 <button
                   type="button"
-                  className="inline-flex items-center min-h-[44px] hover:text-gold-deep"
+                  className="flex w-full items-center min-h-[44px] border-l-2 border-transparent pl-4 text-left text-warm-grey hover:text-charcoal"
                   onClick={handleLogout}
                   data-testid="logout-button"
                 >
@@ -205,9 +202,13 @@ const AccountNavLink = ({
   return (
     <LocalizedClientLink
       href={href}
-      className={clx("inline-flex items-center min-h-[44px] text-warm-grey hover:text-charcoal", {
-        "text-charcoal font-semibold": active,
-      })}
+      className={clx(
+        "flex w-full items-center min-h-[44px] border-l-2 pl-4 transition-colors motion-reduce:transition-none",
+        active
+          ? "border-gold-deep text-charcoal"
+          : "border-transparent text-warm-grey hover:text-charcoal"
+      )}
+      aria-current={active ? "page" : undefined}
       data-testid={dataTestId}
     >
       {children}

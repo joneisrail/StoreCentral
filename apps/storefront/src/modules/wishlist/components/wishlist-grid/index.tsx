@@ -4,7 +4,7 @@ import {
   WISHLIST_LIST_CAP,
   WISHLIST_PRODUCT_CHUNK,
 } from "@lib/util/wishlist-limits"
-import { WISHLIST_EMPTY_TEXT } from "@lib/util/wishlist-text"
+import WishlistEmpty from "../wishlist-empty"
 import WishlistItem from "../wishlist-item"
 import WishlistList from "../wishlist-list"
 import ProductPreview from "@modules/products/components/product-preview"
@@ -48,9 +48,7 @@ export default async function WishlistGrid({
 
   if (!region || products.length === 0) {
     return (
-      <p className="text-base text-warm-grey" data-testid="wishlist-empty">
-        {WISHLIST_EMPTY_TEXT}
-      </p>
+      <WishlistEmpty />
     )
   }
 
