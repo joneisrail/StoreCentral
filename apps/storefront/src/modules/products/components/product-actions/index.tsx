@@ -131,10 +131,12 @@ export default function ProductActions({
         quantity,
         countryCode,
       })
-      // The action revalidates the carts tag, but the layout (cart badge,
-      // drawer) only re-renders on an explicit refresh.
+      // The action revalidates the carts tag, but router.refresh() does not
+      // re-render the layout in this setup (Next 15.5): the cart badge and
+      // drawer stay stale. Replacing the current URL fetches it fresh.
       if (result.ok) {
-        router.refresh()
+        const query = searchParams.toString()
+        router.replace(query ? `${pathname}?${query}` : pathname)
       } else {
         toast({
           title: "Couldn't add to cart",
