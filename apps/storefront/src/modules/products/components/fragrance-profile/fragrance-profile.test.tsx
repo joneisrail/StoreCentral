@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest"
 import { cleanup, render } from "../../../../test/render"
 import { toFragranceProfile } from "@lib/util/fragrance-profile"
+import { familyHref } from "@lib/fragrance-families"
 import FragranceProfileSection from "./index"
 
 afterEach(cleanup)
@@ -108,5 +109,26 @@ describe("FragranceProfileSection", () => {
       />
     )
     expect(none.container.textContent).not.toContain("Family")
+  })
+
+  it("renders one note group when only top notes exist", () => {
+    const { container } = render(
+      <FragranceProfileSection
+        profile={toFragranceProfile({ metadata: { top_notes: "Bergamot, Pear" } })}
+      />
+    )
+    expect(container.querySelectorAll("[data-testid=\"fragrance-notes\"] h3")).toHaveLength(1)
+    expect(container.querySelectorAll("[data-testid=\"fragrance-notes\"] li")).toHaveLength(2)
+  })
+
+  it("uses familyHref for the family link", () => {
+    const { container } = render(
+      <FragranceProfileSection
+        profile={toFragranceProfile({ metadata: { fragrance_family: "Oud" } })}
+      />
+    )
+    expect(container.querySelector("dd a")?.getAttribute("href")).toBe(
+      familyHref("oud")
+    )
   })
 })

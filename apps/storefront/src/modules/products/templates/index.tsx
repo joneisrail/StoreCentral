@@ -1,5 +1,6 @@
 import React, { Suspense } from "react"
 
+import { getTrustItems } from "@lib/content/product-page"
 import type { ReviewsPage } from "@lib/data/reviews"
 import { getBaseURL } from "@lib/util/env"
 import { toFragranceProfile } from "@lib/util/fragrance-profile"
@@ -10,6 +11,7 @@ import ProductActions from "@modules/products/components/product-actions"
 import ProductJsonLd from "@modules/products/components/product-jsonld"
 import ProductTabs from "@modules/products/components/product-tabs"
 import RecentlyViewed from "@modules/products/components/recently-viewed"
+import TrustStrip from "@modules/products/components/trust-strip"
 import RelatedProducts from "@modules/products/components/related-products"
 import ProductReviews from "@modules/products/components/reviews"
 import ReviewSummary from "@modules/products/components/reviews/review-summary"
@@ -112,6 +114,8 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
             <ProductDescription product={product} />
           </div>
         </div>
+
+        <TrustStrip items={getTrustItems()} />
 
         <div className="mt-16 flex flex-col gap-y-16 small:mt-24">
           <FragranceProfileSection profile={profile} />

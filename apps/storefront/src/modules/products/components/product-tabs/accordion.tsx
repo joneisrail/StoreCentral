@@ -46,36 +46,24 @@ const Item: React.FC<AccordionItemProps> = ({
   return (
     <AccordionPrimitive.Item
       {...props}
-      className={clx(
-        "border-line group border-t last:mb-0 last:border-b",
-        "py-3",
-        className
-      )}
+      className={clx("border-t border-line last:border-b", className)}
     >
-      <AccordionPrimitive.Header className="px-1">
-        <div className="flex flex-col">
-          <div className="flex w-full items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Text className="text-ui-fg-subtle text-sm">{title}</Text>
-            </div>
-            <AccordionPrimitive.Trigger aria-label={title}>
-              {customTrigger || <MorphingTrigger />}
-            </AccordionPrimitive.Trigger>
-          </div>
-          {subtitle && (
-            <Text as="span" className="mt-1 text-sm">
-              {subtitle}
-            </Text>
-          )}
-        </div>
+      <AccordionPrimitive.Header className="m-0">
+        <AccordionPrimitive.Trigger className="group flex min-h-[44px] w-full items-center justify-between gap-x-4 py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2">
+          <span className="flex flex-col">
+            <span className="font-serif text-lg text-charcoal">{title}</span>
+            {subtitle && (
+              <span className="mt-1 text-sm text-warm-grey">{subtitle}</span>
+            )}
+          </span>
+          {customTrigger || <Chevron />}
+        </AccordionPrimitive.Trigger>
       </AccordionPrimitive.Header>
       <AccordionPrimitive.Content
         forceMount={forceMountContent}
-        className={clx(
-          "radix-state-closed:animate-accordion-close radix-state-open:animate-accordion-open radix-state-closed:pointer-events-none px-1"
-        )}
+        className="overflow-hidden motion-safe:data-[state=closed]:animate-accordion-close motion-safe:data-[state=open]:animate-accordion-open"
       >
-        <div className="inter-base-regular group-radix-state-closed:animate-accordion-close">
+        <div className="pb-4">
           {description && <Text>{description}</Text>}
           <div className="w-full">{children}</div>
         </div>
@@ -86,15 +74,17 @@ const Item: React.FC<AccordionItemProps> = ({
 
 Accordion.Item = Item
 
-const MorphingTrigger = () => {
-  return (
-    <div className="text-charcoal hover:bg-line active:bg-line active:text-gold-deep focus:border-gold-deep disabled:text-warm-grey bg-transparent disabled:bg-transparent rounded-rounded group relative p-[6px]">
-      <div className="h-5 w-5">
-        <span className="bg-charcoal rounded-circle group-radix-state-open:rotate-90 absolute inset-y-[31.75%] left-[48%] right-1/2 w-[1.5px] duration-300" />
-        <span className="bg-charcoal rounded-circle group-radix-state-open:rotate-90 group-radix-state-open:left-1/2 group-radix-state-open:right-1/2 absolute inset-x-[31.75%] top-[48%] bottom-1/2 h-[1.5px] duration-300" />
-      </div>
-    </div>
-  )
-}
+const Chevron = () => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 20 20"
+    className="h-5 w-5 shrink-0 text-charcoal group-data-[state=open]:rotate-180 motion-safe:transition-transform motion-safe:duration-300"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+  >
+    <path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
 
 export default Accordion

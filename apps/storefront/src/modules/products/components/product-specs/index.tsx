@@ -34,9 +34,12 @@ const ProductSpecs = ({ product }: { product: HttpTypes.StoreProduct }) => {
   }
 
   return (
-    <dl className="grid gap-y-3 py-4 text-sm">
+    <dl className="py-2 text-sm">
       {rows.map((row) => (
-        <div key={row.label} className="flex gap-x-4">
+        <div
+          key={row.label}
+          className="flex gap-x-4 border-b border-line py-3 last:border-b-0"
+        >
           <dt className="w-36 shrink-0 text-warm-grey">{row.label}</dt>
           <dd className="text-charcoal">{row.value}</dd>
         </div>

@@ -58,31 +58,36 @@ const FragranceProfileSection = ({ profile }: { profile: FragranceProfile }) => 
       >
         Fragrance profile
       </h2>
-      <dl className="mt-4 grid gap-y-3">
-        {rows.map((row) => (
-          <div key={row.label} className="flex gap-x-4 text-sm">
-            <dt className="w-32 shrink-0 text-warm-grey">{row.label}</dt>
-            <dd className="text-charcoal">{row.value}</dd>
-          </div>
-        ))}
-        {groups.map((group) => (
-          <div key={group.key} className="flex gap-x-4 text-sm">
-            <dt className="w-32 shrink-0 pt-1 text-warm-grey">{group.label}</dt>
-            <dd>
-              <ul className="flex flex-wrap gap-2">
+      {rows.length > 0 && (
+        <dl className="mt-4 grid gap-y-3">
+          {rows.map((row) => (
+            <div key={row.label} className="flex gap-x-4 text-sm">
+              <dt className="w-32 shrink-0 text-warm-grey">{row.label}</dt>
+              <dd className="text-charcoal">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {groups.length > 0 && (
+        <div
+          data-testid="fragrance-notes"
+          className="mt-6 grid grid-cols-1 divide-y divide-line border-y border-line small:grid-cols-3 small:divide-x small:divide-y-0"
+        >
+          {groups.map((group) => (
+            <div
+              key={group.key}
+              className="min-w-0 py-5 small:px-6 small:first:pl-0 small:last:pr-0"
+            >
+              <h3 className="font-serif text-lg text-charcoal">{group.label}</h3>
+              <ul className="mt-3 grid gap-y-1 text-sm text-charcoal">
                 {profile[group.key].map((note) => (
-                  <li
-                    key={note}
-                    className="rounded-full border border-line px-3 py-1 text-charcoal"
-                  >
-                    {note}
-                  </li>
+                  <li key={note}>{note}</li>
                 ))}
               </ul>
-            </dd>
-          </div>
-        ))}
-      </dl>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

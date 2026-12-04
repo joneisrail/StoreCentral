@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest"
 import { HttpTypes } from "@medusajs/types"
-import { cleanup, render } from "../../../../test/render"
+import { act, cleanup, render } from "../../../../test/render"
 import ProductTabs from "./index"
 
 afterEach(cleanup)
@@ -28,5 +28,30 @@ describe("ProductTabs", () => {
     )
     expect(container.textContent).toContain("Shipping and returns")
     expect(container.textContent).not.toContain("Specifications")
+  })
+
+  it("renders nothing with no spec rows and no notes", () => {
+    const { container } = render(<ProductTabs product={bare} />)
+    expect(container.innerHTML).toBe("")
+  })
+
+  it("toggles aria-expanded and reaches the panel from the header", () => {
+    const { container } = render(
+      <ProductTabs product={bare} shippingNote="Ships in 2 days" />
+    )
+    const header = container.querySelector("button[aria-expanded]") as HTMLElement
+    expect(header.getAttribute("aria-expanded")).toBe("false")
+    act(() => {
+      header.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
+    })
+    expect(header.getAttribute("aria-expanded")).toBe("true")
+    const panel = container.ownerDocument.getElementById(
+      header.getAttribute("aria-controls") as string
+    )
+    expect(panel?.textContent).toContain("Ships in 2 days")
+    act(() => {
+      header.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
+    })
+    expect(header.getAttribute("aria-expanded")).toBe("false")
   })
 })

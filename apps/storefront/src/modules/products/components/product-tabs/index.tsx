@@ -33,7 +33,7 @@ const ProductTabs = ({
     tabs.push({
       label: "Shipping and returns",
       component: (
-        <div className="grid gap-y-4 py-4 text-sm text-charcoal">
+        <div className="grid gap-y-4 py-2 text-sm text-charcoal">
           {shipping && <p className="whitespace-pre-line">{shipping}</p>}
           {returns && <p className="whitespace-pre-line">{returns}</p>}
         </div>
