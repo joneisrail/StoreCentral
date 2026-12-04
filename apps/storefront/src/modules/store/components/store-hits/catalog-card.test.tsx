@@ -3,6 +3,19 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, render } from "../../../../test/render"
 import type { CatalogHit } from "../../types"
 import CatalogCard from "./catalog-card"
+import { act, userEvent } from "../../../../test/render"
+
+const quickView = vi.fn()
+
+vi.mock("next/navigation", () => ({
+  useParams: () => ({ countryCode: "us" }),
+}))
+vi.mock("../quick-view", () => ({
+  default: (props: { open: boolean; handle: string; countryCode: string }) => {
+    quickView(props)
+    return props.open ? <div data-testid="quick-view-stub" /> : null
+  },
+}))
 
 const quickAdd = vi.fn()
 
@@ -40,6 +53,7 @@ vi.mock("@modules/common/components/localized-client-link", () => ({
 afterEach(() => {
   cleanup()
   quickAdd.mockReset()
+  quickView.mockReset()
 })
 
 const hit = {
@@ -125,5 +139,33 @@ describe("CatalogCard", () => {
     ).container.querySelector("img") as HTMLImageElement
     expect(eager.getAttribute("loading")).not.toBe("lazy")
     expect(eager.getAttribute("fetchpriority")).toBe("high")
+  })
+
+  it("shows a quick-view button for in-stock hits and opens the dialog", async () => {
+    const inStock = { ...hit, in_stock: true } as CatalogHit
+    render(<CatalogCard hit={inStock} currencyCode="usd" view="grid" />)
+    const trigger = document.querySelector(
+      "[aria-label='Quick view: Oud']"
+    ) as HTMLButtonElement
+    expect(trigger).not.toBeNull()
+    expect(trigger.className).toContain("h-11 w-11")
+    expect(document.querySelector("[data-testid=quick-view-stub]")).toBeNull()
+    await act(async () => {
+      await userEvent.click(trigger)
+    })
+    expect(document.querySelector("[data-testid=quick-view-stub]")).not.toBeNull()
+    expect(quickView).toHaveBeenLastCalledWith(
+      expect.objectContaining({ open: true, handle: "oud", countryCode: "us" })
+    )
+    expect(document.querySelector("a")?.getAttribute("href")).toBe("/products/oud")
+  })
+
+  it("treats a missing in_stock as purchasable and hides the button when sold out", () => {
+    const unknown = { ...hit, in_stock: undefined } as unknown as CatalogHit
+    render(<CatalogCard hit={unknown} currencyCode="usd" view="grid" />)
+    expect(document.querySelector("[aria-label^='Quick view']")).not.toBeNull()
+    cleanup()
+    render(<CatalogCard hit={hit} currencyCode="usd" view="grid" />)
+    expect(document.querySelector("[aria-label^='Quick view']")).toBeNull()
   })
 })
