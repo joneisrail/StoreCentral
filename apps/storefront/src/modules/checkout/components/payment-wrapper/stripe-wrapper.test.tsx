@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import type { HttpTypes } from "@medusajs/types"
-import { useContext } from "react"
+import { useContext, useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { act, cleanup, render } from "../../../../test/render"
+import { act, cleanup, render, userEvent } from "../../../../test/render"
 
 // Like Stripe's Elements, the fake keeps the client secret it mounted with.
 vi.mock("@stripe/react-stripe-js", async () => {
-  const { useState } = await import("react")
+  const { useEffect, useRef, useState } = await import("react")
   return {
     Elements: ({
       children,
@@ -16,12 +16,19 @@ vi.mock("@stripe/react-stripe-js", async () => {
       options: { clientSecret: string; appearance?: { theme?: string } }
     }) => {
       const [mountedSecret] = useState(options.clientSecret)
-      const [mountedTheme] = useState(options.appearance?.theme ?? "")
+      const mounts = useRef(0)
+      const [mountCount, setMountCount] = useState(0)
+      useEffect(() => {
+        mounts.current += 1
+        setMountCount(mounts.current)
+      }, [])
+      const mountedTheme = options.appearance?.theme ?? ""
       return (
         <div
           data-testid="elements"
           data-secret={mountedSecret}
           data-theme={mountedTheme}
+          data-mounts={mountCount}
         >
           {children}
         </div>
@@ -47,6 +54,16 @@ function Probe() {
       <span data-testid="failed">
         {String(useContext(StripeSetupFailedContext))}
       </span>
+    </>
+  )
+}
+
+function Counter() {
+  const [n, setN] = useState(0)
+  return (
+    <>
+      <span data-testid="count">{n}</span>
+      <button data-testid="bump" onClick={() => setN(n + 1)} />
     </>
   )
 }
@@ -88,7 +105,7 @@ describe("StripeWrapper", () => {
     expect(q("elements")?.getAttribute("data-secret")).toBe("cs_2")
   })
 
-  it("themes the card form from the colour mode and remounts when it changes", async () => {
+  it("re-themes the live card form on a mode change without remounting the checkout", async () => {
     document.documentElement.dataset.mode = "light"
     render(
       <StripeWrapper
@@ -97,14 +114,21 @@ describe("StripeWrapper", () => {
         stripePromise={Promise.resolve(null)}
       >
         <Probe />
+        <Counter />
       </StripeWrapper>
     )
     expect(q("elements")?.getAttribute("data-theme")).toBe("stripe")
+    await userEvent.click(q("bump") as HTMLElement)
+    expect(q("count")?.textContent).toBe("1")
+
     await act(async () => {
       document.documentElement.dataset.mode = "dark"
-      await new Promise((resolve) => setTimeout(resolve, 0))
     })
-    expect(q("elements")?.getAttribute("data-theme")).toBe("night")
+    await vi.waitFor(() =>
+      expect(q("elements")?.getAttribute("data-theme")).toBe("night")
+    )
+    expect(q("elements")?.getAttribute("data-mounts")).toBe("1")
+    expect(q("count")?.textContent).toBe("1")
     delete document.documentElement.dataset.mode
   })
 

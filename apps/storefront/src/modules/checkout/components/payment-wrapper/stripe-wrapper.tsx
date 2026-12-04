@@ -68,9 +68,7 @@ const StripeWrapper: React.FC<StripeWrapperProps> = ({
     return () => observer.disconnect()
   }, [])
 
-  const clientSecret = paymentSession?.data?.client_secret as
-    | string
-    | undefined
+  const clientSecret = paymentSession?.data?.client_secret as string | undefined
 
   // A missing key or client secret must not crash the checkout with a raw
   // message: card entry and the place-order button simply stay unavailable.
@@ -78,7 +76,9 @@ const StripeWrapper: React.FC<StripeWrapperProps> = ({
     console.error("Checkout Stripe setup incomplete")
     return (
       <StripeSetupFailedContext.Provider value={true}>
-        <StripeContext.Provider value={false}>{children}</StripeContext.Provider>
+        <StripeContext.Provider value={false}>
+          {children}
+        </StripeContext.Provider>
       </StripeSetupFailedContext.Provider>
     )
   }
@@ -88,15 +88,14 @@ const StripeWrapper: React.FC<StripeWrapperProps> = ({
     ...(themed ? { appearance: themed.appearance } : {}),
   }
 
-  // Elements ignores changed options after mount, so a new payment session
-  // (a new PaymentIntent) or a colour mode change must remount it. Toggling
-  // the mode therefore resets the card form, which is acceptable: the toggle
-  // happens before card entry in practice.
+  // Elements ignores a changed clientSecret (and fonts) after mount, so a new
+  // payment session (a new PaymentIntent) must remount it. Any other option,
+  // appearance included, is applied to the live card form through
+  // elements.update(), so a colour mode change re-themes it without a remount
+  // (the checkout form keeps its state).
   return (
     <StripeContext.Provider value={true}>
-      <Elements
-        key={`${clientSecret}:${themed?.mode ?? "none"}`}
-options={options} stripe={stripePromise}>
+      <Elements key={clientSecret} options={options} stripe={stripePromise}>
         {children}
       </Elements>
     </StripeContext.Provider>

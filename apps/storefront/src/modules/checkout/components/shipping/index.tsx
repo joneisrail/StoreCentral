@@ -185,11 +185,11 @@ const Shipping: React.FC<ShippingProps> = ({
             <CheckCircleSolid aria-hidden="true" className="text-gold-deep" />
           ) : (
             <span
-            aria-hidden="true"
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line-strong font-sans text-sm text-warm-grey"
-          >
-            2
-          </span>
+              aria-hidden="true"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line-strong font-sans text-sm text-warm-grey"
+            >
+              2
+            </span>
           )}
           Delivery
         </h2>
@@ -420,7 +420,7 @@ const Shipping: React.FC<ShippingProps> = ({
         <div>
           <div className="text-small-regular border-t border-line pt-4">
             {cart && (cart.shipping_methods?.length ?? 0) > 0 && (
-              <div className="flex flex-col w-1/3">
+              <div className="flex flex-col w-full small:w-1/3">
                 <Text className="txt-medium-plus text-charcoal mb-1">
                   Method
                 </Text>

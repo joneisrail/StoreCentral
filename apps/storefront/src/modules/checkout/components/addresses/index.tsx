@@ -46,11 +46,11 @@ const Addresses = ({
             <CheckCircleSolid aria-hidden="true" className="text-gold-deep" />
           ) : (
             <span
-            aria-hidden="true"
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line-strong font-sans text-sm text-warm-grey"
-          >
-            1
-          </span>
+              aria-hidden="true"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line-strong font-sans text-sm text-warm-grey"
+            >
+              1
+            </span>
           )}
           Shipping Address
         </h2>
