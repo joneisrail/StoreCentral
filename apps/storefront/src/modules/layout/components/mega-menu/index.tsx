@@ -135,7 +135,7 @@ export default function MegaMenu({ model }: { model: NavModel }) {
           <div>
             <ul className="gap-x-6 sm:columns-2 lg:columns-3">
               {model.brandGroups.map((group) => (
-                <li key={group.letter} className="mb-3 break-inside-avoid-column">
+                <li key={group.letter} className="mb-3">
                   <p className="break-after-avoid font-serif text-sm text-gold-deep">
                     {group.letter}
                   </p>
