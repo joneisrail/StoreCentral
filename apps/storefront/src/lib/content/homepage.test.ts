@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { getNewsletterAction, homepageContent } from "./homepage"
+import {
+  getNewsletterAction,
+  homepageContent,
+  type HeroContent,
+} from "./homepage"
 import { PRODUCT_SECTIONS, resolveProductSections } from "./homepage-sections"
 
 describe("resolveProductSections", () => {
@@ -66,5 +70,14 @@ describe("homepageContent defaults", () => {
   it("has the default hero and no promos", () => {
     expect(homepageContent.hero.headline).toBe("Discover your signature scent")
     expect(homepageContent.announcement).toBeNull()
+  })
+
+  it("treats the hero secondaryCta as optional", () => {
+    expect(homepageContent.hero.secondaryCta).toBeUndefined()
+    const hero: HeroContent = {
+      headline: "x",
+      secondaryCta: { label: "Brands", href: "/brands" },
+    }
+    expect(hero.secondaryCta?.href).toBe("/brands")
   })
 })

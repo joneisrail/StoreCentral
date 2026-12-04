@@ -2,7 +2,7 @@ import type { TileCategory } from "@lib/data/homepage"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 const LINK_CLASS =
-  "inline-flex min-h-[44px] items-center px-5 font-serif text-xl italic text-charcoal transition-colors hover:text-gold-deep motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+  "inline-flex min-h-[44px] min-w-0 max-w-full items-center break-words px-5 font-serif text-xl italic text-charcoal transition-colors hover:text-gold-deep motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
 
 const Glyph = ({ className = "" }: { className?: string }) => (
   <span aria-hidden="true" className={`text-xs text-gold-deep ${className}`}>
@@ -24,10 +24,10 @@ const BrandList = ({
     data-testid={copy ? "brand-ribbon-copy" : "brand-ribbon-list"}
     className={
       animated
-        ? `flex flex-none items-center ${
+        ? `flex min-w-[100vw] flex-none items-center justify-around ${
             copy
               ? "motion-reduce:hidden"
-              : "motion-reduce:flex-wrap motion-reduce:justify-center"
+              : "motion-reduce:w-full motion-reduce:min-w-0 motion-reduce:flex-initial motion-reduce:flex-wrap motion-reduce:justify-center"
           }`
         : "flex flex-wrap items-center justify-center"
     }
@@ -35,7 +35,12 @@ const BrandList = ({
     {brands.map((brand, i) => {
       const last = i === brands.length - 1
       return (
-        <li key={brand.id} className="flex flex-none items-center">
+        <li
+          key={brand.id}
+          className={`flex min-w-0 max-w-full items-center ${
+            animated ? "flex-none motion-reduce:flex-initial" : ""
+          }`}
+        >
           <LocalizedClientLink
             href={`/categories/${brand.handle}`}
             tabIndex={copy ? -1 : undefined}
@@ -65,7 +70,7 @@ const BrandRibbon = ({ brands }: { brands: TileCategory[] }) => {
       className="group w-full overflow-hidden border-y border-line py-2"
     >
       {animated ? (
-        <div className="flex w-max items-center motion-safe:animate-[marquee_40s_linear_infinite] group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] motion-reduce:w-full motion-reduce:justify-center">
+        <div className="flex w-max items-center motion-reduce:w-full motion-safe:animate-[marquee_40s_linear_infinite] group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
           <BrandList brands={brands} animated />
           <BrandList brands={brands} animated copy />
         </div>

@@ -23,7 +23,7 @@ const Hero = ({ content }: { content: HeroContent }) => {
         ) : null}
         <Heading
           level="h1"
-          className="max-w-4xl break-words font-serif text-5xl font-light leading-[1.05] small:text-7xl"
+          className="max-w-4xl break-words font-serif text-5xl !font-light leading-[1.05] small:text-7xl"
         >
           {headline}
         </Heading>

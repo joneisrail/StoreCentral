@@ -111,4 +111,26 @@ describe("Hero", () => {
       container.querySelector('[data-testid="home-hero"]')?.getAttribute("data-tone")
     ).toBe("light")
   })
+
+  it("eyebrow is gold-deep on dark and on-photo on light", () => {
+    const { container } = render(
+      <Hero
+        content={{
+          eyebrow: "New",
+          headline: "Discover",
+          image: { src: "/hero.jpg", alt: "A bottle" },
+        }}
+      />
+    )
+    const eyebrow = container.querySelector("span")!
+    expect(eyebrow.classList.contains("text-gold-deep")).toBe(true)
+    expect(eyebrow.classList.contains("group-data-[tone=light]:text-on-photo")).toBe(true)
+    expect(eyebrow.className).not.toMatch(/(^|\s)text-(charcoal|ivory)(\s|$)/)
+    act(() => {
+      container.querySelector("img")!.dispatchEvent(new Event("error"))
+    })
+    expect(
+      container.querySelector('[data-testid="home-hero"]')?.getAttribute("data-tone")
+    ).toBe("dark")
+  })
 })

@@ -83,4 +83,37 @@ describe("BrandRibbon", () => {
     expect(glyphs.length).toBeGreaterThan(0)
     glyphs.forEach((g) => expect(g.getAttribute("aria-hidden")).toBe("true"))
   })
+
+  it("wraps the visible list and unfixes widths under reduced motion", () => {
+    const { container } = render(<BrandRibbon brands={make(5)} />)
+    const list = container.querySelector('[data-testid="brand-ribbon-list"]')!
+    const cls = list.className
+    expect(cls).toContain("motion-reduce:flex-wrap")
+    expect(cls).toContain("motion-reduce:justify-center")
+    expect(cls).toContain("motion-reduce:min-w-0")
+    expect(cls).toContain("motion-reduce:w-full")
+    const track = list.parentElement!
+    expect(track.className).toContain("motion-reduce:w-full")
+  })
+
+  it("makes both halves identical and at least viewport wide", () => {
+    const { container } = render(<BrandRibbon brands={make(3)} />)
+    const list = container.querySelector('[data-testid="brand-ribbon-list"]')!
+    const copy = container.querySelector('[data-testid="brand-ribbon-copy"]')!
+    expect(list.className).toContain("min-w-[100vw]")
+    expect(copy.className).toContain("min-w-[100vw]")
+    expect(list.children).toHaveLength(copy.children.length)
+    expect(list.textContent).toBe(copy.textContent)
+  })
+
+  it("lets a long brand name in the static list wrap", () => {
+    const brands = [{ ...make(1)[0], name: "x".repeat(200) }]
+    const { container } = render(<BrandRibbon brands={brands} />)
+    const li = container.querySelector("li")!
+    const a = container.querySelector("a")!
+    expect(li.className).toContain("min-w-0")
+    expect(li.className).toContain("max-w-full")
+    expect(a.className).toContain("break-words")
+    expect(a.className).toContain("max-w-full")
+  })
 })
