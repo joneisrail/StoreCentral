@@ -13,9 +13,9 @@ In page order. Above the fold on wide screens the gallery is on the left and the
 | Title | Product title as the `h1` | Never |
 | Rating summary | Stars, average and count under the title | No approved reviews, or the reviews route failed |
 | Purchase panel | Option pickers (only with more than one variant), price, availability and SKU of the selected variant, quantity, Add to cart, Buy now | Never. Add to cart and Buy now stay disabled until a valid variant is selected |
-| Description | The product description, line breaks kept | Product has no description |
+| Description | The product description: lines starting with "- " as a bulleted list, other lines as paragraphs with line breaks kept | Product has no description |
 | Trust strip | Up to 4 short reassurance items under the info column (see Trust strip below) | `trustItems` is empty (the default) |
-| Fragrance profile | Family, gender, concentration and Top, Middle and Base notes as chips | None of the metadata below is set. Each row and each note group hides on its own when empty |
+| Fragrance profile | Family, gender, concentration and Top, Middle and Base notes as three columns (Top, Middle, Base) | None of the metadata below is set. Each row and each note group hides on its own when empty |
 | Specifications and Shipping and returns | Accordion with one or both items, under a screen-reader-only `h2` "Product details" | Each item hides on its own; the whole block hides when both are empty |
 | Customer reviews | Summary, review list with "Load more", the review form or a sign-in link | Never hides (shows "No reviews yet." or "Reviews are unavailable right now") |
 | Related products | Up to 8 product cards | No related products, or the lookup fails |
@@ -46,7 +46,7 @@ Edit `trustItems` in `apps/storefront/src/lib/content/product-page.ts` and redep
 
 - Shape: `{ title: string, text?: string }`. `title` is required (an item with a blank title is dropped); `text` is an optional second line.
 - Limit: at most 4 items are shown. Extra items are ignored, in array order.
-- Layout: 1 column below 1024px, up to 4 columns from 1024px. A single item shows as one column.
+- Layout: 1 column below 512px, 2 from 512px, up to 4 from 1024px. A single item shows as one column.
 - The same strip appears on every product page. Write only claims that are true for the whole catalogue.
 
 ```ts
@@ -227,19 +227,18 @@ Details to know:
 
 ## Deliberately not done
 
-- Wishlist on the detail page (the heart exists on `/store` cards only).
 - Verified-purchase badge on reviews.
 - Photo reviews.
 - Rating histogram.
 - A new sticky mobile purchase bar. The template's existing bar (shown on small screens when the main controls scroll out of view) was only restyled with tokens and made to hide while the footer is visible.
-- Image optimisation (Phase 7): images are plain URLs and unoptimised.
+- Image optimisation is not part of this page: images go through the shared optimiser (`next/image`, see IMAGES.md).
 - Fragrance discovery (Phase 10).
 - Filling in notes, family and concentration data: the owner enters it.
 
 ## Not verified live
 
 - The reviews route against a running backend. Its behaviour is described from the code and unit tests.
-- Toasts and the signed-in review form in a browser. The rest of the page was checked live at stage 5 (see DESIGN_SYSTEM.md, Product page).
+- Multi-variant option selects, the brand link, the rating summary with real reviews, the signed-in review form, toasts, and the notes block for an untagged product. The rest of the page was checked live at stage 5 (see DESIGN_SYSTEM.md, Product page).
 - JSON-LD describes one offer, from the cheapest variant that is not out of stock. A product with several sizes advertises only that variant's price, SKU and availability, not a price range. Check that this suits the catalogue.
 
 ## Verification results
