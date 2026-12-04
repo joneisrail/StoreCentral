@@ -1,4 +1,5 @@
 import { getProductPrice } from "@lib/util/get-product-price"
+import { toBrandName } from "@lib/util/fragrance-profile"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import type { ReactNode } from "react"
@@ -145,7 +146,7 @@ export function ProductCardView({
           className={
             isList
               ? "mt-2 sm:ml-[calc(40%+1rem)]"
-              : "mt-2 motion-safe:transition-opacity small:[@media(hover:hover)]:opacity-0 small:group-hover/card:opacity-100 small:focus-within:opacity-100"
+              : "mt-2 motion-safe:transition-opacity small:[@media(hover:hover)]:opacity-0 small:group-hover/card:opacity-100 small:group-focus-within/card:opacity-100 small:focus-within:opacity-100"
           }
         >
           {footer}
@@ -171,6 +172,7 @@ export default async function ProductPreview({
   return (
     <ProductCardView
       title={product.title ?? ""}
+      brand={toBrandName(product)}
       layout={layout}
       href={`/products/${product.handle}`}
       actions={<WishlistButton productId={product.id} />}

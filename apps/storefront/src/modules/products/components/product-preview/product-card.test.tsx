@@ -209,4 +209,41 @@ vi.mock("@lib/data/wishlist", () => ({
   listWishlistAction: vi.fn(),
   toggleWishlistAction: vi.fn(),
   mergeGuestWishlistAction: vi.fn(),
-}))
+
+  it("keeps every badge on one line", () => {
+    render(
+      <ProductCardView
+        title="T"
+        href="/p"
+        badges={["Sold out", "Sale"]}
+        actions={<span />}
+      />
+    )
+    const badges = document.querySelectorAll('[data-testid="product-badge"]')
+    expect(badges).toHaveLength(2)
+    for (const badge of Array.from(badges)) {
+      expect(badge.className).toContain("whitespace-nowrap")
+    }
+  })
+
+  it("reveals the grid footer on card focus-within but not in the list layout", () => {
+    const grid = render(
+      <ProductCardView title="T" href="/p" footer={<button>Add</button>} />
+    )
+    expect(
+      grid.container.querySelector('[data-testid="product-footer"]')?.className
+    ).toContain("small:group-focus-within/card:opacity-100")
+    cleanup()
+    const list = render(
+      <ProductCardView
+        title="T"
+        href="/p"
+        layout="list"
+        footer={<button>Add</button>}
+      />
+    )
+    expect(
+      list.container.querySelector('[data-testid="product-footer"]')?.className
+    ).not.toContain("opacity")
+  })
+})

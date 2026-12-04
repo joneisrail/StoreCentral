@@ -56,12 +56,12 @@ export default function CategoryTemplate({
         hideOptionsPicker
       />
       <div className="w-full">
-        <div className="flex flex-row mb-8 text-2xl-semi gap-4">
+        <div className="mb-8 flex flex-row flex-wrap items-baseline gap-x-4 gap-y-1">
           {parents &&
             parents.map((parent) => (
-              <span key={parent.id} className="text-ui-fg-subtle">
+              <span key={parent.id} className="text-warm-grey">
                 <LocalizedClientLink
-                  className="mr-4 hover:text-charcoal"
+                  className="mr-4 rounded-soft hover:text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
                   href={`/categories/${parent.handle}`}
                   data-testid="sort-by-link"
                 >
@@ -70,7 +70,10 @@ export default function CategoryTemplate({
                 /
               </span>
             ))}
-          <h1 data-testid="category-page-title">{category.name}</h1>
+          <h1
+            data-testid="category-page-title"
+            className="font-serif text-3xl font-light text-charcoal small:text-4xl"
+          >{category.name}</h1>
         </div>
         {category.description && (
           <div className="mb-8 text-base-regular">
@@ -90,7 +93,7 @@ export default function CategoryTemplate({
             </ul>
           </div>
         )}
-        <div className="mb-6 flex justify-end">
+        <div className="mb-6 flex justify-end border-y border-line py-3">
           <ViewToggleLinks view={view} hrefs={viewHrefs} />
         </div>
         <Suspense

@@ -6,11 +6,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 export function Pagination({
   page,
   totalPages,
-  'data-testid': dataTestid
+  "data-testid": dataTestid,
 }: {
   page: number
   totalPages: number
-  'data-testid'?: string
+  "data-testid"?: string
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -35,9 +35,16 @@ export function Pagination({
   ) => (
     <button
       key={p}
-      className={clx("txt-xlarge-plus text-ui-fg-muted", {
-        "text-ui-fg-base hover:text-ui-fg-subtle": isCurrent,
-      })}
+      type="button"
+      aria-label={`Page ${p}`}
+      aria-current={isCurrent ? "page" : undefined}
+      className={clx(
+        "inline-flex h-11 min-w-[44px] items-center justify-center rounded-soft border px-2 text-base",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
+        isCurrent
+          ? "border-charcoal bg-charcoal text-paper"
+          : "border-line-strong bg-paper text-charcoal hover:bg-ivory"
+      )}
       disabled={isCurrent}
       onClick={() => handlePageChange(p)}
     >
@@ -49,7 +56,8 @@ export function Pagination({
   const renderEllipsis = (key: string) => (
     <span
       key={key}
-      className="txt-xlarge-plus text-ui-fg-muted items-center cursor-default"
+      aria-hidden="true"
+      className="inline-flex h-11 cursor-default items-center px-1 text-warm-grey"
     >
       ...
     </span>
@@ -107,8 +115,13 @@ export function Pagination({
 
   // Render the component
   return (
-    <div className="flex justify-center w-full mt-12">
-      <div className="flex gap-3 items-end" data-testid={dataTestid}>{renderPageButtons()}</div>
-    </div>
+    <nav aria-label="Pagination" className="mt-12 flex w-full justify-center">
+      <div
+        className="flex flex-wrap items-center justify-center gap-1"
+        data-testid={dataTestid}
+      >
+        {renderPageButtons()}
+      </div>
+    </nav>
   )
 }
