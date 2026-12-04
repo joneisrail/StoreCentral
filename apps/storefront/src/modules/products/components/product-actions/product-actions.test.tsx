@@ -21,6 +21,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: h.replace, push: h.push, refresh: h.refresh }),
 }))
 vi.mock("@lib/hooks/use-in-view", () => ({ useIntersection: () => true }))
+vi.mock("@lib/hooks/use-footer-in-view", () => ({ useFooterInView: () => false }))
 vi.mock("../product-price", () => ({ default: () => null }))
 vi.mock("./mobile-actions", () => ({ default: () => null }))
 

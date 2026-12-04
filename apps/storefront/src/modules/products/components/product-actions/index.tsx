@@ -5,6 +5,7 @@ import { CHECKOUT_ERROR_MESSAGES } from "@lib/util/checkout-errors"
 import { availabilityLabel, getAvailability } from "@lib/util/variant-stock"
 import { useToast } from "@modules/common/components/toast"
 import { useIntersection } from "@lib/hooks/use-in-view"
+import { useFooterInView } from "@lib/hooks/use-footer-in-view"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
 import Divider from "@modules/common/components/divider"
@@ -105,6 +106,7 @@ export default function ProductActions({
   const actionsRef = useRef<HTMLDivElement>(null)
 
   const inView = useIntersection(actionsRef, "0px")
+  const footerInView = useFooterInView()
 
   // Set synchronously, so a second click in the same tick (before the
   // disabled state renders) adds nothing.
@@ -228,7 +230,7 @@ export default function ProductActions({
           inStock={inStock}
           handleAddToCart={handleAddToCart}
           isAdding={isAdding}
-          show={!inView}
+          show={!inView && !footerInView}
           optionsDisabled={!!disabled || isAdding}
         />
       </div>
