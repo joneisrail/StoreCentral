@@ -155,6 +155,19 @@ Section order, top to bottom: announcement bar, hero, brand ribbon, product rail
 - Promo cards use `border-line` and `bg-paper` with square corners (`rounded-soft` is only on their CTA button). Newsletter and editorial have no rounded card. Promo layout follows the count: 1 promo is centred at `max-w-3xl`, 3 promos are three columns from 1024px, otherwise two columns with an odd last card spanning both. No hard-coded colours.
 - Brand ribbon keyboard focus: while a ribbon link has keyboard focus (`group-has-[:focus-visible]`) the marquee stops and the static wrapped list shows, so the focused link is always on screen. Marquee pause is hover and focus only, with no pause button (WCAG 2.2.2 strictly asks for one; owner decision).
 
+## Product page
+
+Theme stage 5. Content and Medusa setup are in [PRODUCT_PAGE.md](./PRODUCT_PAGE.md); this is the layout contract. Page order: gallery and summary column, trust strip, fragrance profile (notes), product details tabs, customer reviews, related products, recently viewed.
+
+- Gallery (`ImageGallery`): one main image in a 4:5 `rounded-soft` frame with a line border, so switching images never changes the page height (measured 0px shift at 320 to 1280). With 2 or more images a thumbnail strip (64px squares, `aria-current` on the selected one, focus ring) sits below; it scrolls horizontally inside its own box (`min-w-0` on the column, grid children and list), so 8 or more thumbnails never widen the page. A single image has no strip. Below 1024px the gallery stacks above the summary at full width, so at 768px the frame is large (720 x 900); accepted.
+- Summary column: serif light `h1`, rating summary, price, option selects (only with several variants), quantity, Add to cart with the wishlist heart, Buy now, description. From 1024px it is sticky under the 72px header (`top: calc(72px + 1.5rem)`). Sticky only has room to move when the column is shorter than the gallery; with a long description it scrolls with the page.
+- Mobile actions bar: fixed to the bottom (z-50, above the bottom nav) once the main buttons leave the viewport, and hidden while the footer is in view (`useFooterInView`), so the footer's last lines stay reachable.
+- Notes block (`FragranceProfileSection`): shown only when the product has profile data; rows and note groups hide individually.
+- Trust strip: up to 4 owner-supplied items from `trustItems` in `src/lib/content/product-page.ts` (shape and example in PRODUCT_PAGE.md). Between two hairlines, 1 column below 1024px and 4 columns from there. Empty means nothing is rendered.
+- Tabs: Radix accordion (Specifications, Shipping and returns) under a screen-reader-only `h2` "Product details". Opens and closes by click, Enter and Space.
+- Reviews: `SectionHeader` (with `id` for `aria-labelledby`), rating summary, list, form or sign-in link. Its loading placeholder is 208px tall (the loaded empty state is 201 to 209px).
+- Related products and Recently viewed: `ProductRail` (swipe row below 1024px, 4-column grid above) under a `SectionHeader`. The related skeleton has 8 cards without footers, so its height is within 40px of the loaded section at 320, 390, 768 and 1280 (two rows from 1024px).
+
 ## Deferred from the spec
 
 - ProductCardView brand line: rendered from stage 4 on catalog cards (the search hit's brand). Home rails and the product page rails do not pass a brand yet.

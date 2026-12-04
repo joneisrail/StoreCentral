@@ -4,18 +4,19 @@ How the product detail page (`apps/storefront`, route `/{countryCode}/products/{
 
 ## Page sections and when each hides
 
-In page order. Above the fold on wide screens the gallery is on the left and the info column (sticky from `small` up) is on the right.
+In page order. Above the fold on wide screens the gallery is on the left and the info column is on the right (theme stage 5 restyled the page; the layout contract is in the Product page section of [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md)).
 
 | Section | What it shows | Hides when |
 | --- | --- | --- |
-| Image gallery | All product images stacked, or only the selected variant's images when that variant has its own | Never hides; with no images it renders empty |
+| Image gallery | One large image (4:5) with a thumbnail strip underneath; click, or Tab and Enter on a thumbnail, to switch. Shows only the selected variant's images when that variant has its own | Never hides; with no images it shows a placeholder. The thumbnail strip hides with a single image |
 | Brand | Brand name above the title, linked to the brand category | No brand category (see Brands). Plain text, not a link, when the brand category has no handle |
 | Title | Product title as the `h1` | Never |
 | Rating summary | Stars, average and count under the title | No approved reviews, or the reviews route failed |
 | Purchase panel | Option pickers (only with more than one variant), price, availability and SKU of the selected variant, quantity, Add to cart, Buy now | Never. Add to cart and Buy now stay disabled until a valid variant is selected |
 | Description | The product description, line breaks kept | Product has no description |
+| Trust strip | Up to 4 short reassurance items under the info column (see Trust strip below) | `trustItems` is empty (the default) |
 | Fragrance profile | Family, gender, concentration and Top, Middle and Base notes as chips | None of the metadata below is set. Each row and each note group hides on its own when empty |
-| Specifications and Shipping and returns | Accordion with one or both items | Each item hides on its own; the whole block hides when both are empty |
+| Specifications and Shipping and returns | Accordion with one or both items, under a screen-reader-only `h2` "Product details" | Each item hides on its own; the whole block hides when both are empty |
 | Customer reviews | Summary, review list with "Load more", the review form or a sign-in link | Never hides (shows "No reviews yet." or "Reviews are unavailable right now") |
 | Related products | Up to 8 product cards | No related products, or the lookup fails |
 | Recently viewed | Product cards | Nothing else viewed yet in this browser |
@@ -36,6 +37,28 @@ Text comes from two environment variables, read on the server:
 | `RETURNS_NOTE` | Returns paragraph |
 
 Either, both or neither may be set. Blank values count as unset. Line breaks are kept. When neither is set the "Shipping and returns" item is not shown. They are server-only variables (no `NEXT_PUBLIC_` prefix), read at runtime by the product page on the server and passed down as props, so changing them needs a restart of the storefront, not a rebuild. Do not rename them to `NEXT_PUBLIC_*`: those are inlined at build time.
+
+## Trust strip
+
+A row of short reassurance items (for example authenticity, free shipping, returns) between the summary and the fragrance profile. The text is owner supplied: nothing ships by default, so the strip is hidden until you add items.
+
+Edit `trustItems` in `apps/storefront/src/lib/content/product-page.ts` and redeploy (no admin UI), the same way as `homepageContent`.
+
+- Shape: `{ title: string, text?: string }`. `title` is required (an item with a blank title is dropped); `text` is an optional second line.
+- Limit: at most 4 items are shown. Extra items are ignored, in array order.
+- Layout: 1 column below 1024px, up to 4 columns from 1024px. A single item shows as one column.
+- The same strip appears on every product page. Write only claims that are true for the whole catalogue.
+
+```ts
+export const productPageContent = {
+  trustItems: [
+    { title: "Authentic fragrances", text: "Every bottle is sourced from authorised distributors." },
+    { title: "Free shipping over $100" },
+    { title: "Easy returns", text: "Return unopened items within 30 days of delivery." },
+    { title: "Secure checkout", text: "Pay safely with Stripe." },
+  ],
+}
+```
 
 ## Owner setup
 
@@ -88,7 +111,7 @@ Customers' new reviews wait for approval. Approve or reject them in Medusa Admin
 - Quantity starts at 1 and is limited to 10 per order or the stock quantity, whichever is lower. The field can be typed into; out-of-range values are clamped. It is clamped again when a different variant is selected.
 - Add to cart adds the selected variant and quantity. A failure shows the fixed error toast "Couldn't add to cart" (server actions mask the real message in production).
 - Add to cart reads "Select variant" until a variant is selected, and "Out of stock" when it cannot be bought.
-- A second set of purchase controls appears fixed to the bottom on small screens once the main controls scroll out of view.
+- A second set of purchase controls appears fixed to the bottom on small screens once the main controls scroll out of view. It hides again while the page footer is on screen, so it never covers the footer.
 
 ### Buy now
 
@@ -208,7 +231,7 @@ Details to know:
 - Verified-purchase badge on reviews.
 - Photo reviews.
 - Rating histogram.
-- A new sticky mobile purchase bar. The template's existing bottom bar (shown on small screens when the main controls scroll out of view) is unchanged and was not reviewed here.
+- A new sticky mobile purchase bar. The template's existing bar (shown on small screens when the main controls scroll out of view) was only restyled with tokens and made to hide while the footer is visible.
 - Image optimisation (Phase 7): images are plain URLs and unoptimised.
 - Fragrance discovery (Phase 10).
 - Filling in notes, family and concentration data: the owner enters it.
@@ -216,7 +239,7 @@ Details to know:
 ## Not verified live
 
 - The reviews route against a running backend. Its behaviour is described from the code and unit tests.
-- The page in a browser. Layout, the bottom purchase controls and the toasts were not seen on a real screen.
+- Toasts and the signed-in review form in a browser. The rest of the page was checked live at stage 5 (see DESIGN_SYSTEM.md, Product page).
 - JSON-LD describes one offer, from the cheapest variant that is not out of stock. A product with several sizes advertises only that variant's price, SKU and availability, not a price range. Check that this suits the catalogue.
 
 ## Verification results
