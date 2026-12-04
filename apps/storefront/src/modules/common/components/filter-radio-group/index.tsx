@@ -1,4 +1,3 @@
-import { EllipseMiniSolid } from "@medusajs/icons"
 import { Label, RadioGroup, Text, clx } from "@modules/common/components/ui"
 type FilterRadioGroupProps = {
   title: string
@@ -23,13 +22,7 @@ const FilterRadioGroup = ({
       <Text className="txt-compact-small-plus text-warm-grey">{title}</Text>
       <RadioGroup data-testid={dataTestId}>
         {items?.map((i) => (
-          <div
-            key={i.value}
-            className={clx("flex items-center", {
-              "ml-[-23px]": i.value === value,
-            })}
-          >
-            {i.value === value && <EllipseMiniSolid className="mr-2" />}
+          <div key={i.value} className="flex items-center">
             <RadioGroup.Item
               checked={i.value === value}
               onChange={() => handleChange(i.value)}
@@ -42,7 +35,8 @@ const FilterRadioGroup = ({
               className={clx(
                 "!txt-compact-small !transform-none text-warm-grey hover:cursor-pointer",
                 {
-                  "text-charcoal": i.value === value,
+                  "!text-charcoal underline decoration-gold-deep decoration-2 underline-offset-4":
+                    i.value === value,
                 }
               )}
               data-testid="radio-label"
