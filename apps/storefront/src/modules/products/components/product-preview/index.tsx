@@ -89,7 +89,7 @@ export function ProductCardView({
                   <span
                     key={badge}
                     data-testid="product-badge"
-                    className={`rounded-soft border border-line bg-paper px-2 py-0.5 text-xs ${badgeTone(badge)}`}
+                    className={`whitespace-nowrap rounded-soft border border-line bg-paper px-2 py-0.5 text-xs ${badgeTone(badge)}`}
                   >
                     {badge}
                   </span>
