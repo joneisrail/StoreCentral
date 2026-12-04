@@ -131,16 +131,9 @@ export default function ProductActions({
         quantity,
         countryCode,
       })
-      // The action revalidates the carts tag, but router.refresh() does not
-      // re-render the layout in this setup (Next 15.5): the cart badge and
-      // drawer stay stale. Replacing the current URL fetches it fresh.
-      if (result.ok) {
-        const query = searchParams.toString()
-        // Deferred so it runs after Next has applied the action's own response.
-        setTimeout(() => {
-          router.replace(query ? `${pathname}?${query}` : pathname)
-        }, 250)
-      } else {
+      // The action revalidates the carts tag, so the drawer re-renders with
+      // the new line (and opens, as its item count changed).
+      if (!result.ok) {
         toast({
           title: "Couldn't add to cart",
           description: result.error,
