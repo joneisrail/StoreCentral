@@ -9,6 +9,7 @@ import { useState } from "react"
 import ModeToggle from "../mode-toggle"
 import LanguageSelect from "../language-select"
 import { Locale } from "@lib/data/locales"
+import type { NavModel } from "@lib/util/nav-model"
 
 
 const SideMenuItems = {
@@ -23,6 +24,8 @@ type SideMenuProps = {
   locales: Locale[] | null
   currentLocale: string | null
   storeName: string
+  /** Shared nav links; Task 4 makes this required. */
+  model?: NavModel
 }
 
 const SideMenu = ({ locales, currentLocale, storeName }: SideMenuProps) => {

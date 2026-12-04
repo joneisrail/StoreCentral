@@ -4,6 +4,17 @@ import { describe, expect, it, vi } from "vitest"
 
 vi.mock("@lib/data/locales", () => ({ listLocales: async () => [] }))
 vi.mock("@lib/data/locale-actions", () => ({ getLocale: async () => null }))
+let categoriesImpl: () => Promise<unknown> = async () => []
+vi.mock("@lib/data/categories", () => ({
+  listCategories: () => categoriesImpl(),
+}))
+vi.mock("@medusajs/icons", () => ({
+  Heart: () => <svg data-icon="heart" />,
+  User: () => <svg data-icon="user" />,
+}))
+vi.mock("@modules/wishlist/components/wishlist-provider", () => ({
+  useWishlistState: () => ({ ids: ["a", "b"] }),
+}))
 vi.mock("@lib/data/regions", () => ({ getRegion: async () => null }))
 vi.mock("@lib/data/search-insights", () => ({
   getPopularSearches: async () => null,
@@ -57,5 +68,48 @@ describe("Nav header links", () => {
     expect(cls).toContain("min-h-[44px]")
     expect(cls).toContain("whitespace-nowrap")
     expect(cls).toContain("min-w-[44px]")
+  })
+
+  it("is a 72px header", async () => {
+    expect(await html()).toMatch(/<header[^>]*class="[^"]*h-\[72px\]/)
+  })
+
+  it("renders the primary nav links from a brands-only category list", async () => {
+    categoriesImpl = async () => [
+      {
+        id: "b",
+        name: "Brands",
+        handle: "brands",
+        parent_category: null,
+        category_children: [{ id: "c", name: "Chanel", handle: "chanel" }],
+      },
+    ]
+    const markup = await html()
+    expect(markup).toContain('aria-label="Primary"')
+    expect(markup).toContain("Fragrance")
+    expect(markup).toContain("New Arrivals")
+  })
+
+  it("still renders when categories fail, with Shop as a plain link", async () => {
+    categoriesImpl = async () => {
+      throw new Error("down")
+    }
+    const markup = await html()
+    expect(markup).toContain('data-testid="nav-store-link"')
+    const doc = new DOMParser().parseFromString(markup, "text/html")
+    const shop = Array.from(
+      doc.querySelectorAll('nav[aria-label="Primary"] a')
+    ).find((a) => a.textContent === "Shop")
+    expect(shop).toBeTruthy()
+  })
+
+  it("renders wishlist and account icon links with labels", async () => {
+    const doc = new DOMParser().parseFromString(await html(), "text/html")
+    const wl = doc.querySelector('[data-testid="nav-wishlist-link"]')
+    expect(wl?.getAttribute("aria-label")).toContain("Wishlist")
+    expect(wl?.getAttribute("href")).toBe("/account/wishlist")
+    expect(
+      doc.querySelector('[data-testid="nav-account-link"]')?.getAttribute("aria-label")
+    ).toBe("Account")
   })
 })

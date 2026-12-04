@@ -102,10 +102,26 @@ const CartDropdown = ({
         {/* A plain link, not a PopoverButton: a link nested in a button is
             not valid interactive content. The panel is driven by hover. */}
         <LocalizedClientLink
-          className="flex h-full min-h-[44px] min-w-[44px] items-center whitespace-nowrap hover:text-charcoal"
+          className="flex h-full min-h-[44px] min-w-[44px] items-center gap-x-1.5 whitespace-nowrap hover:text-gold-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
           href="/cart"
           data-testid="nav-cart-link"
-        >{`Cart (${totalItems})`}</LocalizedClientLink>
+          aria-label={
+            totalItems > 0
+              ? `Cart, ${totalItems} ${totalItems === 1 ? "item" : "items"}`
+              : "Cart"
+          }
+        >
+          Cart
+          {totalItems > 0 && (
+            <span
+              className="flex h-5 min-w-5 items-center justify-center rounded-full bg-charcoal px-1 text-[11px] leading-none text-ivory"
+              data-testid="nav-cart-count"
+              aria-hidden="true"
+            >
+              {totalItems}
+            </span>
+          )}
+        </LocalizedClientLink>
         <Transition
           show={cartDropdownOpen}
           as={Fragment}

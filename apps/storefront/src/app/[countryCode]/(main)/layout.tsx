@@ -36,19 +36,19 @@ export default async function PageLayout(props: {
       {homepageContent.announcement && (
         <AnnouncementBar {...homepageContent.announcement} />
       )}
-      <Nav countryCode={countryCode} />
-      {customer && cart && (
-        <CartMismatchBanner customer={customer} cart={cart} />
-      )}
-
-      {cart && (
-        <FreeShippingPriceNudge
-          variant="popup"
-          cart={cart}
-          shippingOptions={shippingOptions}
-        />
-      )}
       <WishlistProvider signedIn={!!customer} customerId={customer?.id ?? null}>
+        <Nav countryCode={countryCode} />
+        {customer && cart && (
+          <CartMismatchBanner customer={customer} cart={cart} />
+        )}
+
+        {cart && (
+          <FreeShippingPriceNudge
+            variant="popup"
+            cart={cart}
+            shippingOptions={shippingOptions}
+          />
+        )}
         {props.children}
       </WishlistProvider>
       <Footer />
