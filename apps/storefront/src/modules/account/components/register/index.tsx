@@ -7,6 +7,7 @@ import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { signup } from "@lib/data/customer"
+import { getSitePageHref } from "@lib/content/site-pages"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -15,6 +16,8 @@ type Props = {
 
 const Register = ({ setCurrentView, storeName }: Props) => {
   const [message, formAction] = useActionState(signup, null)
+  const privacyHref = getSitePageHref("privacy")
+  const termsHref = getSitePageHref("terms")
 
   return (
     <div
@@ -83,19 +86,27 @@ const Register = ({ setCurrentView, storeName }: Props) => {
         />
         <span className="text-center text-charcoal text-small-regular mt-6">
           By creating an account, you agree to {storeName}&apos;s{" "}
-          <LocalizedClientLink
-            href="/content/privacy-policy"
-            className="inline-flex items-center min-h-[44px] underline"
-          >
-            Privacy Policy
-          </LocalizedClientLink>{" "}
+          {privacyHref ? (
+            <LocalizedClientLink
+              href={privacyHref}
+              className="inline-flex items-center min-h-[44px] underline"
+            >
+              Privacy Policy
+            </LocalizedClientLink>
+          ) : (
+            "Privacy Policy"
+          )}{" "}
           and{" "}
-          <LocalizedClientLink
-            href="/content/terms-of-use"
-            className="inline-flex items-center min-h-[44px] underline"
-          >
-            Terms of Use
-          </LocalizedClientLink>
+          {termsHref ? (
+            <LocalizedClientLink
+              href={termsHref}
+              className="inline-flex items-center min-h-[44px] underline"
+            >
+              Terms of Use
+            </LocalizedClientLink>
+          ) : (
+            "Terms of Use"
+          )}
           .
         </span>
         <SubmitButton className="w-full mt-6" data-testid="register-button">

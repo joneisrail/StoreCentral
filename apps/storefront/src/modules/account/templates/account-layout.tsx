@@ -1,5 +1,6 @@
 import React from "react"
 
+import { getSitePageHref } from "@lib/content/site-pages"
 import UnderlineLink from "@modules/common/components/interactive-link"
 
 import AccountNav from "../components/account-nav"
@@ -14,6 +15,8 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({
   customer,
   children,
 }) => {
+  const customerServiceHref = getSitePageHref("customerService")
+
   return (
     <div className="flex-1 small:py-12" data-testid="account-page">
       <div className="flex-1 content-container h-full max-w-5xl mx-auto bg-paper flex flex-col min-w-0">
@@ -21,20 +24,22 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({
           <div>{customer && <AccountNav customer={customer} />}</div>
           <div className="flex-1 min-w-0 break-words">{children}</div>
         </div>
-        <div className="flex flex-col small:flex-row items-end justify-between small:border-t border-line py-12 gap-8">
-          <div>
-            <h3 className="font-serif text-xl-semi text-charcoal mb-4">Got questions?</h3>
-            <span className="txt-medium">
-              You can find frequently asked questions and answers on our
-              customer service page.
-            </span>
+        {customerServiceHref && (
+          <div className="flex flex-col small:flex-row items-end justify-between small:border-t border-line py-12 gap-8">
+            <div>
+              <h3 className="font-serif text-xl-semi text-charcoal mb-4">Got questions?</h3>
+              <span className="txt-medium">
+                You can find frequently asked questions and answers on our
+                customer service page.
+              </span>
+            </div>
+            <div>
+              <UnderlineLink href={customerServiceHref} prefetch={false}>
+                Customer Service
+              </UnderlineLink>
+            </div>
           </div>
-          <div>
-            <UnderlineLink href="/customer-service" prefetch={false}>
-              Customer Service
-            </UnderlineLink>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   )
