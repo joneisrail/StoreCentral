@@ -1,5 +1,5 @@
 import { getBaseURL } from "@lib/util/env"
-import { Metadata } from "next"
+import { Metadata, Viewport } from "next"
 import { Cormorant_Garamond, Jost } from "next/font/google"
 import { cookies } from "next/headers"
 import { MODE_COOKIE, parseMode } from "@lib/util/color-mode"
@@ -23,6 +23,11 @@ const sans = Jost({
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
+}
+
+// viewport-fit=cover makes env(safe-area-inset-*) real on notched phones.
+export const viewport: Viewport = {
+  viewportFit: "cover",
 }
 
 export default async function RootLayout(props: {

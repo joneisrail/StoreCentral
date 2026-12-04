@@ -39,7 +39,7 @@ const AnnouncementBar = ({ text, href }: { text: string; href?: string }) => {
       className="relative border-b border-line bg-paper text-gold-deep"
       data-testid="announcement-bar"
     >
-      <div className="content-container flex items-center justify-center px-12 py-2 text-center font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-gold-deep">
+      <div className="content-container flex items-center justify-center px-12 py-2 text-center font-sans text-[11px] font-medium uppercase tracking-[0.2em]">
         {href ? (
           <LocalizedClientLink
             href={href}

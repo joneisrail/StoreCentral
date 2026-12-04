@@ -3,6 +3,12 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+/* Height of the mobile bottom bar (without the safe-area inset). The bar, the
+   page padding under it and the free-shipping popup offset all use it. */
+:root {
+  --bottom-bar-h: 3.5rem;
+}
+
 @layer utilities {
   /* Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {

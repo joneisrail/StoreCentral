@@ -34,7 +34,7 @@ const FilterDrawer = ({
   const total = results?.nbHits
 
   return (
-    <div className="sticky top-16 z-20 -mx-6 mb-4 border-b border-line bg-ivory px-6 py-2 small:hidden">
+    <div className="sticky top-[72px] z-20 -mx-6 mb-4 border-b border-line bg-ivory px-6 py-2 small:hidden">
       <button
         type="button"
         onClick={() => setOpen(true)}

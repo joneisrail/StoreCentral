@@ -53,7 +53,7 @@ export default async function PageLayout(props: {
             shippingOptions={shippingOptions}
           />
         )}
-        <div className="pb-[calc(4rem+env(safe-area-inset-bottom))] small:pb-0">
+        <div className="pb-[calc(var(--bottom-bar-h)+env(safe-area-inset-bottom))] small:pb-0">
           {props.children}
           <Footer />
         </div>
