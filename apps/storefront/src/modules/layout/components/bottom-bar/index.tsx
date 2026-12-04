@@ -1,10 +1,10 @@
 "use client"
 
-import { usePathname } from "next/navigation"
+import { useParams, usePathname } from "next/navigation"
 import type { ReactNode } from "react"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { useWishlistCount } from "@modules/layout/components/nav-icons"
+import { useWishlistCount } from "@modules/wishlist/components/wishlist-provider"
 import { OPEN_SEARCH_EVENT } from "@modules/layout/components/search/open-event"
 
 const item =
@@ -51,10 +51,15 @@ const CartIcon = () => (
   </svg>
 )
 
-/** Path without the leading country code segment, e.g. /us/store -> /store. */
-const stripCountry = (pathname: string) => {
-  const rest = pathname.split("/").slice(2).join("/")
-  return `/${rest}`.replace(/\/+$/, "") || "/"
+/**
+ * Normalised path. The browser URL normally has no country prefix (the
+ * middleware rewrites internally), so the first segment is dropped only when
+ * it equals the current country code, e.g. /us/store -> /store.
+ */
+const normalizePath = (pathname: string, countryCode?: string) => {
+  const segments = pathname.split("/").filter(Boolean)
+  if (countryCode && segments[0] === countryCode) segments.shift()
+  return `/${segments.join("/")}`
 }
 
 const Badge = ({ count, testId }: { count: number; testId: string }) => (
@@ -68,7 +73,8 @@ const Badge = ({ count, testId }: { count: number; testId: string }) => (
 )
 
 export default function BottomBar({ cartCount }: { cartCount: number }) {
-  const path = stripCountry(usePathname() ?? "/")
+  const { countryCode } = useParams<{ countryCode?: string }>()
+  const path = normalizePath(usePathname() ?? "/", countryCode)
   const wishlistCount = useWishlistCount()
 
   const isActive = (href: string) =>
@@ -98,7 +104,7 @@ export default function BottomBar({ cartCount }: { cartCount: number }) {
     <nav
       aria-label="Mobile"
       data-testid="bottom-bar"
-      className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] small:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(var(--bottom-bar-h)+env(safe-area-inset-bottom))] border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] small:hidden"
     >
       {link("/", "Home", <HomeIcon />)}
       {link("/store", "Shop", <ShopIcon />)}

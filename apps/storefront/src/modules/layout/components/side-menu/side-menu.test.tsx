@@ -21,7 +21,10 @@ const emptyModel: NavModel = {
   primary: [
     { label: "Shop", href: "/store" },
     { label: "Fragrance", href: "/fragrance" },
-    { label: "New Arrivals", href: "/store?sortBy=product/sort/created_at:desc" },
+    {
+      label: "New Arrivals",
+      href: "/store?sortBy=product/sort/created_at:desc",
+    },
   ],
   shopCategories: [],
   brandGroups: [],
@@ -61,7 +64,9 @@ beforeAll(() => {
     disconnect() {}
   }
   ;(globalThis as unknown as { ResizeObserver?: unknown }).ResizeObserver ??= RO
-  ;(Element.prototype as unknown as { getAnimations?: unknown }).getAnimations ??= () => []
+  ;(
+    Element.prototype as unknown as { getAnimations?: unknown }
+  ).getAnimations ??= () => []
   window.matchMedia ??= ((q: string) => ({
     matches: false,
     media: q,
@@ -99,7 +104,14 @@ describe("side menu", () => {
   })
 
   it("links Fragrance to /fragrance", async () => {
-    render(<SideMenu locales={null} currentLocale={null} storeName="Maison Test" model={emptyModel} />)
+    render(
+      <SideMenu
+        locales={null}
+        currentLocale={null}
+        storeName="Maison Test"
+        model={emptyModel}
+      />
+    )
     const button = document.querySelector(
       '[data-testid="nav-menu-button"]'
     ) as HTMLButtonElement
@@ -113,7 +125,14 @@ describe("side menu", () => {
   })
 
   it("uses an icon trigger labelled Menu", () => {
-    render(<SideMenu locales={null} currentLocale={null} storeName="M" model={emptyModel} />)
+    render(
+      <SideMenu
+        locales={null}
+        currentLocale={null}
+        storeName="M"
+        model={emptyModel}
+      />
+    )
     const button = document.querySelector('[data-testid="nav-menu-button"]')
     expect(button?.getAttribute("aria-label")).toBe("Menu")
     expect(button?.textContent).toBe("")
@@ -121,20 +140,38 @@ describe("side menu", () => {
   })
 
   it("lists the model primary links with their hrefs", async () => {
-    render(<SideMenu locales={null} currentLocale={null} storeName="M" model={fullModel} />)
+    render(
+      <SideMenu
+        locales={null}
+        currentLocale={null}
+        storeName="M"
+        model={fullModel}
+      />
+    )
     await open()
     expect(hrefOf("home-link")).toMatch(/\/$/)
     expect(hrefOf("fragrance-link")).toMatch(/\/fragrance$/)
-    expect(hrefOf("new-arrivals-link")).toContain("sortBy=product/sort/created_at:desc")
+    expect(hrefOf("new-arrivals-link")).toContain(
+      "sortBy=product/sort/created_at:desc"
+    )
     expect(hrefOf("account-link")).toMatch(/\/account$/)
     expect(hrefOf("cart-link")).toMatch(/\/cart$/)
     expect(hrefOf("wishlist-link")).toMatch(/\/account\/wishlist$/)
   })
 
   it("expands the Shop disclosure to categories and brands", async () => {
-    render(<SideMenu locales={null} currentLocale={null} storeName="M" model={fullModel} />)
+    render(
+      <SideMenu
+        locales={null}
+        currentLocale={null}
+        storeName="M"
+        model={fullModel}
+      />
+    )
     await open()
-    const toggle = document.querySelector('[data-testid="store-link"]') as HTMLButtonElement
+    const toggle = document.querySelector(
+      '[data-testid="store-link"]'
+    ) as HTMLButtonElement
     expect(toggle.tagName).toBe("BUTTON")
     expect(toggle.getAttribute("aria-expanded")).toBe("false")
     const panelId = toggle.getAttribute("aria-controls") as string
@@ -155,8 +192,47 @@ describe("side menu", () => {
     expect(toggle.getAttribute("aria-expanded")).toBe("false")
   })
 
+  it("hides the collapsed Shop list with display none and resets on close", async () => {
+    render(
+      <SideMenu
+        locales={null}
+        currentLocale={null}
+        storeName="M"
+        model={fullModel}
+      />
+    )
+    await open()
+    const toggle = () =>
+      document.querySelector('[data-testid="store-link"]') as HTMLButtonElement
+    const panel = () =>
+      document.getElementById(toggle().getAttribute("aria-controls") as string)!
+    expect(panel().className).toContain("hidden")
+    expect(panel().className).not.toMatch(/(^|\s)flex(\s|$)/)
+    await act(async () => {
+      toggle().click()
+    })
+    expect(panel().className).toMatch(/(^|\s)flex(\s|$)/)
+    expect(panel().className).not.toMatch(/(^|\s)hidden(\s|$)/)
+    // choosing a link closes the drawer; reopening shows Shop collapsed again
+    await act(async () => {
+      ;(
+        document.querySelector('[data-testid="shop-all-link"]') as HTMLElement
+      ).click()
+      await new Promise((r) => setTimeout(r, 400))
+    })
+    await open()
+    expect(toggle().getAttribute("aria-expanded")).toBe("false")
+  })
+
   it("shows only the fixed links for an empty model", async () => {
-    render(<SideMenu locales={null} currentLocale={null} storeName="M" model={emptyModel} />)
+    render(
+      <SideMenu
+        locales={null}
+        currentLocale={null}
+        storeName="M"
+        model={emptyModel}
+      />
+    )
     await open()
     const shop = document.querySelector('[data-testid="store-link"]')
     expect(shop?.tagName).toBe("A")

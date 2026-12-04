@@ -9,14 +9,15 @@ import { useId, useState } from "react"
 import ModeToggle from "../mode-toggle"
 import LanguageSelect from "../language-select"
 import { Locale } from "@lib/data/locales"
-import { useWishlistCount } from "@modules/layout/components/nav-icons"
+import { useWishlistCount } from "@modules/wishlist/components/wishlist-provider"
 import type { NavLink, NavModel } from "@lib/util/nav-model"
-
 
 const focusRing =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
 const bigLink = `inline-flex min-h-[44px] items-center font-serif text-3xl leading-10 text-charcoal hover:text-gold-deep motion-safe:transition-colors ${focusRing}`
 const smallLink = `inline-flex min-h-[44px] items-center text-base text-charcoal hover:text-gold-deep motion-safe:transition-colors ${focusRing}`
+
+const childLink = `inline-flex min-h-[44px] items-center text-sm text-warm-grey hover:text-gold-deep motion-safe:transition-colors ${focusRing}`
 
 const slug = (label: string) => label.toLowerCase().trim().replace(/\s+/g, "-")
 const linkId = (link: NavLink) =>
@@ -45,13 +46,21 @@ const MenuIcon = () => (
   </svg>
 )
 
-const SideMenu = ({ locales, currentLocale, storeName, model }: SideMenuProps) => {
+const SideMenu = ({
+  locales,
+  currentLocale,
+  storeName,
+  model,
+}: SideMenuProps) => {
   const languageToggleState = useToggleState()
   const [open, setOpen] = useState(false)
   const [shopOpen, setShopOpen] = useState(false)
   const shopPanelId = useId()
   const wishlistCount = useWishlistCount()
-  const close = () => setOpen(false)
+  const close = () => {
+    setOpen(false)
+    setShopOpen(false)
+  }
 
   const hasCategories = model.shopCategories.length > 0
   const showBrands = model.brandsHref !== "/store"
@@ -122,13 +131,19 @@ const SideMenu = ({ locales, currentLocale, storeName, model }: SideMenuProps) =
                       </button>
                       <ul
                         id={shopPanelId}
-                        hidden={!shopOpen}
-                        className="mt-2 flex flex-col gap-1 border-l border-line pl-4"
+                        className={`mt-2 flex-col gap-1 border-l border-line pl-4 ${
+                          shopOpen ? "flex" : "hidden"
+                        }`}
                       >
                         {shopOpen && (
                           <>
                             <li>
-                              {link(item.href, "Shop all", "shop-all-link", smallLink)}
+                              {link(
+                                item.href,
+                                "Shop all",
+                                "shop-all-link",
+                                smallLink
+                              )}
                             </li>
                             {model.shopCategories.map((cat) => (
                               <li key={cat.href}>
@@ -146,7 +161,7 @@ const SideMenu = ({ locales, currentLocale, storeName, model }: SideMenuProps) =
                                           child.href,
                                           child.label,
                                           `shop-category-${slug(child.label)}`,
-                                          `${smallLink} text-sm text-warm-grey`
+                                          childLink
                                         )}
                                       </li>
                                     ))}
@@ -156,7 +171,12 @@ const SideMenu = ({ locales, currentLocale, storeName, model }: SideMenuProps) =
                             ))}
                             {showBrands && (
                               <li>
-                                {link(model.brandsHref, "Brands", "brands-link", smallLink)}
+                                {link(
+                                  model.brandsHref,
+                                  "Brands",
+                                  "brands-link",
+                                  smallLink
+                                )}
                               </li>
                             )}
                           </>
@@ -168,7 +188,12 @@ const SideMenu = ({ locales, currentLocale, storeName, model }: SideMenuProps) =
                   )}
                   {item.href === "/store" && !hasCategories && showBrands && (
                     <div className="mt-1 pl-4">
-                      {link(model.brandsHref, "Brands", "brands-link", smallLink)}
+                      {link(
+                        model.brandsHref,
+                        "Brands",
+                        "brands-link",
+                        smallLink
+                      )}
                     </div>
                   )}
                 </li>

@@ -3,13 +3,10 @@
 import { Heart, User } from "@medusajs/icons"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { useWishlistState } from "@modules/wishlist/components/wishlist-provider"
+import { useWishlistCount } from "@modules/wishlist/components/wishlist-provider"
 
 const iconLink =
   "relative flex min-h-[44px] min-w-[44px] items-center justify-center text-charcoal hover:text-gold-deep motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
-
-/** Number of saved products; 0 until the wishlist provider has loaded. */
-export const useWishlistCount = () => useWishlistState().ids.length
 
 export function WishlistLink({ className = "" }: { className?: string }) {
   const count = useWishlistCount()

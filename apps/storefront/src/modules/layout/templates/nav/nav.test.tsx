@@ -6,14 +6,14 @@ vi.mock("@lib/data/locales", () => ({ listLocales: async () => [] }))
 vi.mock("@lib/data/locale-actions", () => ({ getLocale: async () => null }))
 let categoriesImpl: () => Promise<unknown> = async () => []
 vi.mock("@lib/data/categories", () => ({
-  listCategories: () => categoriesImpl(),
+  listTopLevelCategories: () => categoriesImpl(),
 }))
 vi.mock("@medusajs/icons", () => ({
   Heart: () => <svg data-icon="heart" />,
   User: () => <svg data-icon="user" />,
 }))
 vi.mock("@modules/wishlist/components/wishlist-provider", () => ({
-  useWishlistState: () => ({ ids: ["a", "b"] }),
+  useWishlistCount: () => 2,
 }))
 vi.mock("@lib/data/regions", () => ({ getRegion: async () => null }))
 vi.mock("@lib/data/search-insights", () => ({

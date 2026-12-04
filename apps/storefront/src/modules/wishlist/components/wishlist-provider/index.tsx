@@ -42,6 +42,9 @@ const WishlistContext = createContext<WishlistState>({
 
 export const useWishlistState = () => useContext(WishlistContext)
 
+/** Number of saved products; 0 until the wishlist provider has loaded. */
+export const useWishlistCount = () => useWishlistState().ids.length
+
 type Held = { key: string; ids: string[]; status: Status }
 
 /**

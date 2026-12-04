@@ -24,10 +24,14 @@ function render(ui: React.ReactElement) {
   }
 }
 
-let pathname = "/us"
+let pathname = "/"
 let wishlist = 0
-vi.mock("next/navigation", () => ({ usePathname: () => pathname }))
-vi.mock("@modules/layout/components/nav-icons", () => ({
+let country = "us"
+vi.mock("next/navigation", () => ({
+  usePathname: () => pathname,
+  useParams: () => ({ countryCode: country }),
+}))
+vi.mock("@modules/wishlist/components/wishlist-provider", () => ({
   useWishlistCount: () => wishlist,
 }))
 vi.mock("@modules/common/components/localized-client-link", () => ({
@@ -50,7 +54,8 @@ import BottomBar from "./index"
 
 afterEach(() => {
   cleanup()
-  pathname = "/us"
+  pathname = "/"
+  country = "us"
   wishlist = 0
 })
 
@@ -73,27 +78,50 @@ describe("BottomBar", () => {
     const cls = getByTestId("bottom-bar").className
     expect(cls).toContain("small:hidden")
     expect(cls).toContain("env(safe-area-inset-bottom)")
+    expect(cls).toContain("var(--bottom-bar-h)")
     expect(cls).toContain("fixed inset-x-0 bottom-0 z-40")
   })
 
   it("marks only the active route with aria-current", () => {
-    pathname = "/us/store"
+    pathname = "/store"
     const { getByTestId } = render(<BottomBar cartCount={0} />)
     const current = getByTestId("bottom-bar").querySelectorAll(
       '[aria-current="page"]'
     )
     expect(current).toHaveLength(1)
     expect(current[0].getAttribute("href")).toBe("/store")
+    expect(
+      getByTestId("bottom-bar-home").getAttribute("aria-current")
+    ).toBeNull()
+  })
+
+  it("also works when the URL carries the country prefix", () => {
+    pathname = "/us/store"
+    const { getByTestId } = render(<BottomBar cartCount={0} />)
+    expect(getByTestId("bottom-bar-shop").getAttribute("aria-current")).toBe(
+      "page"
+    )
+    expect(
+      getByTestId("bottom-bar-home").getAttribute("aria-current")
+    ).toBeNull()
+  })
+
+  it("does not strip a first segment that is not the country code", () => {
+    pathname = "/account/wishlist"
+    const { getByTestId } = render(<BottomBar cartCount={0} />)
+    expect(
+      getByTestId("bottom-bar-wishlist").getAttribute("aria-current")
+    ).toBe("page")
   })
 
   it("marks Home active only on the root", () => {
-    pathname = "/us"
+    pathname = "/"
     const root = render(<BottomBar cartCount={0} />)
     expect(
       root.getByTestId("bottom-bar-home").getAttribute("aria-current")
     ).toBe("page")
     root.unmount()
-    pathname = "/us/cart"
+    pathname = "/cart"
     const cart = render(<BottomBar cartCount={0} />)
     expect(
       cart.getByTestId("bottom-bar-home").getAttribute("aria-current")

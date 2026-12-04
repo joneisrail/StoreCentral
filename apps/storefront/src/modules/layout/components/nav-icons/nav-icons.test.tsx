@@ -9,7 +9,7 @@ vi.mock("@medusajs/icons", () => ({
 
 let ids: string[] = []
 vi.mock("@modules/wishlist/components/wishlist-provider", () => ({
-  useWishlistState: () => ({ ids }),
+  useWishlistCount: () => ids.length,
 }))
 vi.mock("@modules/common/components/localized-client-link", () => ({
   default: ({
