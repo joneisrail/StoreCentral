@@ -33,12 +33,7 @@ vi.mock("@modules/common/components/localized-client-link", () => ({
   ),
 }))
 
-const variant = (
-  id: string,
-  size: string,
-  amount: number,
-  inventory = 5
-) => ({
+const variant = (id: string, size: string, amount: number, inventory = 5) => ({
   id,
   options: [{ option_id: "opt_size", value: size }],
   manage_inventory: true,
@@ -58,9 +53,7 @@ const product = (overrides: Record<string, unknown> = {}) => ({
   handle: "oud",
   thumbnail: null,
   images: [],
-  categories: [
-    { name: "Lattafa", parent_category: { handle: "brands" } },
-  ],
+  categories: [{ name: "Lattafa", parent_category: { handle: "brands" } }],
   options: [
     {
       id: "opt_size",
@@ -94,6 +87,12 @@ const optionButtons = () =>
   Array.from(
     document.querySelectorAll("[data-testid=option-button]")
   ) as HTMLButtonElement[]
+
+const dialogName = () => {
+  const dialog = document.querySelector("[role=dialog]") as HTMLElement
+  const labelId = dialog.getAttribute("aria-labelledby") as string
+  return document.getElementById(labelId)?.textContent
+}
 
 const mountOpen = async (props: Props = {}) => {
   let view!: ReturnType<typeof render>
@@ -130,25 +129,34 @@ describe("QuickView", () => {
       view.rerender?.(ui())
     })
     expect(getQuickViewProduct).toHaveBeenCalledTimes(1)
-    const dialog = document.querySelector("[role=dialog]") as HTMLElement
-    const labelId = dialog.getAttribute("aria-labelledby") as string
-    expect(document.getElementById(labelId)?.textContent).toContain("Oud Royal")
+    expect(dialogName()).toBe("Oud Royal")
+    expect(
+      document
+        .getElementById(
+          (document.querySelector("[role=dialog]") as HTMLElement).getAttribute(
+            "aria-labelledby"
+          ) as string
+        )
+        ?.contains(document.querySelector("[data-testid=close-modal-button]"))
+    ).toBe(false)
   })
 
-  it("shows a busy loading state, then the content", async () => {
+  it("shows a loading status that is announced, then the content", async () => {
     let resolve: (v: unknown) => void = () => {}
     getQuickViewProduct.mockReturnValue(new Promise((r) => (resolve = r)))
     await mountOpen()
     const loading = document.querySelector("[data-testid=quick-view-loading]")
-    expect(loading?.getAttribute("aria-busy")).toBe("true")
+    expect(loading?.getAttribute("role")).toBe("status")
+    expect(loading?.hasAttribute("aria-busy")).toBe(false)
     expect(loading?.textContent).toContain("Loading")
     await act(async () => {
       resolve({ ok: true, product: product() })
     })
-    expect(document.querySelector("[data-testid=quick-view-loading]")).toBeNull()
     expect(
-      document.querySelector("[data-testid=quick-view-title]")?.textContent
-    ).toBe("Oud Royal")
+      document.querySelector("[data-testid=quick-view-loading]")
+    ).toBeNull()
+    expect(dialogName()).toBe("Oud Royal")
+    expect(document.querySelector("[data-testid=quick-view-title]")).toBeNull()
     expect(
       document.querySelector("[data-testid=quick-view-brand]")?.textContent
     ).toBe("Lattafa")
@@ -190,12 +198,15 @@ describe("QuickView", () => {
       await userEvent.click(optionButtons()[1])
     })
     expect(
-      document.querySelector("[data-testid=product-price]")?.getAttribute("data-value")
+      document
+        .querySelector("[data-testid=product-price]")
+        ?.getAttribute("data-value")
     ).toBe("9000")
     expect(addButton().disabled).toBe(false)
     expect(addButton().textContent).toBe("Add to cart")
     expect(
-      document.querySelector("[data-testid=quick-view-availability]")?.textContent
+      document.querySelector("[data-testid=quick-view-availability]")
+        ?.textContent
     ).toBe("In stock")
   })
 
@@ -203,7 +214,10 @@ describe("QuickView", () => {
     getQuickViewProduct.mockResolvedValue({
       ok: true,
       product: product({
-        variants: [variant("v50", "50ml", 5000, 0), variant("v100", "100ml", 9000)],
+        variants: [
+          variant("v50", "50ml", 5000, 0),
+          variant("v100", "100ml", 9000),
+        ],
       }),
     })
     await mountOpen()
@@ -293,9 +307,8 @@ describe("QuickView", () => {
     await act(async () => {
       resolveFirst({ ok: true, product: product() })
     })
-    expect(
-      document.querySelector("[data-testid=quick-view-title]")?.textContent
-    ).toBe("Amber")
+    expect(dialogName()).toBe("Amber")
+    expect(text()).toContain("Amber")
     expect(getQuickViewProduct).toHaveBeenCalledTimes(2)
   })
 
@@ -360,10 +373,13 @@ describe("QuickView", () => {
     await act(async () => {
       render(<StrictMode>{ui()}</StrictMode>)
     })
+    expect(dialogName()).toBe("Oud Royal")
     expect(
-      document.querySelector("[data-testid=quick-view-title]")?.textContent
-    ).toBe("Oud Royal")
-    expect(document.querySelector("[data-testid=quick-view-loading]")).toBeNull()
+      document.querySelector("[data-testid=quick-view-brand]")
+    ).not.toBeNull()
+    expect(
+      document.querySelector("[data-testid=quick-view-loading]")
+    ).toBeNull()
   })
 
   it("retries a failed load", async () => {
@@ -372,15 +388,128 @@ describe("QuickView", () => {
       error: "We couldn't load this product.",
     })
     await mountOpen()
-    expect(document.querySelector("[data-testid=quick-view-error]")).not.toBeNull()
+    expect(
+      document.querySelector("[data-testid=quick-view-error]")
+    ).not.toBeNull()
     await act(async () => {
       await userEvent.click(
         document.querySelector("[data-testid=quick-view-retry]") as HTMLElement
       )
     })
     expect(getQuickViewProduct).toHaveBeenCalledTimes(2)
+    expect(dialogName()).toBe("Oud Royal")
     expect(
-      document.querySelector("[data-testid=quick-view-title]")?.textContent
-    ).toBe("Oud Royal")
+      document.querySelector("[data-testid=quick-view-brand]")
+    ).not.toBeNull()
+  })
+
+  describe("with two options", () => {
+    const twoOptions = () => {
+      const v = (id: string, size: string, conc: string) => ({
+        ...variant(id, size, 5000),
+        options: [
+          { option_id: "opt_size", value: size },
+          { option_id: "opt_conc", value: conc },
+        ],
+      })
+      return product({
+        options: [
+          {
+            id: "opt_size",
+            title: "Size",
+            values: [{ value: "50ml" }, { value: "100ml" }],
+          },
+          {
+            id: "opt_conc",
+            title: "Concentration",
+            values: [{ value: "EDP" }, { value: "Parfum" }],
+          },
+        ],
+        // 100ml Parfum does not exist.
+        variants: [
+          v("a", "50ml", "EDP"),
+          v("b", "50ml", "Parfum"),
+          v("c", "100ml", "EDP"),
+        ],
+      })
+    }
+
+    it("asks for options, then adds a valid pick, and says Unavailable for a missing combination", async () => {
+      getQuickViewProduct.mockResolvedValue({ ok: true, product: twoOptions() })
+      await mountOpen()
+      // buttons: [50ml, 100ml, EDP, Parfum]
+      expect(optionButtons()).toHaveLength(4)
+
+      await act(async () => {
+        await userEvent.click(optionButtons()[0])
+      })
+      expect(addButton().disabled).toBe(true)
+      expect(addButton().textContent).toBe("Select options")
+
+      await act(async () => {
+        await userEvent.click(optionButtons()[2])
+      })
+      expect(addButton().disabled).toBe(false)
+      expect(addButton().textContent).toBe("Add to cart")
+      expect(
+        document
+          .querySelector("[data-testid=product-price]")
+          ?.getAttribute("data-value")
+      ).toBe("5000")
+
+      await act(async () => {
+        await userEvent.click(optionButtons()[1])
+      })
+      await act(async () => {
+        await userEvent.click(optionButtons()[3])
+      })
+      expect(addButton().disabled).toBe(true)
+      expect(addButton().textContent).toBe("Unavailable")
+    })
+  })
+
+  it("says Unavailable when the product has no variants", async () => {
+    getQuickViewProduct.mockResolvedValue({
+      ok: true,
+      product: product({ variants: [] }),
+    })
+    await mountOpen()
+    expect(addButton().disabled).toBe(true)
+    expect(addButton().textContent).toBe("Unavailable")
+  })
+
+  it("clears a stale inline add error when the dialog reopens", async () => {
+    addToCart.mockResolvedValue({ ok: false, error: "Out of stock now" })
+    const view = await mountOpen()
+    await act(async () => {
+      await userEvent.click(optionButtons()[0])
+    })
+    await act(async () => {
+      await userEvent.click(addButton())
+    })
+    expect(inlineError()).not.toBeNull()
+    await act(async () => {
+      view.rerender?.(ui({ open: false }))
+    })
+    await act(async () => {
+      view.rerender?.(ui({ open: true }))
+    })
+    expect(inlineError()).toBeNull()
+  })
+
+  it("keeps focus inside the dialog after Try again", async () => {
+    getQuickViewProduct.mockResolvedValueOnce({
+      ok: false,
+      error: "We couldn't load this product.",
+    })
+    await mountOpen()
+    await act(async () => {
+      await userEvent.click(
+        document.querySelector("[data-testid=quick-view-retry]") as HTMLElement
+      )
+    })
+    const dialog = document.querySelector("[role=dialog]") as HTMLElement
+    expect(dialog.contains(document.activeElement)).toBe(true)
+    expect(document.activeElement).not.toBe(document.body)
   })
 })

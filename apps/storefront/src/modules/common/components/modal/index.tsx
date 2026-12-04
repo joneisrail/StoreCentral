@@ -11,7 +11,7 @@ type ModalProps = {
   size?: "small" | "medium" | "large"
   search?: boolean
   children: React.ReactNode
-  'data-testid'?: string
+  "data-testid"?: string
 }
 
 const Modal = ({
@@ -20,7 +20,7 @@ const Modal = ({
   size = "medium",
   search = false,
   children,
-  'data-testid': dataTestId
+  "data-testid": dataTestId,
 }: ModalProps) => {
   return (
     <Transition appear show={isOpen} as={Fragment}>
@@ -65,7 +65,8 @@ const Modal = ({
                     "max-w-xl": size === "medium",
                     "max-w-3xl": size === "large",
                     "bg-transparent shadow-none": search,
-                    "bg-paper text-charcoal shadow-xl border border-line rounded-soft": !search,
+                    "bg-paper text-charcoal shadow-xl border border-line rounded-soft":
+                      !search,
                   }
                 )}
               >
@@ -83,19 +84,18 @@ const Title: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { close } = useModal()
 
   return (
-    <Dialog.Title className="flex items-center justify-between">
-      <div className="text-large-semi">{children}</div>
-      <div>
-        <button
-          onClick={close}
-          data-testid="close-modal-button"
-          aria-label="Close"
-          className="flex h-11 w-11 items-center justify-center rounded-soft text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep lg:h-8 lg:w-8"
-        >
-          <X size={20} />
-        </button>
-      </div>
-    </Dialog.Title>
+    <div className="flex items-center justify-between">
+      <Dialog.Title className="text-large-semi">{children}</Dialog.Title>
+      <button
+        type="button"
+        onClick={close}
+        data-testid="close-modal-button"
+        aria-label="Close"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-soft text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep"
+      >
+        <X size={20} />
+      </button>
+    </div>
   )
 }
 

@@ -50,6 +50,7 @@ const QuickView = ({
   const [adding, setAdding] = useState(false)
   const [addError, setAddError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const contentRef = useRef<HTMLDivElement>(null)
   const requestId = useRef(0)
   const startedFor = useRef<string | null>(null)
   const addInFlight = useRef(false)
@@ -65,6 +66,13 @@ const QuickView = ({
     }
   }, [])
 
+  // A reopened dialog starts without the previous attempt's inline error.
+  useEffect(() => {
+    if (open) {
+      setAddError(null)
+    }
+  }, [open])
+
   // Load once per handle, the first time the dialog opens for it. A newer
   // request (another handle) makes any slower earlier response a no-op.
   useEffect(() => {
@@ -75,7 +83,6 @@ const QuickView = ({
     const id = ++requestId.current
     setLoad({ status: "loading", handle })
     setOptions({})
-    setAddError(null)
     const apply = (next: LoadState) => {
       if (mounted.current && id === requestId.current) {
         setLoad(next)
@@ -98,11 +105,21 @@ const QuickView = ({
   const variants = product?.variants ?? []
   const hasChoice = variants.length > 1
   const selectedVariant =
-    variants.length === 1 ? variants[0] : findVariantByOptions(variants, options)
+    variants.length === 1
+      ? variants[0]
+      : findVariantByOptions(variants, options)
   const availability = getAvailability(selectedVariant)
   const soldOut =
     Boolean(selectedVariant) && availability.state === "out_of_stock"
   const canAdd = Boolean(selectedVariant) && !soldOut
+  const allChosen = (product?.options ?? []).every((o) => options[o.id])
+  const addLabel = selectedVariant
+    ? soldOut
+      ? "Sold out"
+      : "Add to cart"
+    : variants.length === 0 || allChosen
+    ? "Unavailable"
+    : "Select options"
 
   const onAdd = async () => {
     if (!selectedVariant?.id || !canAdd || addInFlight.current) {
@@ -148,6 +165,8 @@ const QuickView = ({
   const retry = () => {
     startedFor.current = null
     setReloadKey((k) => k + 1)
+    // The error block unmounts with the click; keep focus inside the dialog.
+    contentRef.current?.focus()
   }
 
   const detailsLink = (
@@ -164,11 +183,16 @@ const QuickView = ({
 
   return (
     <Modal isOpen={open} close={onClose} size="large" data-testid="quick-view">
-      <Modal.Title>{title}</Modal.Title>
-      <div className="mt-4 max-h-[calc(75dvh-6rem)] overflow-y-auto">
+      <Modal.Title>
+        <span className="font-serif text-2xl font-light">{title}</span>
+      </Modal.Title>
+      <div
+        ref={contentRef}
+        tabIndex={-1}
+        className="mt-4 max-h-[calc(75dvh-6rem)] overflow-y-auto focus:outline-none"
+      >
         {!current || current.status === "loading" ? (
           <p
-            aria-busy="true"
             role="status"
             data-testid="quick-view-loading"
             className="py-16 text-center text-sm text-warm-grey"
@@ -205,22 +229,14 @@ const QuickView = ({
               sizes="(min-width: 1024px) 384px, 90vw"
             />
             <div className="flex min-w-0 flex-col gap-y-4">
-              <div className="flex flex-col gap-y-1">
-                {brand && (
-                  <p
-                    data-testid="quick-view-brand"
-                    className="text-xs uppercase tracking-[0.18em] text-warm-grey"
-                  >
-                    {brand}
-                  </p>
-                )}
+              {brand && (
                 <p
-                  data-testid="quick-view-title"
-                  className="break-words font-serif text-2xl text-charcoal"
+                  data-testid="quick-view-brand"
+                  className="text-xs uppercase tracking-[0.18em] text-warm-grey"
                 >
-                  {product.title}
+                  {brand}
                 </p>
-              </div>
+              )}
 
               {hasChoice &&
                 (product.options ?? []).map((option) => (
@@ -228,12 +244,10 @@ const QuickView = ({
                     key={option.id}
                     option={option}
                     current={options[option.id]}
-                    updateOption={(optionId, value) =>
-                      {
+                    updateOption={(optionId, value) => {
                       setAddError(null)
                       setOptions((prev) => ({ ...prev, [optionId]: value }))
-                    }
-                    }
+                    }}
                     title={option.title ?? ""}
                     data-testid="quick-view-options"
                     disabled={adding}
@@ -270,11 +284,7 @@ const QuickView = ({
                 onClick={onAdd}
                 data-testid="quick-view-add"
               >
-                {!selectedVariant
-                  ? "Select options"
-                  : soldOut
-                    ? "Sold out"
-                    : "Add to cart"}
+                {addLabel}
               </Button>
               {detailsLink}
             </div>
