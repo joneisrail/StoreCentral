@@ -57,9 +57,26 @@ export default function MegaMenu({ model }: { model: NavModel }) {
     }
   }, [open])
 
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const cancelLeave = () => {
+    if (leaveTimer.current) {
+      clearTimeout(leaveTimer.current)
+      leaveTimer.current = null
+    }
+  }
+  useEffect(() => cancelLeave, [])
+
   const close = () => {
+    cancelLeave()
     openedByHover.current = false
     setOpen(false)
+  }
+
+  // A short grace period lets a diagonal pointer path from the trigger to the
+  // panel cross the header without closing it on the way.
+  const closeSoon = () => {
+    cancelLeave()
+    leaveTimer.current = setTimeout(close, 150)
   }
 
   const plainLink = (link: NavLink) => (
@@ -116,10 +133,10 @@ export default function MegaMenu({ model }: { model: NavModel }) {
         </div>
         {model.brandGroups.length > 0 && (
           <div>
-            <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="gap-x-6 sm:columns-2 lg:columns-3">
               {model.brandGroups.map((group) => (
-                <li key={group.letter} className="mb-3">
-                  <p className="font-serif text-sm text-gold-deep">
+                <li key={group.letter} className="mb-3 break-inside-avoid-column">
+                  <p className="break-after-avoid font-serif text-sm text-gold-deep">
                     {group.letter}
                   </p>
                   <ul>
@@ -182,12 +199,13 @@ export default function MegaMenu({ model }: { model: NavModel }) {
               key="shop"
               className="flex h-full items-center"
               onMouseEnter={() => {
+                cancelLeave()
                 if (!open) {
                   openedByHover.current = true
                   setOpen(true)
                 }
               }}
-              onMouseLeave={close}
+              onMouseLeave={closeSoon}
             >
               <button
                 ref={triggerRef}

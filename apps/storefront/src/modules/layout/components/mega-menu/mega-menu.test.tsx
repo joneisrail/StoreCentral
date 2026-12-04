@@ -150,6 +150,9 @@ describe("MegaMenu", () => {
     await userEvent.hover(item)
     expect(panel()).not.toBeNull()
     await userEvent.unhover(item)
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 200))
+    })
     expect(panel()).toBeNull()
   })
 
@@ -209,6 +212,9 @@ describe("MegaMenu", () => {
     expect(document.activeElement).toBe(trigger())
     await act(async () => {})
     await userEvent.unhover(item)
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 200))
+    })
     expect(panel()).toBeNull()
     expect(document.activeElement).toBe(trigger())
   })

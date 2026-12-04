@@ -131,9 +131,11 @@ export default function ProductActions({
         quantity,
         countryCode,
       })
-      // The action revalidates the carts tag, so the drawer re-renders with
-      // the new line (and opens, as its item count changed).
-      if (!result.ok) {
+      // The action revalidates the carts tag, but the layout (cart badge,
+      // drawer) only re-renders on an explicit refresh.
+      if (result.ok) {
+        router.refresh()
+      } else {
         toast({
           title: "Couldn't add to cart",
           description: result.error,
