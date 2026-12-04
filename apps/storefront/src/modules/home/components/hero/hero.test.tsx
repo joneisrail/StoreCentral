@@ -71,4 +71,44 @@ describe("Hero", () => {
     const { container } = render(<Hero content={{ headline }} />)
     expect(container.querySelector("h1")?.textContent).toBe(headline)
   })
+
+  it("renders the eyebrow, and the secondary CTA only when configured", () => {
+    const base = {
+      eyebrow: "New season",
+      headline: "Discover",
+      cta: { label: "Shop", href: "/store" },
+    }
+    const without = render(<Hero content={base} />)
+    expect(without.container.textContent).toContain("New season")
+    expect(without.container.querySelectorAll("a")).toHaveLength(1)
+    cleanup()
+    const { container } = render(
+      <Hero
+        content={{ ...base, secondaryCta: { label: "Brands", href: "/brands" } }}
+      />
+    )
+    const links = container.querySelectorAll("a")
+    expect(links).toHaveLength(2)
+    expect(links[0].getAttribute("href")).toBe("/store")
+    expect(links[1].getAttribute("href")).toBe("/brands")
+    expect(links[1].textContent).toBe("Brands")
+    expect(links[1].classList.contains("border")).toBe(true)
+  })
+
+  it("uses the on-photo palette for the eyebrow over a photo", () => {
+    const { container } = render(
+      <Hero
+        content={{
+          eyebrow: "New",
+          headline: "Discover",
+          image: { src: "/hero.jpg", alt: "A bottle" },
+        }}
+      />
+    )
+    const eyebrow = container.querySelector("span")!
+    expect(eyebrow.classList.contains("group-data-[tone=light]:text-on-photo")).toBe(true)
+    expect(
+      container.querySelector('[data-testid="home-hero"]')?.getAttribute("data-tone")
+    ).toBe("light")
+  })
 })

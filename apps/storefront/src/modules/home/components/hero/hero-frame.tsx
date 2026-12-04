@@ -22,7 +22,7 @@ const HeroFrame = ({
     <section
       data-testid="home-hero"
       data-tone={showImage ? "light" : "dark"}
-      className="group relative w-full border-b border-line bg-gradient-to-b from-ivory to-line min-h-[420px] xsmall:min-h-[460px] small:min-h-[560px]"
+      className="group relative w-full border-b border-line bg-gradient-to-b from-ivory to-line min-h-[480px] small:min-h-[70vh]"
     >
       {showImage && image ? (
         <div className="absolute inset-0 overflow-hidden">

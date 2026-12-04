@@ -5,6 +5,7 @@ export type HeroContent = {
   headline: string
   subheadline?: string
   cta?: { label: string; href: string }
+  secondaryCta?: { label: string; href: string }
   image?: Img
 }
 

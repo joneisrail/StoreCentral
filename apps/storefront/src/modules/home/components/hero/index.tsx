@@ -4,36 +4,51 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 
 import HeroFrame from "./hero-frame"
 
+const BUTTON_BASE =
+  "inline-flex min-h-[44px] items-center justify-center rounded-base px-6 font-sans font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+
 const Hero = ({ content }: { content: HeroContent }) => {
-  const { eyebrow, headline, subheadline, cta, image } = content
+  const { eyebrow, headline, subheadline, cta, secondaryCta, image } = content
 
   return (
     <HeroFrame image={image}>
-      <div className="relative z-10 flex h-full min-h-[inherit] w-full flex-col items-center justify-center gap-4 px-6 py-16 text-center text-charcoal group-data-[tone=light]:text-on-photo">
+      <div className="relative z-10 flex h-full min-h-[inherit] w-full flex-col items-center justify-center gap-5 px-6 py-20 text-center text-charcoal group-data-[tone=light]:text-on-photo">
         {eyebrow ? (
           <Text
             as="span"
-            className="text-sm uppercase tracking-[0.2em]"
+            className="text-sm font-medium uppercase tracking-[0.3em] text-gold-deep group-data-[tone=light]:text-on-photo"
           >
             {eyebrow}
           </Text>
         ) : null}
         <Heading
           level="h1"
-          className="max-w-3xl break-words text-4xl font-normal leading-tight small:text-6xl"
+          className="max-w-4xl break-words font-serif text-5xl font-light leading-[1.05] small:text-7xl"
         >
           {headline}
         </Heading>
         {subheadline ? (
           <Text className="max-w-xl text-lg">{subheadline}</Text>
         ) : null}
-        {cta ? (
-          <LocalizedClientLink
-            href={cta.href}
-            className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-base bg-charcoal px-6 font-sans font-medium text-ivory transition-colors hover:bg-gold-deep hover:text-paper motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory group-data-[tone=light]:bg-on-photo group-data-[tone=light]:text-on-gold group-data-[tone=light]:hover:bg-gold-deep group-data-[tone=light]:hover:text-paper"
-          >
-            {cta.label}
-          </LocalizedClientLink>
+        {cta || secondaryCta ? (
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+            {cta ? (
+              <LocalizedClientLink
+                href={cta.href}
+                className={`${BUTTON_BASE} bg-charcoal text-ivory hover:bg-gold-deep hover:text-paper group-data-[tone=light]:bg-on-photo group-data-[tone=light]:text-on-gold group-data-[tone=light]:hover:bg-gold-deep group-data-[tone=light]:hover:text-paper`}
+              >
+                {cta.label}
+              </LocalizedClientLink>
+            ) : null}
+            {secondaryCta ? (
+              <LocalizedClientLink
+                href={secondaryCta.href}
+                className={`${BUTTON_BASE} border border-charcoal text-charcoal hover:bg-charcoal hover:text-ivory group-data-[tone=light]:border-on-photo group-data-[tone=light]:text-on-photo group-data-[tone=light]:hover:bg-on-photo group-data-[tone=light]:hover:text-on-gold`}
+              >
+                {secondaryCta.label}
+              </LocalizedClientLink>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </HeroFrame>
