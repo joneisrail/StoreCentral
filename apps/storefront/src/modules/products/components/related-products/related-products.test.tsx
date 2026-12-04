@@ -61,3 +61,14 @@ describe("RelatedProducts", () => {
     expect(rail?.querySelectorAll(":scope > li")).toHaveLength(2)
   })
 })
+
+describe("undefined utility class", () => {
+  it("is no longer carried by the related section", async () => {
+    listProducts.mockResolvedValue({
+      response: { products: [prod("p0"), prod("a")] },
+    })
+    const ui = await RelatedProducts({ product: current, countryCode: "us" })
+    const { container } = render(<>{ui}</>)
+    expect(container.querySelector(".product-page-constraint")).toBeNull()
+  })
+})

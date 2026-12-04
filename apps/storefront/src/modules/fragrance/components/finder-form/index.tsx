@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 
 import { FRAGRANCE_FAMILIES } from "@lib/fragrance-families"
+import { Button } from "@modules/common/components/ui"
 import {
   FINDER_GENDERS,
   type FinderMatch,
@@ -42,7 +43,7 @@ const FinderForm = ({ state, onChange, children }: FinderFormProps) => (
     data-testid="finder-form"
   >
     <fieldset>
-      <legend className="mb-3 font-serif text-xl text-charcoal">
+      <legend className="mb-3 font-serif text-xl font-light text-charcoal">
         Fragrance family
       </legend>
       <div className="flex flex-wrap gap-2" data-testid="finder-families">
@@ -84,7 +85,7 @@ const FinderForm = ({ state, onChange, children }: FinderFormProps) => (
     </fieldset>
 
     <fieldset>
-      <legend className="mb-3 font-serif text-xl text-charcoal">Gender</legend>
+      <legend className="mb-3 font-serif text-xl font-light text-charcoal">Gender</legend>
       <div className="flex flex-wrap gap-2" data-testid="finder-genders">
         {FINDER_GENDERS.map((gender) => {
           const pressed = state.genders.includes(gender)
@@ -106,7 +107,7 @@ const FinderForm = ({ state, onChange, children }: FinderFormProps) => (
       </div>
     </fieldset>
 
-    <label className="flex min-h-[44px] cursor-pointer items-center gap-x-2">
+    <label className="flex min-h-[44px] cursor-pointer items-center gap-x-2 rounded-soft border border-line bg-paper px-4">
       <input
         type="checkbox"
         checked={state.inStock}
@@ -118,6 +119,10 @@ const FinderForm = ({ state, onChange, children }: FinderFormProps) => (
     </label>
 
     {children}
+
+    <Button type="submit" className="w-full">
+      Show results
+    </Button>
   </form>
 )
 

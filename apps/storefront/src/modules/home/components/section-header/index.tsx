@@ -7,7 +7,7 @@ type SectionHeaderProps = {
   eyebrow?: string
   href?: string
   linkLabel?: string
-  as?: "h2" | "h3"
+  as?: "h1" | "h2" | "h3"
   /** Id placed on the heading, for aria-labelledby. */
   id?: string
 }

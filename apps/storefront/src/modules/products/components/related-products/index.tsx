@@ -54,7 +54,6 @@ export default async function RelatedProducts({
   return (
     <section
       aria-labelledby="related-products-heading"
-      className="product-page-constraint"
     >
       <SectionHeader
         id="related-products-heading"

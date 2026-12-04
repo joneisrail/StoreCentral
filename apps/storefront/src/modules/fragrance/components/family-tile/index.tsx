@@ -16,7 +16,7 @@ const FamilyTile = ({ family, count }: FamilyTileProps) => {
     <LocalizedClientLink
       href={familyHref(family.slug)}
       data-testid="family-tile"
-      className="flex min-h-[44px] flex-col justify-center gap-1 border border-line bg-paper px-5 py-6 text-charcoal hover:border-line-strong hover:text-gold-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2"
+      className="flex min-h-[44px] flex-col justify-center gap-1 rounded-soft border border-line bg-paper px-5 py-6 text-charcoal hover:border-line-strong hover:text-gold-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
     >
       <span data-testid="family-label" className="font-serif text-xl">
         {family.label}

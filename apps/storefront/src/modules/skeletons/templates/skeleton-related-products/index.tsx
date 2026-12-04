@@ -9,7 +9,6 @@ const SkeletonRelatedProducts = () => {
     <div
       aria-hidden="true"
       data-testid="skeleton-related-products"
-      className="product-page-constraint"
     >
       <div className="mb-8">
         <div className="h-9 w-64 max-w-full bg-line motion-safe:animate-pulse small:h-10" />

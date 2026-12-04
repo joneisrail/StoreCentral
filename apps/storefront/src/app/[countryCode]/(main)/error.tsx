@@ -2,6 +2,10 @@
 
 import { useEffect } from "react"
 
+import { Button } from "@modules/common/components/ui"
+import StatusPage, { SECONDARY_LINK } from "@modules/common/components/status-page"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+
 // Shown when a server component throws, for example when the store backend is
 // unreachable. The digest lets the failure be matched to the server log without
 // putting the error text in front of shoppers.
@@ -17,21 +21,17 @@ export default function Error({
   }, [error])
 
   return (
-    <div
+    <StatusPage
       role="alert"
-      className="flex flex-col gap-4 items-center justify-center min-h-[calc(100vh-72px)]"
+      title="Something went wrong"
+      message="We could not load this page. Please try again in a moment."
     >
-      <h1 className="text-2xl-semi text-ui-fg-base">Something went wrong</h1>
-      <p className="text-small-regular text-ui-fg-base">
-        We could not load this page. Please try again in a moment.
-      </p>
-      <button
-        type="button"
-        onClick={reset}
-        className="text-ui-fg-interactive text-small-regular"
-      >
+      <Button type="button" onClick={reset}>
         Try again
-      </button>
-    </div>
+      </Button>
+      <LocalizedClientLink href="/" className={SECONDARY_LINK}>
+        Home
+      </LocalizedClientLink>
+    </StatusPage>
   )
 }

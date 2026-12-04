@@ -30,6 +30,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import FinderForm, {
   chipClass,
 } from "@modules/fragrance/components/finder-form"
+import SectionHeader from "@modules/home/components/section-header"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
 import ReserveResultsSpace from "@modules/store/components/reserve-results-space"
 import CatalogCard from "@modules/store/components/store-hits/catalog-card"
@@ -47,7 +48,7 @@ export const FINDER_ERROR_TEXT =
   "We couldn't load products right now. Please try again."
 
 const LINK =
-  "inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-gold-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2"
+  "inline-flex min-h-[44px] items-center rounded-soft underline underline-offset-4 hover:text-gold-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
 
 /** A changed preference starts again from the first page. */
 const PageReset = ({ signature }: { signature: string }) => {
@@ -124,7 +125,7 @@ const NotesGroup = ({
       data-testid="finder-notes"
       className="focus:outline-none"
     >
-      <legend className="mb-3 font-serif text-xl text-charcoal">Notes</legend>
+      <legend className="mb-3 font-serif text-xl font-light text-charcoal">Notes</legend>
       <div className="flex flex-wrap gap-2">
         {labels.map((note) => {
           const pressed = state.notes.includes(note)
@@ -307,9 +308,7 @@ const FragranceFinder = ({ currencyCode }: { currencyCode: string }) => {
 
   return (
     <div className="py-6 content-container" data-testid="finder-container">
-      <h1 className="mb-8 font-serif text-3xl text-charcoal">
-        Fragrance finder
-      </h1>
+      <SectionHeader as="h1" title="Fragrance finder" />
       <ReserveResultsSpace>
         {ready && (
           <InstantSearch

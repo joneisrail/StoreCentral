@@ -54,7 +54,6 @@ export default function RecentlyViewed({
   return (
     <section
       aria-labelledby="recently-viewed-heading"
-      className="product-page-constraint"
     >
       <SectionHeader id="recently-viewed-heading" title="Recently viewed" />
       <ProductRail>
