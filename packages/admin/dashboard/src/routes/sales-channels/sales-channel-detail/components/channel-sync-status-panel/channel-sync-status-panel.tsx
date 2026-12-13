@@ -128,7 +128,7 @@ const FailuresTable = ({ data }: { data: SyncStatus }) => {
                 <Table.Row key={`${row.sync_type}-${row.external_id}-${i}`}>
                   <Table.Cell>
                     {KINDS.includes(row.sync_type as SyncKind)
-                      ? t(`${K}.kinds.${row.sync_type}`)
+                      ? t(`${K}.kinds.${row.sync_type}` as any)
                       : row.sync_type}
                   </Table.Cell>
                   <Table.Cell>{row.external_id}</Table.Cell>
