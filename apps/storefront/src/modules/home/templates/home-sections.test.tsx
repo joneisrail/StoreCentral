@@ -36,6 +36,12 @@ vi.mock("@lib/content/homepage", () => ({
     },
     promos: [],
     editorial: [],
+    occasions: [],
+    discoverySpotlight: null,
+    authenticity: [],
+    videoReviews: [],
+    journal: [],
+    seoIntro: null,
   },
   getNewsletterAction: () => content.action,
 }))
@@ -111,6 +117,8 @@ const renderPage = async () => {
 // The first element of each section, in the order the page should show them.
 const MARKERS: [string, (root: HTMLElement) => Element | null | undefined][] = [
   ["ribbon", (r) => r.querySelector('[data-testid="brand-ribbon"]')],
+  ["families", (r) => r.querySelector('[data-testid="family-tile"]')],
+  ["quiz", (r) => r.querySelector("a[href='/fragrance/finder']")],
   [
     "products",
     (r) =>
@@ -118,6 +126,8 @@ const MARKERS: [string, (root: HTMLElement) => Element | null | undefined][] = [
         (e) => e.textContent === "Oud"
       ),
   ],
+  ["statement", (r) => r.querySelector("blockquote")],
+  ["categories", (r) => r.querySelector("a[href='/categories/c1']")],
   [
     "brands",
     (r) =>
@@ -125,9 +135,6 @@ const MARKERS: [string, (root: HTMLElement) => Element | null | undefined][] = [
         (a) => !a.closest('[data-testid="brand-ribbon"]')
       ),
   ],
-  ["statement", (r) => r.querySelector("blockquote")],
-  ["categories", (r) => r.querySelector("a[href='/categories/c1']")],
-  ["families", (r) => r.querySelector('[data-testid="family-tile"]')],
   ["newsletter", (r) => r.querySelector("form")],
 ]
 
@@ -175,9 +182,9 @@ describe("HomeSections", () => {
     expect(names(await renderPage())).toEqual([
       "ribbon",
       "products",
-      "brands",
       "statement",
       "categories",
+      "brands",
       "newsletter",
     ])
   })
@@ -193,10 +200,11 @@ describe("HomeSections", () => {
   it("keeps the other sections when the brand lookup throws", async () => {
     listBrandTiles.mockRejectedValue(new Error("down"))
     expect(names(await renderPage())).toEqual([
+      "families",
+      "quiz",
       "products",
       "statement",
       "categories",
-      "families",
       "newsletter",
     ])
   })

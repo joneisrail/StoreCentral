@@ -33,6 +33,7 @@ const Hero = ({
       <HeroBanner
         headline={headline}
         cta={cta}
+        secondaryCta={secondaryCta}
         image={image}
         imageLight={imageLight}
         mode={mode}

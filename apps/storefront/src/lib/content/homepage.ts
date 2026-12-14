@@ -32,6 +32,38 @@ export type EditorialBlock = {
   image?: Img
 }
 
+export type LinkTile = {
+  id: string
+  title: string
+  href: string
+  image?: Img
+}
+
+export type DiscoverySpotlight = {
+  title: string
+  text: string
+  href: string
+  ctaLabel: string
+  image?: Img
+}
+
+export type VideoReview = {
+  id: string
+  src: string
+  poster: string
+  caption: string
+}
+
+export type JournalPost = {
+  id: string
+  title: string
+  excerpt: string
+  href: string
+  image?: Img
+}
+
+export type SeoIntro = { heading: string; paragraphs: string[] }
+
 export type HomepageContent = {
   description: string
   announcement: { text: string; href?: string } | null
@@ -39,6 +71,14 @@ export type HomepageContent = {
   promos: Promo[]
   editorial: EditorialBlock[]
   statement: { text: string; attribution?: string } | null
+  // Everything below renders only when it has content. Fill these with claims
+  // that are true for the store; nothing is invented here.
+  occasions: LinkTile[]
+  discoverySpotlight: DiscoverySpotlight | null
+  authenticity: string[]
+  videoReviews: VideoReview[]
+  journal: JournalPost[]
+  seoIntro: SeoIntro | null
 }
 
 export const homepageContent: HomepageContent = {
@@ -52,10 +92,20 @@ export const homepageContent: HomepageContent = {
       alt: "AI Fragrance storefront at night: authentic, branded, luxury. All branded perfumes under one roof.",
     },
     banner: true,
+    imageLight: {
+      src: "/brand/hero-banner-light.jpg",
+      alt: "AI Fragrance storefront by day: authentic, branded, luxury. All branded perfumes under one roof.",
+    },
   },
   promos: [],
   editorial: [],
   statement: null,
+  occasions: [],
+  discoverySpotlight: null,
+  authenticity: [],
+  videoReviews: [],
+  journal: [],
+  seoIntro: null,
 }
 
 export const getNewsletterAction = (

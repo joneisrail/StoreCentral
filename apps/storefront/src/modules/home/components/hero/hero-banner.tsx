@@ -14,12 +14,14 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 const HeroBanner = ({
   headline,
   cta,
+  secondaryCta,
   image,
   imageLight,
   mode = "dark",
 }: {
   headline: string
   cta?: HeroContent["cta"]
+  secondaryCta?: HeroContent["secondaryCta"]
   image: Img
   imageLight?: Img
   mode?: ColorMode
@@ -59,14 +61,24 @@ const HeroBanner = ({
           </div>
         </div>
       )}
-      {cta ? (
-        <div className="flex justify-center px-6 py-6">
-          <LocalizedClientLink
-            href={cta.href}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-base bg-charcoal px-8 font-sans font-medium text-ivory transition-colors hover:bg-gold-deep hover:text-paper motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
-          >
-            {cta.label}
-          </LocalizedClientLink>
+      {cta || secondaryCta ? (
+        <div className="flex flex-wrap items-center justify-center gap-3 px-6 py-6">
+          {cta ? (
+            <LocalizedClientLink
+              href={cta.href}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-base bg-charcoal px-8 font-sans font-medium text-ivory transition-colors hover:bg-gold-deep hover:text-paper motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+            >
+              {cta.label}
+            </LocalizedClientLink>
+          ) : null}
+          {secondaryCta ? (
+            <LocalizedClientLink
+              href={secondaryCta.href}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-base border border-charcoal px-8 font-sans font-medium text-charcoal transition-colors hover:bg-charcoal hover:text-ivory motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+            >
+              {secondaryCta.label}
+            </LocalizedClientLink>
+          ) : null}
         </div>
       ) : null}
     </section>

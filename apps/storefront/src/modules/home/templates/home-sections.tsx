@@ -9,15 +9,22 @@ import {
   listSectionProducts,
   listShopTiles,
 } from "@lib/data/homepage"
+import AuthenticityStrip from "@modules/home/components/authenticity-strip"
 import BrandRibbon from "@modules/home/components/brand-ribbon"
 import BrandStrip from "@modules/home/components/brand-strip"
 import CategoryGrid from "@modules/home/components/category-grid"
+import DiscoverySpotlightSection from "@modules/home/components/discovery-spotlight"
 import Editorial from "@modules/home/components/editorial"
 import FamilySection from "@modules/home/components/family-section"
+import Journal from "@modules/home/components/journal"
 import Newsletter from "@modules/home/components/newsletter"
+import Occasions from "@modules/home/components/occasions"
 import ProductSection from "@modules/home/components/product-section"
 import PromoBanners from "@modules/home/components/promo-banners"
+import QuizBanner from "@modules/home/components/quiz-banner"
+import SeoIntro from "@modules/home/components/seo-intro"
 import Statement from "@modules/home/components/statement"
+import VideoReviews from "@modules/home/components/video-reviews"
 
 import {
   FamilySkeleton,
@@ -45,7 +52,14 @@ const BrandTiles = async ({ brands }: { brands: BrandTilesPromise }) => (
 
 const FamilyBlock = async () => {
   const counts = await fetchFamilyCounts().catch(() => ({ ok: false as const }))
-  return <FamilySection counts={counts} />
+  const hasFamilies =
+    counts.ok && Object.values(counts.counts).some((count) => count > 0)
+  return (
+    <>
+      <FamilySection counts={counts} />
+      {hasFamilies ? <QuizBanner /> : null}
+    </>
+  )
 }
 
 export const SectionProducts = async ({
@@ -103,21 +117,33 @@ const HomeSections = ({ countryCode }: { countryCode: string }) => {
       <Suspense key="ribbon" fallback={<RibbonSkeleton />}>
         <Ribbon brands={brands} />
       </Suspense>
+      <Suspense key="families" fallback={<FamilySkeleton />}>
+        <FamilyBlock />
+      </Suspense>
       <Suspense key="products" fallback={<ProductSectionSkeleton />}>
         <ProductSections countryCode={countryCode} />
       </Suspense>
-      <Suspense key="brands" fallback={<TileSkeleton variant="brand" />}>
-        <BrandTiles brands={brands} />
-      </Suspense>
+      <Occasions key="occasions" occasions={homepageContent.occasions} />
+      <DiscoverySpotlightSection
+        key="discovery"
+        spotlight={homepageContent.discoverySpotlight}
+      />
+      <AuthenticityStrip
+        key="authenticity"
+        items={homepageContent.authenticity}
+      />
+      <VideoReviews key="videos" videos={homepageContent.videoReviews} />
       <Statement key="statement" statement={homepageContent.statement} />
       <Suspense key="categories" fallback={<TileSkeleton />}>
         <ShopTiles />
       </Suspense>
-      <Suspense key="families" fallback={<FamilySkeleton />}>
-        <FamilyBlock />
-      </Suspense>
       <PromoBanners key="promos" promos={homepageContent.promos} />
       <Editorial key="editorial" blocks={homepageContent.editorial} />
+      <Journal key="journal" posts={homepageContent.journal} />
+      <Suspense key="brands" fallback={<TileSkeleton variant="brand" />}>
+        <BrandTiles brands={brands} />
+      </Suspense>
+      <SeoIntro key="seo" intro={homepageContent.seoIntro} />
       <Newsletter key="newsletter" action={getNewsletterAction()} />
     </>
   )
