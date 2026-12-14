@@ -46,9 +46,9 @@ export default async function setupStripePayments({ container }: ExecArgs) {
     )
   }
 
-  const existing: string[] = (region.payment_providers ?? [])
-    .filter((p): p is { id: string } => !!p)
-    .map((p) => p.id)
+  const existing: string[] = (region.payment_providers ?? []).flatMap((p) =>
+    p ? [p.id] : []
+  )
   const next = withProvider(existing, STRIPE_PROVIDER_ID)
 
   if (next.length === existing.length) {
