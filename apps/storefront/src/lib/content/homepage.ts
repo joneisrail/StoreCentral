@@ -7,6 +7,11 @@ export type HeroContent = {
   cta?: { label: string; href: string }
   secondaryCta?: { label: string; href: string }
   image?: Img
+  // The image is a finished 2:1 banner with its own text: shown whole, no
+  // overlay, headline kept for screen readers, CTA under the image.
+  banner?: boolean
+  // Optional light-theme artwork for banner mode (2400x1200).
+  imageLight?: Img
 }
 
 export type Promo = {
@@ -42,6 +47,11 @@ export const homepageContent: HomepageContent = {
   hero: {
     headline: "Discover your signature scent",
     cta: { label: "Shop all", href: "/store" },
+    image: {
+      src: "/brand/hero-banner.jpg",
+      alt: "AI Fragrance storefront at night: authentic, branded, luxury. All branded perfumes under one roof.",
+    },
+    banner: true,
   },
   promos: [],
   editorial: [],

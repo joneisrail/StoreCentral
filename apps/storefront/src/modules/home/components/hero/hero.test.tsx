@@ -149,3 +149,51 @@ describe("Hero", () => {
     expect(frame.firstElementChild!.className).toContain("small:py-20")
   })
 })
+
+describe("Hero banner mode", () => {
+  it("shows the image whole with no overlay, a screen-reader headline and the CTA", () => {
+    const { container } = render(
+      <Hero
+        content={{
+          headline: "Discover",
+          cta: { label: "Shop all", href: "/store" },
+          image: { src: "/brand/hero-banner.jpg", alt: "Storefront" },
+          banner: true,
+        }}
+      />
+    )
+    expect(container.querySelector("h1")?.className).toContain("sr-only")
+    expect(container.querySelector("img")?.getAttribute("alt")).toBe(
+      "Storefront"
+    )
+    expect(container.querySelector("a")?.getAttribute("href")).toBe("/store")
+    expect(container.querySelector('[aria-hidden="true"]')).toBeNull()
+  })
+})
+
+describe("Hero banner themes", () => {
+  const content = {
+    headline: "Discover",
+    image: { src: "/dark.jpg", alt: "Dark" },
+    imageLight: { src: "/light.jpg", alt: "Light" },
+    banner: true,
+  }
+  it("uses the light artwork in light mode and the dark one in dark mode", () => {
+    const light = render(<Hero content={content} mode="light" />)
+    expect(light.container.querySelector("img")?.getAttribute("alt")).toBe(
+      "Light"
+    )
+    cleanup()
+    const dark = render(<Hero content={content} mode="dark" />)
+    expect(dark.container.querySelector("img")?.getAttribute("alt")).toBe(
+      "Dark"
+    )
+  })
+  it("frames the dark banner in light mode when there is no light artwork", () => {
+    const { container } = render(
+      <Hero content={{ ...content, imageLight: undefined }} mode="light" />
+    )
+    expect(container.querySelector("img")?.getAttribute("alt")).toBe("Dark")
+    expect(container.innerHTML).toContain("border-line-strong")
+  })
+})

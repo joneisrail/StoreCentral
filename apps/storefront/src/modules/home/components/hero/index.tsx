@@ -3,12 +3,42 @@ import { Text } from "@modules/common/components/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 import HeroFrame from "./hero-frame"
+import type { ColorMode } from "@lib/util/color-mode"
+
+import HeroBanner from "./hero-banner"
 
 const BUTTON_BASE =
   "inline-flex min-h-[44px] items-center justify-center rounded-base px-6 font-sans font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
 
-const Hero = ({ content }: { content: HeroContent }) => {
-  const { eyebrow, headline, subheadline, cta, secondaryCta, image } = content
+const Hero = ({
+  content,
+  mode,
+}: {
+  content: HeroContent
+  mode?: ColorMode
+}) => {
+  const {
+    eyebrow,
+    headline,
+    subheadline,
+    cta,
+    secondaryCta,
+    image,
+    imageLight,
+    banner,
+  } = content
+
+  if (banner && image) {
+    return (
+      <HeroBanner
+        headline={headline}
+        cta={cta}
+        image={image}
+        imageLight={imageLight}
+        mode={mode}
+      />
+    )
+  }
 
   return (
     <HeroFrame image={image}>
