@@ -3,7 +3,7 @@ import { ReactNode, useMemo } from "react"
 import { Helmet } from "react-helmet-async"
 import { UIMatch, useMatches } from "react-router-dom"
 
-const DEFAULT_TITLE = "Medusa"
+const DEFAULT_TITLE = "AI Fragrance"
 
 export type RouteHandle = {
   breadcrumb?: (match?: UIMatch) => string | ReactNode
@@ -106,7 +106,7 @@ export function useDocumentTitle() {
       return DEFAULT_TITLE
     }
 
-    return `${pageTitle} - Medusa`
+    return `${pageTitle} - AI Fragrance`
   }, [matches])
 
   return title

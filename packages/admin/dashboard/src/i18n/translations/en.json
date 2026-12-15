@@ -3678,7 +3678,7 @@
   },
   "login": {
     "forgotPassword": "Forgot password? - <0>Reset</0>",
-    "title": "Welcome to Medusa",
+    "title": "Welcome to AI Fragrance",
     "hint": "Sign in to access the account area",
     "mfa": {
       "title": "Two-factor authentication",
@@ -3696,7 +3696,7 @@
     }
   },
   "invite": {
-    "title": "Welcome to Medusa",
+    "title": "Welcome to AI Fragrance",
     "hint": "Create your account below",
     "backToLogin": "Back to login",
     "createAccount": "Create account",
@@ -3704,8 +3704,8 @@
     "emailTooltip": "Your email cannot be changed. If you would like to use another email, a new invite must be sent.",
     "invalidInvite": "The invite is invalid or has expired.",
     "successTitle": "Your account has been registered",
-    "successHint": "Get started with Medusa Admin right away.",
-    "successAction": "Start Medusa Admin",
+    "successHint": "Get started with AI Fragrance Admin right away.",
+    "successAction": "Start AI Fragrance Admin",
     "invalidTokenTitle": "Your invite token is invalid",
     "invalidTokenHint": "Try requesting a new invite link.",
     "passwordMismatch": "Passwords do not match",
