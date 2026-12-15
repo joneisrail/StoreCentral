@@ -1,6 +1,7 @@
 import { loadEnv, defineConfig } from '@medusajs/framework/utils'
 import { buildPaymentModule } from './src/config/payment-providers'
 import { buildNotificationModule } from './src/config/notification-providers'
+import { buildFileModule } from './src/config/file-providers'
 import { buildRuntimeModules } from './src/config/runtime-modules'
 
 loadEnv(process.env.NODE_ENV || 'development', process.cwd())
@@ -17,6 +18,11 @@ const payment = buildPaymentModule(process.env)
 
 // Resend email, only when RESEND_API_KEY and RESEND_FROM_EMAIL are both set.
 const notification = buildNotificationModule(process.env)
+
+// Cloudflare R2 file storage, only when the R2_* variables are set. Falls
+// back to Medusa's default local file provider otherwise (see
+// src/config/file-providers.ts for why that is unsafe in production).
+const file = buildFileModule(process.env)
 
 module.exports = defineConfig({
   projectConfig: {
@@ -121,6 +127,7 @@ module.exports = defineConfig({
     },
     ...(payment ? [payment] : []),
     ...(notification ? [notification] : []),
+    ...(file ? [file] : []),
     ...runtime.modules,
   ],
 })
