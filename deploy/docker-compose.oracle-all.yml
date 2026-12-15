@@ -1,0 +1,186 @@
+# DRAFT -- single-VM Oracle Cloud deployment. Replaces docker-compose.zima.yml
+# + the cf-access-* tunnel sidecars with one stack on one host: nginx,
+# backend/admin, seller-hub and POS, talking to the EXISTING
+# docker-compose.oracle.yml datastore stack (postgres/redis/meilisearch,
+# already running live with production data) over its external network --
+# no Cloudflare Tunnel, no cloudflared sidecars, and no duplicate/empty
+# databases. Postgres/Redis/Meilisearch stay managed by
+# docker-compose.oracle.yml; this file only joins their network.
+#
+# The storefront is NOT part of this stack -- it stays on Cloudflare Workers
+# (apps/storefront, `yarn deploy:cf`) and calls this VM's public hostnames
+# over the internet, same as it does today.
+#
+# Images (storecentral/backend:local, seller-hub:local, pos:local) must
+# already be `docker load`ed on this host -- this file never builds them
+# (no repo source is required on the VM). Run from deploy/ on the Oracle VM:
+#   docker compose -f docker-compose.oracle-all.yml --env-file .env.oracle-all up -d
+#
+# Before first run: get TLS certs for ADMIN_HOST/POS_HOST/HUB_HOST on the host
+# itself (e.g. `certbot certonly --standalone -d app.ai-fragrance.com -d pos.ai-fragrance.com -d hub.ai-fragrance.com`
+# with nginx stopped, or any other method) so /etc/letsencrypt exists before
+# nginx starts. See deploy/nginx/nginx.conf for the certificate paths it expects.
+
+name: storecentral-oracle
+
+x-backend-environment: &backend-environment
+  NODE_ENV: production
+  NODE_OPTIONS: "--max-old-space-size=384"
+  BACKEND_REDIS_MODULES: "true"
+  DATABASE_URL: "postgres://medusa:${MEDUSA_DB_PASSWORD:?MEDUSA_DB_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-storecentral}?sslmode=disable"
+  REDIS_URL: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD is required}@redis:6379"
+  JWT_SECRET: "${JWT_SECRET:?JWT_SECRET is required}"
+  COOKIE_SECRET: "${COOKIE_SECRET:?COOKIE_SECRET is required}"
+  AUTH_MFA_ENCRYPTION_KEY: "${AUTH_MFA_ENCRYPTION_KEY:-}"
+  # POS is a store-API client too (its calls come from pos.ai-fragrance.com,
+  # a different origin than the storefront), so it must be in STORE_CORS.
+  STORE_CORS: "https://${STORE_HOST:?STORE_HOST is required},https://${POS_HOST:?POS_HOST is required}"
+  ADMIN_CORS: "https://${ADMIN_HOST:?ADMIN_HOST is required}"
+  AUTH_CORS: "https://${STORE_HOST},https://${ADMIN_HOST},https://${POS_HOST}"
+  SELLER_HUB_INTERNAL_URL: http://seller-hub:7005
+  SELLER_HUB_WEBHOOK_URL: http://seller-hub:7005
+  SELLER_HUB_INTERNAL_SECRET: "${SELLER_HUB_INTERNAL_SECRET:?SELLER_HUB_INTERNAL_SECRET is required}"
+  MEILISEARCH_HOST: http://meilisearch:7700
+  MEILISEARCH_API_KEY: "${MEILISEARCH_API_KEY:?MEILISEARCH_API_KEY is required}"
+  EASYPOST_API_KEY: "${EASYPOST_API_KEY:-}"
+  EASYPOST_WEBHOOK_SECRET: "${EASYPOST_WEBHOOK_SECRET:-}"
+  EASYPOST_DEFAULT_PARCEL_WEIGHT: "${EASYPOST_DEFAULT_PARCEL_WEIGHT:-}"
+  EASYPOST_DEFAULT_PARCEL_LENGTH: "${EASYPOST_DEFAULT_PARCEL_LENGTH:-}"
+  EASYPOST_DEFAULT_PARCEL_WIDTH: "${EASYPOST_DEFAULT_PARCEL_WIDTH:-}"
+  EASYPOST_DEFAULT_PARCEL_HEIGHT: "${EASYPOST_DEFAULT_PARCEL_HEIGHT:-}"
+  R2_BUCKET: "${R2_BUCKET:-}"
+  R2_ENDPOINT: "${R2_ENDPOINT:-}"
+  R2_ACCESS_KEY_ID: "${R2_ACCESS_KEY_ID:-}"
+  R2_SECRET_ACCESS_KEY: "${R2_SECRET_ACCESS_KEY:-}"
+  R2_PUBLIC_URL: "${R2_PUBLIC_URL:-}"
+  STRIPE_API_KEY: "${STRIPE_API_KEY:-}"
+  STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"
+  RESEND_API_KEY: "${RESEND_API_KEY:-}"
+  RESEND_FROM_EMAIL: "${RESEND_FROM_EMAIL:-}"
+  STOREFRONT_URL: "${STOREFRONT_URL:-}"
+  MANUAL_PAYMENT_SALES_CHANNELS: "${MANUAL_PAYMENT_SALES_CHANNELS:-}"
+
+services:
+  migrate:
+    image: storecentral/backend:local
+    pull_policy: never
+    restart: "no"
+    mem_limit: 512m
+    command: ["sh", "-c", "node deploy/check-env.mjs backend && exec medusa db:migrate"]
+    environment: *backend-environment
+    networks: [internal]
+
+  backend:
+    image: storecentral/backend:local
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 512m
+    command: ["sh", "-c", "node deploy/check-env.mjs backend && exec medusa start"]
+    environment: *backend-environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks: [internal]
+
+  seller-hub:
+    image: storecentral/seller-hub:local
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 384m
+    command: ["sh", "-c", "node deploy/check-env.mjs seller-hub && exec node dist/index.js"]
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=288"
+      WEBHOOK_PORT: "7005"
+      DATABASE_URL: "postgres://seller_hub:${SELLER_HUB_DB_PASSWORD:?SELLER_HUB_DB_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-storecentral}"
+      REDIS_URL: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD is required}@redis:6379"
+      MEDUSA_BACKEND_URL: http://backend:9000
+      MEDUSA_ADMIN_EMAIL: "${MEDUSA_ADMIN_EMAIL:?MEDUSA_ADMIN_EMAIL is required}"
+      MEDUSA_ADMIN_PASSWORD: "${MEDUSA_ADMIN_PASSWORD:?MEDUSA_ADMIN_PASSWORD is required}"
+      ENCRYPTION_KEY: "${ENCRYPTION_KEY:?ENCRYPTION_KEY is required}"
+      SELLER_HUB_INTERNAL_SECRET: "${SELLER_HUB_INTERNAL_SECRET:?SELLER_HUB_INTERNAL_SECRET is required}"
+      SELLER_HUB_PUBLIC_URL: "https://${HUB_HOST:?HUB_HOST is required}"
+      AWS_REGION: "${AWS_REGION:-}"
+      SQS_QUEUE_URL: "${SQS_QUEUE_URL:-}"
+      AMAZON_LWA_CLIENT_ID: "${AMAZON_LWA_CLIENT_ID:-}"
+      AMAZON_LWA_CLIENT_SECRET: "${AMAZON_LWA_CLIENT_SECRET:-}"
+      AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-}"
+      AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:-}"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7005/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [internal]
+
+  pos:
+    image: storecentral/pos:local
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 128m
+    command: ["sh", "-c", "node deploy/check-env.mjs pos && exec node pos/server.js"]
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=96"
+      # Baked into the static index.html served to the browser (see
+      # apps/pos/server.js), so this must be the public backend hostname,
+      # not an internal compose address the browser can't reach.
+      MEDUSA_BACKEND_URL: "https://${ADMIN_HOST:?ADMIN_HOST is required}"
+      POS_PUBLISHABLE_KEY: "${POS_PUBLISHABLE_KEY:?POS_PUBLISHABLE_KEY is required}"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8001/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks: [internal]
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    mem_limit: 128m
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ADMIN_HOST: "${ADMIN_HOST:?ADMIN_HOST is required}"
+      POS_HOST: "${POS_HOST:?POS_HOST is required}"
+      HUB_HOST: "${HUB_HOST:?HUB_HOST is required}"
+      # certbot stores one cert covering all three hostnames under the
+      # first -d given at issuance time (see nginx.conf.template header).
+      CERT_HOST: "${ADMIN_HOST:?ADMIN_HOST is required}"
+    volumes:
+      - ./nginx/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - certbot-webroot:/var/www/certbot
+    depends_on:
+      backend:
+        condition: service_healthy
+      seller-hub:
+        condition: service_healthy
+      pos:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+
+networks:
+  internal:
+    external: true
+    name: storecentral-datastore_internal
+
+volumes:
+  certbot-webroot:

@@ -1,9 +1,10 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # Mounted at /docker-entrypoint-initdb.d/10-init.sh. The postgres image runs it
 # once, on first start with an empty data directory, as the postgres superuser.
 # It exists because the image executes *.sql files without psql variables, and
 # the role passwords must come from the environment, never from a literal.
-set -euo pipefail
+# POSIX sh, not bash: the postgres:*-alpine image has no bash.
+set -eu
 
 : "${MEDUSA_DB_PASSWORD:?MEDUSA_DB_PASSWORD is required}"
 : "${SELLER_HUB_DB_PASSWORD:?SELLER_HUB_DB_PASSWORD is required}"

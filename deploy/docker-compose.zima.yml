@@ -1,0 +1,267 @@
+# ZimaOS: Medusa backend, seller-hub, POS, and Caddy.
+# Run from the repository root on ZimaOS:
+#   docker compose -f deploy/docker-compose.zima.yml --env-file deploy/.env.zima up -d --build
+#
+# Postgres/Redis/Meilisearch run on Oracle (deploy/docker-compose.oracle.yml),
+# reached here only through the oracle-db Cloudflare Tunnel: the cf-access-*
+# sidecars below each run `cloudflared access tcp`, authenticating with the
+# zima-oracle-db-access Access Service Token, and expose a local TCP forward
+# on the compose network that the app services connect to like any other
+# hostname. No database port is ever open to the public internet.
+#
+# The storefront is NOT part of this stack -- it is deployed separately to
+# Cloudflare Workers (apps/storefront, `yarn deploy:cf`).
+
+name: storecentral-zima
+
+x-backend-build: &backend-build
+  context: ..
+  dockerfile: deploy/backend.Dockerfile
+
+x-backend-environment: &backend-environment
+  NODE_ENV: production
+  NODE_OPTIONS: "--max-old-space-size=768"
+  BACKEND_REDIS_MODULES: "true"
+  DATABASE_URL: "postgres://medusa:${MEDUSA_DB_PASSWORD:?MEDUSA_DB_PASSWORD is required}@cf-access-pg:5432/${POSTGRES_DB:-storecentral}?sslmode=disable"
+  REDIS_URL: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD is required}@cf-access-redis:6379"
+  JWT_SECRET: "${JWT_SECRET:?JWT_SECRET is required}"
+  COOKIE_SECRET: "${COOKIE_SECRET:?COOKIE_SECRET is required}"
+  AUTH_MFA_ENCRYPTION_KEY: "${AUTH_MFA_ENCRYPTION_KEY:-}"
+  # POS is a store-API client too (its calls come from pos.ai-fragrance.com,
+  # a different origin than the storefront), so it must be in STORE_CORS.
+  STORE_CORS: "https://${STORE_HOST:?STORE_HOST is required},https://${POS_HOST:?POS_HOST is required}"
+  ADMIN_CORS: "https://${ADMIN_HOST:?ADMIN_HOST is required}"
+  AUTH_CORS: "https://${STORE_HOST},https://${ADMIN_HOST},https://${POS_HOST}"
+  SELLER_HUB_INTERNAL_URL: http://seller-hub:7005
+  SELLER_HUB_WEBHOOK_URL: http://seller-hub:7005
+  SELLER_HUB_INTERNAL_SECRET: "${SELLER_HUB_INTERNAL_SECRET:?SELLER_HUB_INTERNAL_SECRET is required}"
+  MEILISEARCH_HOST: http://cf-access-meili:7700
+  MEILISEARCH_API_KEY: "${MEILISEARCH_API_KEY:?MEILISEARCH_API_KEY is required}"
+  EASYPOST_API_KEY: "${EASYPOST_API_KEY:-}"
+  EASYPOST_WEBHOOK_SECRET: "${EASYPOST_WEBHOOK_SECRET:-}"
+  EASYPOST_DEFAULT_PARCEL_WEIGHT: "${EASYPOST_DEFAULT_PARCEL_WEIGHT:-}"
+  EASYPOST_DEFAULT_PARCEL_LENGTH: "${EASYPOST_DEFAULT_PARCEL_LENGTH:-}"
+  EASYPOST_DEFAULT_PARCEL_WIDTH: "${EASYPOST_DEFAULT_PARCEL_WIDTH:-}"
+  EASYPOST_DEFAULT_PARCEL_HEIGHT: "${EASYPOST_DEFAULT_PARCEL_HEIGHT:-}"
+  R2_BUCKET: "${R2_BUCKET:-}"
+  R2_ENDPOINT: "${R2_ENDPOINT:-}"
+  R2_ACCESS_KEY_ID: "${R2_ACCESS_KEY_ID:-}"
+  R2_SECRET_ACCESS_KEY: "${R2_SECRET_ACCESS_KEY:-}"
+  R2_PUBLIC_URL: "${R2_PUBLIC_URL:-}"
+  STRIPE_API_KEY: "${STRIPE_API_KEY:-}"
+  STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"
+  RESEND_API_KEY: "${RESEND_API_KEY:-}"
+  RESEND_FROM_EMAIL: "${RESEND_FROM_EMAIL:-}"
+  STOREFRONT_URL: "${STOREFRONT_URL:-}"
+  MANUAL_PAYMENT_SALES_CHANNELS: "${MANUAL_PAYMENT_SALES_CHANNELS:-}"
+
+services:
+  # cloudflare/cloudflared is a minimal static-binary image with no shell,
+  # so args are passed directly (compose substitutes ${VAR} itself -- no
+  # "sh -c" wrapper needed or possible) and health is checked by the
+  # wait-for-datastore service below, not an in-container CMD-SHELL.
+  cf-access-pg:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    mem_limit: 96m
+    command:
+      - access
+      - tcp
+      - --hostname
+      - pg.ai-fragrance.com
+      - --url
+      - 0.0.0.0:5432
+      - --service-token-id
+      - ${CF_ACCESS_CLIENT_ID}
+      - --service-token-secret
+      - ${CF_ACCESS_CLIENT_SECRET}
+    networks: [internal]
+
+  cf-access-redis:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    mem_limit: 96m
+    command:
+      - access
+      - tcp
+      - --hostname
+      - redis.ai-fragrance.com
+      - --url
+      - 0.0.0.0:6379
+      - --service-token-id
+      - ${CF_ACCESS_CLIENT_ID}
+      - --service-token-secret
+      - ${CF_ACCESS_CLIENT_SECRET}
+    networks: [internal]
+
+  cf-access-meili:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    mem_limit: 96m
+    command:
+      - access
+      - tcp
+      - --hostname
+      - meili.ai-fragrance.com
+      - --url
+      - 0.0.0.0:7700
+      - --service-token-id
+      - ${CF_ACCESS_CLIENT_ID}
+      - --service-token-secret
+      - ${CF_ACCESS_CLIENT_SECRET}
+    networks: [internal]
+
+  # Waits for the three TCP forwards to actually accept connections before
+  # anything touches the database -- the cloudflared containers above have
+  # no shell, so this is the only place that can run a readiness loop.
+  wait-for-datastore:
+    image: busybox:1.36
+    restart: "no"
+    mem_limit: 32m
+    command:
+      - sh
+      - -c
+      - until nc -z cf-access-pg 5432; do sleep 2; done; until nc -z cf-access-redis 6379; do sleep 2; done; until nc -z cf-access-meili 7700; do sleep 2; done; echo datastore reachable
+    depends_on:
+      cf-access-pg:
+        condition: service_started
+      cf-access-redis:
+        condition: service_started
+      cf-access-meili:
+        condition: service_started
+    networks: [internal]
+
+  migrate:
+    image: storecentral/backend:local
+    pull_policy: never
+    restart: "no"
+    mem_limit: 1g
+    command: ["sh", "-c", "node deploy/check-env.mjs backend && exec medusa db:migrate"]
+    environment: *backend-environment
+    depends_on:
+      wait-for-datastore:
+        condition: service_completed_successfully
+    networks: [internal]
+
+
+  backend:
+    build: *backend-build
+    image: storecentral/backend:local
+    restart: unless-stopped
+    mem_limit: 1g
+    command: ["sh", "-c", "node deploy/check-env.mjs backend && exec medusa start"]
+    environment: *backend-environment
+    depends_on:
+      wait-for-datastore:
+        condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks: [internal]
+
+  seller-hub:
+    build:
+      context: ..
+      dockerfile: deploy/seller-hub.Dockerfile
+    image: storecentral/seller-hub:local
+    restart: unless-stopped
+    mem_limit: 384m
+    command: ["sh", "-c", "node deploy/check-env.mjs seller-hub && exec node dist/index.js"]
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=288"
+      WEBHOOK_PORT: "7005"
+      DATABASE_URL: "postgres://seller_hub:${SELLER_HUB_DB_PASSWORD:?SELLER_HUB_DB_PASSWORD is required}@cf-access-pg:5432/${POSTGRES_DB:-storecentral}"
+      REDIS_URL: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD is required}@cf-access-redis:6379"
+      MEDUSA_BACKEND_URL: http://backend:9000
+      MEDUSA_ADMIN_EMAIL: "${MEDUSA_ADMIN_EMAIL:?MEDUSA_ADMIN_EMAIL is required}"
+      MEDUSA_ADMIN_PASSWORD: "${MEDUSA_ADMIN_PASSWORD:?MEDUSA_ADMIN_PASSWORD is required}"
+      ENCRYPTION_KEY: "${ENCRYPTION_KEY:?ENCRYPTION_KEY is required}"
+      SELLER_HUB_INTERNAL_SECRET: "${SELLER_HUB_INTERNAL_SECRET:?SELLER_HUB_INTERNAL_SECRET is required}"
+      SELLER_HUB_PUBLIC_URL: "https://${HUB_HOST:?HUB_HOST is required}"
+      AWS_REGION: "${AWS_REGION:-}"
+      SQS_QUEUE_URL: "${SQS_QUEUE_URL:-}"
+      AMAZON_LWA_CLIENT_ID: "${AMAZON_LWA_CLIENT_ID:-}"
+      AMAZON_LWA_CLIENT_SECRET: "${AMAZON_LWA_CLIENT_SECRET:-}"
+      AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-}"
+      AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:-}"
+    depends_on:
+      wait-for-datastore:
+        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7005/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [internal]
+
+  pos:
+    build:
+      context: ..
+      dockerfile: deploy/pos.Dockerfile
+    image: storecentral/pos:local
+    restart: unless-stopped
+    mem_limit: 128m
+    command: ["sh", "-c", "node deploy/check-env.mjs pos && exec node pos/server.js"]
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=96"
+      # Baked into the static index.html served to the browser (see
+      # apps/pos/server.js), so this must be the public backend hostname,
+      # not an internal compose/tunnel address the browser can't reach.
+      MEDUSA_BACKEND_URL: "https://${ADMIN_HOST:?ADMIN_HOST is required}"
+      POS_PUBLISHABLE_KEY: "${POS_PUBLISHABLE_KEY:?POS_PUBLISHABLE_KEY is required}"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8001/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks: [internal]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    mem_limit: 128m
+    # Plain HTTP only (Caddyfile.zima disables auto_https): ZimaOS's own
+    # web UI already owns host ports 80/443, and TLS for these hostnames
+    # is terminated at Cloudflare's edge, not here. The existing "zimaos"
+    # Cloudflare Tunnel (host network mode) reaches this via localhost:18080.
+    ports:
+      - "127.0.0.1:18080:80"
+    environment:
+      ADMIN_HOST: "${ADMIN_HOST:?ADMIN_HOST is required}"
+      POS_HOST: "${POS_HOST:?POS_HOST is required}"
+      HUB_HOST: "${HUB_HOST:?HUB_HOST is required}"
+    volumes:
+      - ./Caddyfile.zima:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+      seller-hub:
+        condition: service_healthy
+      pos:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:2019/config/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+
+networks:
+  internal:
+
+volumes:
+  caddy-data:
+  caddy-config:

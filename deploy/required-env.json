@@ -49,7 +49,7 @@
     "secrets": []
   },
   "pos": {
-    "required": [],
+    "required": ["MEDUSA_BACKEND_URL", "POS_PUBLISHABLE_KEY"],
     "secrets": []
   }
 }

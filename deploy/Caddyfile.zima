@@ -1,0 +1,36 @@
+# ZimaOS Caddyfile: backend/admin, POS and seller-hub webhooks only.
+# The storefront is NOT served here -- it runs on Cloudflare Workers.
+# Plain HTTP only: Cloudflare Tunnel terminates TLS at the edge and reaches
+# this container over localhost, so Caddy must not attempt its own ACME
+# certificates for these public hostnames.
+{
+	auto_https off
+}
+
+http://{$ADMIN_HOST} {
+	@productimages {
+		path /static/*
+		not path /static/private-* /static/*/private-*
+	}
+	handle @productimages {
+		reverse_proxy backend:9000 {
+			header_down Cache-Control "public, max-age=2678400"
+		}
+	}
+	handle {
+		reverse_proxy backend:9000
+	}
+}
+
+http://{$POS_HOST} {
+	reverse_proxy pos:8001
+}
+
+http://{$HUB_HOST} {
+	handle /webhooks/* {
+		reverse_proxy seller-hub:7005
+	}
+	handle {
+		respond 404
+	}
+}

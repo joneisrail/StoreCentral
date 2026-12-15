@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Worker name: becomes <name>.<subdomain>.workers.dev for preview deploys,
+  // and is the deployment target before the custom domain route is attached.
+  "name": "ai-fragrance-storefront",
+  "main": ".open-next/worker.js",
+  "upload_source_maps": true,
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  // Verified on the *.workers.dev preview URL with the real backend live.
+  "routes": [{ "pattern": "ai-fragrance.com", "custom_domain": true }]
+}

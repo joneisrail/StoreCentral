@@ -20,9 +20,14 @@ CREATE ROLE seller_hub LOGIN PASSWORD :'seller_hub_pw';
 ALTER SCHEMA public OWNER TO medusa;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 
--- seller-hub owns its own schema and sees nothing else.
+-- seller-hub owns its own schema and sees nothing else. It also runs
+-- `CREATE SCHEMA IF NOT EXISTS seller_hub` on every boot (its own migration
+-- is naturally idempotent that way); that statement checks CREATE on the
+-- *database* regardless of whether the schema already exists, so seller_hub
+-- needs that grant even though it already owns the schema outright.
 CREATE SCHEMA seller_hub AUTHORIZATION seller_hub;
 ALTER ROLE seller_hub SET search_path = seller_hub;
+GRANT CREATE ON DATABASE :"dbname" TO seller_hub;
 
 -- Only the two service roles may connect to this database.
 REVOKE CONNECT ON DATABASE :"dbname" FROM PUBLIC;

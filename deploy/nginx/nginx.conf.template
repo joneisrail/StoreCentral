@@ -1,0 +1,105 @@
+# DRAFT -- replaces deploy/Caddyfile.zima for the single-VM Oracle deployment.
+# The official nginx image auto-substitutes ${VAR} in this file via envsubst
+# at container start (only names that are actually set in the environment,
+# so nginx's own $host/$request_uri etc. are left untouched) and writes the
+# result to /etc/nginx/conf.d/default.conf.
+#
+# Expects a single cert covering all three hostnames as SANs, obtained via:
+#   certbot certonly --standalone -d app.ai-fragrance.com -d pos.ai-fragrance.com -d hub.ai-fragrance.com
+# which certbot stores under /etc/letsencrypt/live/app.ai-fragrance.com/
+# (the first -d given) -- all three server blocks below reference that one
+# path via CERT_HOST, not their own ADMIN_HOST/POS_HOST/HUB_HOST.
+
+server {
+    listen 80 default_server;
+    server_name _;
+
+    location /healthz {
+        return 200 "ok";
+        add_header Content-Type text/plain;
+    }
+
+    # Webroot path for certbot's HTTP-01 renewal challenge.
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${ADMIN_HOST};
+
+    ssl_certificate     /etc/letsencrypt/live/${CERT_HOST}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${CERT_HOST}/privkey.pem;
+
+    client_max_body_size 20m;
+
+    # Product images: cached long, no auth required. Never matches a
+    # private-* path (signed/short-lived URLs for private files).
+    location ~ ^/static/(?!.*private-) {
+        proxy_pass http://backend:9000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "public, max-age=2678400";
+    }
+
+    location / {
+        proxy_pass http://backend:9000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Admin session cookie needs Upgrade/keep-alive passed through
+        # cleanly -- no buffering surprises on auth endpoints.
+        proxy_set_header Connection "";
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${POS_HOST};
+
+    ssl_certificate     /etc/letsencrypt/live/${CERT_HOST}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${CERT_HOST}/privkey.pem;
+
+    location / {
+        proxy_pass http://pos:8001;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${HUB_HOST};
+
+    ssl_certificate     /etc/letsencrypt/live/${CERT_HOST}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${CERT_HOST}/privkey.pem;
+
+    location /webhooks/ {
+        proxy_pass http://seller-hub:7005;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        return 404;
+    }
+}

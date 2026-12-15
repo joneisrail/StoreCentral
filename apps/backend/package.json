@@ -29,6 +29,7 @@
     "@medusajs/cli": "workspace:*",
     "@medusajs/dashboard": "workspace:*",
     "@medusajs/draft-order": "workspace:*",
+    "@medusajs/file-s3": "workspace:*",
     "@medusajs/framework": "workspace:*",
     "@medusajs/medusa": "workspace:*",
     "@medusajs/ui": "workspace:*",
