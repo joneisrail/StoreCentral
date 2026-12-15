@@ -9,6 +9,16 @@ const MIME = {
   ".html": "text/html",
   ".js": "text/javascript",
   ".css": "text/css",
+  ".png": "image/png",
+}
+
+// index.html is a static file with no build step, so the backend URL and
+// publishable key it needs (browser-side, so they can't come from a
+// server-only env lookup at runtime) are baked in as literal placeholder
+// tokens and substituted here, on every request, from the environment.
+const TEMPLATE_VARS = {
+  __MEDUSA_BACKEND_URL__: process.env.MEDUSA_BACKEND_URL || "",
+  __POS_PUBLISHABLE_KEY__: process.env.POS_PUBLISHABLE_KEY || "",
 }
 
 http
@@ -23,6 +33,15 @@ http
         return
       }
       const ext = path.extname(filePath)
+      if (ext === ".html") {
+        let html = data.toString("utf8")
+        for (const [token, value] of Object.entries(TEMPLATE_VARS)) {
+          html = html.split(token).join(value)
+        }
+        res.writeHead(200, { "Content-Type": MIME[ext] })
+        res.end(html)
+        return
+      }
       res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" })
       res.end(data)
     })
