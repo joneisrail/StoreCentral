@@ -1,0 +1,23 @@
+   ▲ Next.js 15.5.24
+   - Local:        http://localhost:8000
+   - Network:      http://100.127.171.16:8000
+
+ ✓ Starting...
+ ⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+ ✓ Ready in 1603ms
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724529956-AI0096909.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724628296-AI0078226.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724530737-AI0082911.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724532269-AI0089393.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724529740-AI0096903.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724530898-AI0094067.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724531167-AI0088331.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724532164-AI0082915.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724529740-AI0096903.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724532269-AI0089393.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724531167-AI0088331.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724532164-AI0082915.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724628296-AI0078226.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724530898-AI0094067.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724529956-AI0096909.jpg 404
+ ⨯ upstream image response failed for https://assets.ai-fragrance.com/static/perfume-center/1795724530737-AI0082911.jpg 404
