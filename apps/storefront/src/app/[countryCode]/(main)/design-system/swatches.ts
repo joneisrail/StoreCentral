@@ -2,8 +2,9 @@ export type Swatch = { name: string; hex: string }
 
 // Must match src/styles/tokens.css. swatches.test.ts fails if a token is
 // added, removed or changed there without updating these lists.
-// Each mode list holds the eleven mode tokens (eight palette + error, success,
-// on-gold). `swatches` is the dark palette (the default mode); `lightSwatches` the light one.
+// Each mode list holds the fourteen mode tokens (eleven palette + error,
+// success, on-gold). `swatches` is the dark palette (the default mode);
+// `lightSwatches` the light one.
 export const swatches: Swatch[] = [
   { name: "ivory", hex: "#0b0a09" },
   { name: "paper", hex: "#16140f" },
@@ -13,6 +14,9 @@ export const swatches: Swatch[] = [
   { name: "line-strong", hex: "#8a8377" },
   { name: "gold", hex: "#c8a765" },
   { name: "gold-deep", hex: "#d9c18a" },
+  { name: "botanical", hex: "#a9c4a4" },
+  { name: "botanical-deep", hex: "#8fae8e" },
+  { name: "champagne", hex: "#e8d2a0" },
   { name: "error", hex: "#f87171" },
   { name: "success", hex: "#4ade80" },
   { name: "on-gold", hex: "#0b0a09" },
@@ -27,6 +31,9 @@ export const lightSwatches: Swatch[] = [
   { name: "line-strong", hex: "#978e80" },
   { name: "gold", hex: "#a8894f" },
   { name: "gold-deep", hex: "#7a5f1c" },
+  { name: "botanical", hex: "#344b3b" },
+  { name: "botanical-deep", hex: "#1f3026" },
+  { name: "champagne", hex: "#d8c29a" },
   { name: "error", hex: "#be123c" },
   { name: "success", hex: "#166534" },
   { name: "on-gold", hex: "#111111" },

@@ -19,6 +19,7 @@
   --sc-gold-deep: #d9c18a;
   --sc-botanical: #a9c4a4;
   --sc-botanical-deep: #8fae8e;
+  /* champagne: decorative wash only, never text or borders (1.64:1 on light ivory); see tokens.test.ts */
   --sc-champagne: #e8d2a0;
   --sc-error: #f87171;
   --sc-success: #4ade80;
@@ -37,6 +38,7 @@ html[data-mode="light"] {
   --sc-gold-deep: #7a5f1c;
   --sc-botanical: #344b3b;
   --sc-botanical-deep: #1f3026;
+  /* champagne: decorative wash only, never text or borders (1.64:1 on light ivory); see tokens.test.ts */
   --sc-champagne: #d8c29a;
   --sc-error: #be123c;
   --sc-success: #166534;

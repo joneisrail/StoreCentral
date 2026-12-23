@@ -41,9 +41,9 @@ describe("design system swatches", () => {
       }
     })
 
-    it(`${label}: covers all eleven mode tokens`, () => {
-      expect(tokens).toHaveLength(11)
-      expect(list).toHaveLength(11)
+    it(`${label}: covers all fourteen mode tokens`, () => {
+      expect(tokens).toHaveLength(14)
+      expect(list).toHaveLength(14)
     })
   }
 
