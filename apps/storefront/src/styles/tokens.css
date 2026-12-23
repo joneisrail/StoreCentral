@@ -17,6 +17,9 @@
   --sc-line-strong: #8a8377;
   --sc-gold: #c8a765;
   --sc-gold-deep: #d9c18a;
+  --sc-botanical: #a9c4a4;
+  --sc-botanical-deep: #8fae8e;
+  --sc-champagne: #e8d2a0;
   --sc-error: #f87171;
   --sc-success: #4ade80;
   --sc-on-gold: #0b0a09;
@@ -32,6 +35,9 @@ html[data-mode="light"] {
   --sc-line-strong: #978e80;
   --sc-gold: #a8894f;
   --sc-gold-deep: #7a5f1c;
+  --sc-botanical: #344b3b;
+  --sc-botanical-deep: #1f3026;
+  --sc-champagne: #d8c29a;
   --sc-error: #be123c;
   --sc-success: #166534;
   --sc-on-gold: #111111;

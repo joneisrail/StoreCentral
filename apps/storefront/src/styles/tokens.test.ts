@@ -13,6 +13,9 @@ const NAMES = [
   "line-strong",
   "gold",
   "gold-deep",
+  "botanical",
+  "botanical-deep",
+  "champagne",
 ] as const
 
 const MODE_NAMES = [...NAMES, "error", "success", "on-gold"] as const
@@ -107,6 +110,8 @@ describe("tokens.css palettes", () => {
         ["on-gold", "gold"],
         // hover:text-paper on hover:bg-gold-deep (Button primary and gold)
         ["paper", "gold-deep"],
+        ["botanical-deep", "ivory"],
+        ["botanical-deep", "paper"],
       ]
       for (const [fg, bg] of text) {
         it(`${fg} on ${bg} >= 4.5`, () => {
@@ -118,6 +123,7 @@ describe("tokens.css palettes", () => {
         ["line-strong", "ivory"],
         ["line-strong", "paper"],
         ["gold", "ivory"],
+        ["botanical", "ivory"],
       ]
       for (const [fg, bg] of ui) {
         it(`${fg} on ${bg} >= 3`, () => {
@@ -126,6 +132,15 @@ describe("tokens.css palettes", () => {
       }
     })
   }
+})
+
+describe("champagne (decorative, no contrast requirement)", () => {
+  it("is defined in both modes as #rrggbb", () => {
+    const dark = values(block(DARK_SELECTOR))
+    const light = values(block(LIGHT_SELECTOR))
+    expect(dark.champagne).toMatch(/^#[0-9a-f]{6}$/)
+    expect(light.champagne).toMatch(/^#[0-9a-f]{6}$/)
+  })
 })
 
 describe("preset variable mapping", () => {
