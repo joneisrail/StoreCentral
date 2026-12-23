@@ -69,3 +69,8 @@ Thumbs.db
 
 # Audit run output (apps/storefront/scripts/audit)
 apps/storefront/.audit/
+
+# Cloudflare build output and local prod-run logs
+apps/storefront/.open-next/
+apps/storefront/.wrangler/
+prod-*.log
