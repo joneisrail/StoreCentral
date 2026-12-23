@@ -52,6 +52,9 @@ yarn-error.log*
 # git worktrees (subagent-driven-development scratch workspaces)
 .worktrees
 
+# superpowers scratch workspaces (plan ledgers, briefs, review packages)
+.superpowers/
+
 # macOS system files
 .DS_Store
 .DS_Store?
