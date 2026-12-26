@@ -87,7 +87,7 @@ describe("tokens.css palettes", () => {
       const body = block(selector)
       const v = values(body)
 
-      it("defines all eleven mode --sc-* names as #rrggbb", () => {
+      it("defines every mode --sc-* name as #rrggbb", () => {
         expect(Object.keys(v).sort()).toEqual([...MODE_NAMES].sort())
         for (const n of MODE_NAMES) expect(v[n], `--sc-${n}`).toMatch(/^#[0-9a-f]{6}$/)
       })
