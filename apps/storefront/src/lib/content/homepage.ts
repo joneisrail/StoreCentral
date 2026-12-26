@@ -130,7 +130,12 @@ export const homepageContent: HomepageContent = {
     },
   ],
   discoverySpotlight: null,
-  authenticity: [],
+  authenticity: [
+    "Branded perfumes",
+    "100% authentic products",
+    "Secure checkout",
+    "Free shipping",
+  ],
   videoReviews: [],
   journal: [
     {
