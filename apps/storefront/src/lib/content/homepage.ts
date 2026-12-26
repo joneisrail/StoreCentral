@@ -141,7 +141,13 @@ export const homepageContent: HomepageContent = {
       href: "https://www.instagram.com/p/Defa8pilIVw/",
     },
   ],
-  seoIntro: null,
+  seoIntro: {
+    heading: "Branded perfumes, online and in Rahway",
+    paragraphs: [
+      "AI Fragrance is a perfume shop at 1474 Main Street in Rahway, New Jersey, with an online store for branded fragrances.",
+      "Browse perfumes for women, men and unisex, along with gift sets, body mists and deodorants and body sprays. Shop by brand to find the scents you already love.",
+    ],
+  },
 }
 
 export const getNewsletterAction = (
