@@ -132,7 +132,15 @@ export const homepageContent: HomepageContent = {
   discoverySpotlight: null,
   authenticity: [],
   videoReviews: [],
-  journal: [],
+  journal: [
+    {
+      id: "rahway-ribbon-cutting",
+      title: "Our ribbon cutting in Rahway",
+      excerpt:
+        "Mayor Giacobbe welcomed us to Rahway with an official ribbon cutting at 1474 Main Street.",
+      href: "https://www.instagram.com/p/Defa8pilIVw/",
+    },
+  ],
   seoIntro: null,
 }
 

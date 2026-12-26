@@ -19,6 +19,9 @@ const Journal = ({ posts }: { posts: JournalPost[] }) => {
             <li key={post.id} className="min-w-0">
               <LocalizedClientLink
                 href={post.href}
+                {...(post.href.startsWith("http")
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
                 className="group flex h-full flex-col overflow-hidden border border-line bg-paper transition-colors hover:border-gold-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep"
               >
                 {post.image ? (

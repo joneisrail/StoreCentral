@@ -103,6 +103,24 @@ describe("content-driven homepage sections render their content", () => {
     expect(container.querySelector("h3")?.textContent).toBe("Guide")
   })
 
+  it("Journal opens external links in a new tab safely", () => {
+    const { container } = render(
+      <Journal
+        posts={[
+          {
+            id: "x",
+            title: "News",
+            excerpt: "Text",
+            href: "https://example.com/p",
+          },
+        ]}
+      />
+    )
+    const a = container.querySelector("a")!
+    expect(a.getAttribute("target")).toBe("_blank")
+    expect(a.getAttribute("rel")).toBe("noopener noreferrer")
+  })
+
   it("SeoIntro renders every paragraph", () => {
     const { container } = render(
       <SeoIntro intro={{ heading: "About", paragraphs: ["One", "Two"] }} />
