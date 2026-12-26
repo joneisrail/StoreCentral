@@ -36,6 +36,7 @@ vi.mock("@lib/content/homepage", () => ({
     },
     promos: [],
     editorial: [],
+    occasionsTitle: "Shop by occasion",
     occasions: [],
     discoverySpotlight: null,
     authenticity: [],

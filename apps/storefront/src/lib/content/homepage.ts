@@ -73,6 +73,7 @@ export type HomepageContent = {
   statement: { text: string; attribution?: string } | null
   // Everything below renders only when it has content. Fill these with claims
   // that are true for the store; nothing is invented here.
+  occasionsTitle: string
   occasions: LinkTile[]
   discoverySpotlight: DiscoverySpotlight | null
   authenticity: string[]
@@ -97,10 +98,37 @@ export const homepageContent: HomepageContent = {
       alt: "AI Fragrance storefront by day: authentic, branded, luxury. All branded perfumes under one roof.",
     },
   },
-  promos: [],
+  promos: [
+    {
+      id: "lattafa-new-arrival",
+      title: "New arrival: Lattafa",
+      text: "The latest Lattafa perfumes have just landed.",
+      href: "/categories/lattafa-perfumes",
+      ctaLabel: "Shop Lattafa",
+    },
+  ],
   editorial: [],
   statement: null,
-  occasions: [],
+  occasionsTitle: "Find your match",
+  occasions: [
+    {
+      id: "womens-sets",
+      title: "Sets for her",
+      href: "/categories/womens-sets",
+    },
+    { id: "mens-sets", title: "Sets for him", href: "/categories/mens-sets" },
+    { id: "unisex", title: "Unisex", href: "/categories/unisex" },
+    {
+      id: "womens-body-mists",
+      title: "Body mists",
+      href: "/categories/womens-body-mists",
+    },
+    {
+      id: "mens-deodorants-body-sprays",
+      title: "Deodorants & body sprays",
+      href: "/categories/mens-deodorants-body-sprays",
+    },
+  ],
   discoverySpotlight: null,
   authenticity: [],
   videoReviews: [],

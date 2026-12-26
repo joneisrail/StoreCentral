@@ -123,7 +123,11 @@ const HomeSections = ({ countryCode }: { countryCode: string }) => {
       <Suspense key="products" fallback={<ProductSectionSkeleton />}>
         <ProductSections countryCode={countryCode} />
       </Suspense>
-      <Occasions key="occasions" occasions={homepageContent.occasions} />
+      <Occasions
+        key="occasions"
+        title={homepageContent.occasionsTitle}
+        occasions={homepageContent.occasions}
+      />
       <DiscoverySpotlightSection
         key="discovery"
         spotlight={homepageContent.discoverySpotlight}

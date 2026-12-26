@@ -6,7 +6,13 @@ import Reveal from "../reveal"
 import SectionHeader from "../section-header"
 
 // Swipeable row on phones, grid from the small breakpoint up.
-const Occasions = ({ occasions }: { occasions: LinkTile[] }) => {
+const Occasions = ({
+  occasions,
+  title = "Shop by occasion",
+}: {
+  occasions: LinkTile[]
+  title?: string
+}) => {
   if (!occasions.length) {
     return null
   }
@@ -14,7 +20,7 @@ const Occasions = ({ occasions }: { occasions: LinkTile[] }) => {
   return (
     <Reveal>
       <section className="content-container py-12 small:py-24">
-        <SectionHeader title="Shop by occasion" />
+        <SectionHeader title={title} />
         <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 small:mx-0 small:grid small:grid-cols-3 small:overflow-visible small:px-0 medium:grid-cols-5">
           {occasions.map((occasion) => (
             <li
